@@ -193,7 +193,7 @@ export default function Racing() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Rabbit className="text-gold-accent h-6 w-6" />
-              <h1 className="text-lg font-semibold">RaceTracker Pro</h1>
+              <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
             </div>
             <div className="flex items-center space-x-3">
               <div className="relative">
@@ -236,7 +236,7 @@ export default function Racing() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <Rabbit className="text-gold-accent h-6 w-6" />
-            <h1 className="text-lg font-semibold">RaceTracker Pro</h1>
+            <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
           </div>
           <div className="flex items-center space-x-3">
             <div className="relative">
