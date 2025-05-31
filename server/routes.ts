@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, insertFavoriteSchema, insertLeagueSchema, insertLeagueMemberSchema } from "@shared/schema";
+import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, insertFavoriteSchema, insertLeagueSchema, insertLeagueMemberSchema, insertHorseSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -39,6 +39,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(courses);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch courses" });
+    }
+  });
+
+  // Create horse
+  app.post("/api/horses", async (req, res) => {
+    try {
+      const horse = insertHorseSchema.parse(req.body);
+      const newHorse = await storage.createHorse(horse);
+      res.json(newHorse);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid horse data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create horse" });
     }
   });
 

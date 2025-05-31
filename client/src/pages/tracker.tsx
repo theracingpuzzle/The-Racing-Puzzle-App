@@ -1,21 +1,51 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Bookmark, Plus, MessageSquare, Trash2, Bell } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type TrackedHorseWithDetails } from "@shared/schema";
 
+// Form schema for adding a horse
+const addHorseSchema = z.object({
+  name: z.string().min(1, "Horse name is required"),
+  age: z.number().min(1).max(20),
+  weight: z.string().min(1, "Weight is required"),
+  form: z.string().min(1, "Form is required"),
+  notes: z.string().optional(),
+});
+
+type AddHorseForm = z.infer<typeof addHorseSchema>;
+
 export default function Tracker() {
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
+  const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const { toast } = useToast();
 
   // Mock current user ID - in a real app this would come from auth
   const currentUserId = 1;
+
+  // Form for adding horses
+  const form = useForm<AddHorseForm>({
+    resolver: zodResolver(addHorseSchema),
+    defaultValues: {
+      name: "",
+      age: 3,
+      weight: "",
+      form: "",
+      notes: "",
+    },
+  });
 
   // Fetch tracked horses
   const { data: trackedHorses, isLoading } = useQuery<TrackedHorseWithDetails[]>({
@@ -51,6 +81,43 @@ export default function Tracker() {
     },
   });
 
+  const addHorseMutation = useMutation({
+    mutationFn: async (data: AddHorseForm) => {
+      // First create the horse
+      const horse = await apiRequest("POST", "/api/horses", {
+        name: data.name,
+        age: data.age,
+        weight: data.weight,
+        form: data.form,
+      });
+
+      // Then track the horse
+      const trackedHorse = await apiRequest("POST", "/api/tracked-horses", {
+        userId: currentUserId,
+        horseId: horse.id,
+        notes: data.notes || null,
+      });
+
+      return { horse, trackedHorse };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses", currentUserId] });
+      form.reset();
+      setIsAddHorseOpen(false);
+      toast({
+        title: "Horse Added",
+        description: "Horse has been added to your tracking list.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to add horse. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleAddNote = (trackedHorseId: number) => {
     const note = newNotes[trackedHorseId]?.trim();
     if (!note) {
@@ -69,6 +136,10 @@ export default function Tracker() {
     if (confirm(`Are you sure you want to stop tracking ${horseName}?`)) {
       untrackHorseMutation.mutate(trackedHorseId);
     }
+  };
+
+  const handleAddHorse = (data: AddHorseForm) => {
+    addHorseMutation.mutate(data);
   };
 
   if (isLoading) {
@@ -123,10 +194,119 @@ export default function Tracker() {
           <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
             Tracked Horses
           </h2>
-          <Button className="bg-gold-accent hover:bg-orange-600 text-white">
-            <Plus className="h-4 w-4 mr-2" />
-            Track Horse
-          </Button>
+          <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-gold-accent hover:bg-orange-600 text-white">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Horse
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Add Horse to Tracker</DialogTitle>
+              </DialogHeader>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleAddHorse)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Horse Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter horse name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="age"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Age</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="1" 
+                            max="20" 
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="weight"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Weight</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 9-0, 8-12" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="form"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Form</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 1-2-3, 4-1-6" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Initial Notes (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Why are you tracking this horse?"
+                            className="min-h-[80px]"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsAddHorseOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={addHorseMutation.isPending}
+                      className="bg-racing-blue hover:bg-blue-700 text-white"
+                    >
+                      {addHorseMutation.isPending ? "Adding..." : "Add Horse"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {!trackedHorses || trackedHorses.length === 0 ? (
@@ -139,7 +319,10 @@ export default function Tracker() {
               <p className="text-gray-500 dark:text-gray-400 mb-4">
                 Start tracking horses to get notifications about their race entries and add notes about their performance.
               </p>
-              <Button className="bg-racing-blue hover:bg-blue-700 text-white">
+              <Button 
+                className="bg-racing-blue hover:bg-blue-700 text-white"
+                onClick={() => setIsAddHorseOpen(true)}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Track Your First Horse
               </Button>
