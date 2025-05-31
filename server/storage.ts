@@ -955,9 +955,62 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserStatsByCategory(userId: number, category: string): Promise<any[]> {
-    // This would require complex SQL queries to calculate category statistics
-    // For now, return empty array - would need to implement proper statistics calculation
-    return [];
+    const userBetsWithDetails = await this.getUserBets(userId);
+    
+    const statsMap = new Map<string, any>();
+
+    for (const bet of userBetsWithDetails) {
+      const race = bet.raceEntry.race;
+      const course = race.course;
+      
+      let categoryValue: string;
+      
+      switch (category) {
+        case "course":
+          categoryValue = course.name;
+          break;
+        case "ground":
+          categoryValue = race.ground;
+          break;
+        case "class":
+          categoryValue = race.class;
+          break;
+        case "distance":
+          categoryValue = race.distance;
+          break;
+        default:
+          categoryValue = "Unknown";
+      }
+
+      if (!statsMap.has(categoryValue)) {
+        statsMap.set(categoryValue, {
+          category: categoryValue,
+          bets: 0,
+          wins: 0,
+          losses: 0,
+          profit: 0,
+          staked: 0,
+        });
+      }
+
+      const stats = statsMap.get(categoryValue)!;
+      stats.bets++;
+      stats.staked += bet.stake;
+
+      if (bet.status === "won" && bet.payout) {
+        stats.wins++;
+        stats.profit += (bet.payout - bet.stake);
+      } else if (bet.status === "lost") {
+        stats.losses++;
+        stats.profit -= bet.stake;
+      }
+    }
+
+    return Array.from(statsMap.values()).map(stats => ({
+      ...stats,
+      winRate: stats.bets > 0 ? (stats.wins / (stats.wins + stats.losses)) * 100 : 0,
+      roi: stats.staked > 0 ? (stats.profit / stats.staked) * 100 : 0,
+    }));
   }
 }
 
