@@ -10,6 +10,8 @@ import {
   type LeagueMember, type InsertLeagueMember, type RaceWithEntries,
   type BetWithDetails, type LeagueWithMembers, type TrackedHorseWithDetails
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -651,4 +653,312 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  async getAllCourses(): Promise<Course[]> {
+    return await db.select().from(courses);
+  }
+
+  async createCourse(insertCourse: InsertCourse): Promise<Course> {
+    const [course] = await db
+      .insert(courses)
+      .values(insertCourse)
+      .returning();
+    return course;
+  }
+
+  async getRacesByDate(date: string): Promise<RaceWithEntries[]> {
+    const raceDate = new Date(date);
+    const startOfDay = new Date(raceDate.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(raceDate.setHours(23, 59, 59, 999));
+    
+    return await db.query.races.findMany({
+      where: (races, { and, gte, lte }) => 
+        and(
+          gte(races.raceTime, startOfDay),
+          lte(races.raceTime, endOfDay)
+        ),
+      with: {
+        course: true,
+        entries: {
+          with: {
+            horse: true,
+            jockey: true,
+            trainer: true,
+          }
+        }
+      }
+    });
+  }
+
+  async getRaceById(id: number): Promise<RaceWithEntries | undefined> {
+    return await db.query.races.findFirst({
+      where: eq(races.id, id),
+      with: {
+        course: true,
+        entries: {
+          with: {
+            horse: true,
+            jockey: true,
+            trainer: true,
+          }
+        }
+      }
+    });
+  }
+
+  async createRace(insertRace: InsertRace): Promise<Race> {
+    const [race] = await db
+      .insert(races)
+      .values(insertRace)
+      .returning();
+    return race;
+  }
+
+  async updateRaceStatus(raceId: number, status: string): Promise<void> {
+    await db
+      .update(races)
+      .set({ status })
+      .where(eq(races.id, raceId));
+  }
+
+  async createHorse(insertHorse: InsertHorse): Promise<Horse> {
+    const [horse] = await db
+      .insert(horses)
+      .values(insertHorse)
+      .returning();
+    return horse;
+  }
+
+  async getHorseById(id: number): Promise<Horse | undefined> {
+    const [horse] = await db.select().from(horses).where(eq(horses.id, id));
+    return horse || undefined;
+  }
+
+  async createJockey(insertJockey: InsertJockey): Promise<Jockey> {
+    const [jockey] = await db
+      .insert(jockeys)
+      .values(insertJockey)
+      .returning();
+    return jockey;
+  }
+
+  async createTrainer(insertTrainer: InsertTrainer): Promise<Trainer> {
+    const [trainer] = await db
+      .insert(trainers)
+      .values(insertTrainer)
+      .returning();
+    return trainer;
+  }
+
+  async createRaceEntry(insertEntry: InsertRaceEntry): Promise<RaceEntry> {
+    const [entry] = await db
+      .insert(raceEntries)
+      .values(insertEntry)
+      .returning();
+    return entry;
+  }
+
+  async updateRaceEntryPosition(entryId: number, position: number): Promise<void> {
+    await db
+      .update(raceEntries)
+      .set({ position })
+      .where(eq(raceEntries.id, entryId));
+  }
+
+  async getTrackedHorses(userId: number): Promise<TrackedHorseWithDetails[]> {
+    return await db.query.trackedHorses.findMany({
+      where: eq(trackedHorses.userId, userId),
+      with: {
+        horse: true,
+        notes: {
+          orderBy: (horseNotes, { desc }) => [desc(horseNotes.createdAt)]
+        }
+      }
+    });
+  }
+
+  async createTrackedHorse(insertTrackedHorse: InsertTrackedHorse): Promise<TrackedHorse> {
+    const [trackedHorse] = await db
+      .insert(trackedHorses)
+      .values(insertTrackedHorse)
+      .returning();
+    return trackedHorse;
+  }
+
+  async deleteTrackedHorse(id: number, userId: number): Promise<void> {
+    await db
+      .delete(trackedHorses)
+      .where(eq(trackedHorses.id, id));
+  }
+
+  async createHorseNote(insertNote: InsertHorseNote): Promise<HorseNote> {
+    const [note] = await db
+      .insert(horseNotes)
+      .values(insertNote)
+      .returning();
+    return note;
+  }
+
+  async getUserBets(userId: number): Promise<BetWithDetails[]> {
+    return await db.query.bets.findMany({
+      where: eq(bets.userId, userId),
+      with: {
+        raceEntry: {
+          with: {
+            race: {
+              with: {
+                course: true
+              }
+            },
+            horse: true,
+            jockey: true,
+            trainer: true,
+          }
+        }
+      }
+    });
+  }
+
+  async createBet(insertBet: InsertBet): Promise<Bet> {
+    const [bet] = await db
+      .insert(bets)
+      .values({ ...insertBet, status: "pending" })
+      .returning();
+    return bet;
+  }
+
+  async updateBetResult(betId: number, status: string, payout?: number): Promise<void> {
+    await db
+      .update(bets)
+      .set({ status, payout })
+      .where(eq(bets.id, betId));
+  }
+
+  async getUserFavorites(userId: number): Promise<Favorite[]> {
+    return await db
+      .select()
+      .from(favorites)
+      .where(eq(favorites.userId, userId));
+  }
+
+  async addFavorite(insertFavorite: InsertFavorite): Promise<Favorite> {
+    const [favorite] = await db
+      .insert(favorites)
+      .values(insertFavorite)
+      .returning();
+    return favorite;
+  }
+
+  async removeFavorite(userId: number, raceEntryId: number): Promise<void> {
+    await db
+      .delete(favorites)
+      .where(and(eq(favorites.userId, userId), eq(favorites.raceEntryId, raceEntryId)));
+  }
+
+  async getUserLeagues(userId: number): Promise<LeagueWithMembers[]> {
+    return await db.query.leagueMembers.findMany({
+      where: eq(leagueMembers.userId, userId),
+      with: {
+        league: {
+          with: {
+            createdByUser: true,
+            members: {
+              with: {
+                user: true
+              }
+            }
+          }
+        }
+      }
+    }).then(memberships => 
+      memberships.map(m => m.league)
+    );
+  }
+
+  async getLeagueById(id: number): Promise<LeagueWithMembers | undefined> {
+    return await db.query.leagues.findFirst({
+      where: eq(leagues.id, id),
+      with: {
+        createdByUser: true,
+        members: {
+          with: {
+            user: true
+          }
+        }
+      }
+    });
+  }
+
+  async createLeague(insertLeague: InsertLeague): Promise<League> {
+    const [league] = await db
+      .insert(leagues)
+      .values(insertLeague)
+      .returning();
+    return league;
+  }
+
+  async joinLeague(insertMember: InsertLeagueMember): Promise<LeagueMember> {
+    const [member] = await db
+      .insert(leagueMembers)
+      .values(insertMember)
+      .returning();
+    return member;
+  }
+
+  async getLeagueStandings(leagueId: number): Promise<any[]> {
+    // This would require complex SQL queries to calculate standings
+    // For now, return empty array - would need to implement proper statistics calculation
+    return [];
+  }
+
+  async getUserStats(userId: number): Promise<any> {
+    // This would require complex SQL queries to calculate user statistics
+    // For now, return basic stats - would need to implement proper statistics calculation
+    const userBets = await this.getUserBets(userId);
+    const totalBets = userBets.length;
+    const wins = userBets.filter(bet => bet.status === "won").length;
+    const losses = userBets.filter(bet => bet.status === "lost").length;
+    const pending = userBets.filter(bet => bet.status === "pending").length;
+    
+    const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
+    const totalPayout = userBets.reduce((sum, bet) => sum + (bet.payout || 0), 0);
+    const totalProfit = totalPayout - totalStaked;
+    const winRate = totalBets > 0 ? (wins / totalBets) * 100 : 0;
+
+    return {
+      totalBets,
+      wins,
+      losses,
+      pending,
+      totalProfit,
+      totalStaked,
+      winRate
+    };
+  }
+
+  async getUserStatsByCategory(userId: number, category: string): Promise<any[]> {
+    // This would require complex SQL queries to calculate category statistics
+    // For now, return empty array - would need to implement proper statistics calculation
+    return [];
+  }
+}
+
+export const storage = new DatabaseStorage();

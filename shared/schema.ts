@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp, real, jsonb } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -246,3 +247,118 @@ export type TrackedHorseWithDetails = TrackedHorse & {
   horse: Horse;
   notes: HorseNote[];
 };
+
+// Database relations
+export const usersRelations = relations(users, ({ many }) => ({
+  trackedHorses: many(trackedHorses),
+  bets: many(bets),
+  favorites: many(favorites),
+  createdLeagues: many(leagues),
+  leagueMembers: many(leagueMembers),
+}));
+
+export const coursesRelations = relations(courses, ({ many }) => ({
+  races: many(races),
+}));
+
+export const racesRelations = relations(races, ({ one, many }) => ({
+  course: one(courses, {
+    fields: [races.courseId],
+    references: [courses.id],
+  }),
+  entries: many(raceEntries),
+}));
+
+export const horsesRelations = relations(horses, ({ many }) => ({
+  raceEntries: many(raceEntries),
+  trackedHorses: many(trackedHorses),
+}));
+
+export const jockeysRelations = relations(jockeys, ({ many }) => ({
+  raceEntries: many(raceEntries),
+}));
+
+export const trainersRelations = relations(trainers, ({ many }) => ({
+  raceEntries: many(raceEntries),
+}));
+
+export const raceEntriesRelations = relations(raceEntries, ({ one, many }) => ({
+  race: one(races, {
+    fields: [raceEntries.raceId],
+    references: [races.id],
+  }),
+  horse: one(horses, {
+    fields: [raceEntries.horseId],
+    references: [horses.id],
+  }),
+  jockey: one(jockeys, {
+    fields: [raceEntries.jockeyId],
+    references: [jockeys.id],
+  }),
+  trainer: one(trainers, {
+    fields: [raceEntries.trainerId],
+    references: [trainers.id],
+  }),
+  bets: many(bets),
+  favorites: many(favorites),
+}));
+
+export const trackedHorsesRelations = relations(trackedHorses, ({ one, many }) => ({
+  user: one(users, {
+    fields: [trackedHorses.userId],
+    references: [users.id],
+  }),
+  horse: one(horses, {
+    fields: [trackedHorses.horseId],
+    references: [horses.id],
+  }),
+  notes: many(horseNotes),
+}));
+
+export const horseNotesRelations = relations(horseNotes, ({ one }) => ({
+  trackedHorse: one(trackedHorses, {
+    fields: [horseNotes.trackedHorseId],
+    references: [trackedHorses.id],
+  }),
+}));
+
+export const betsRelations = relations(bets, ({ one }) => ({
+  user: one(users, {
+    fields: [bets.userId],
+    references: [users.id],
+  }),
+  raceEntry: one(raceEntries, {
+    fields: [bets.raceEntryId],
+    references: [raceEntries.id],
+  }),
+}));
+
+export const favoritesRelations = relations(favorites, ({ one }) => ({
+  user: one(users, {
+    fields: [favorites.userId],
+    references: [users.id],
+  }),
+  raceEntry: one(raceEntries, {
+    fields: [favorites.raceEntryId],
+    references: [raceEntries.id],
+  }),
+}));
+
+export const leaguesRelations = relations(leagues, ({ one, many }) => ({
+  createdByUser: one(users, {
+    fields: [leagues.createdBy],
+    references: [users.id],
+  }),
+  members: many(leagueMembers),
+}));
+
+export const leagueMembersRelations = relations(leagueMembers, ({ one }) => ({
+  league: one(leagues, {
+    fields: [leagueMembers.leagueId],
+    references: [leagues.id],
+  }),
+  user: one(users, {
+    fields: [leagueMembers.userId],
+    references: [users.id],
+  }),
+}));
