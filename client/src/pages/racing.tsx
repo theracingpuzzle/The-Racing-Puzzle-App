@@ -1,18 +1,22 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Rabbit, Bell, Plus, Grid, List, Star } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrency, formatOdds } from "@/lib/utils";
+import { SwipeContainer } from "@/components/swipe-container";
+import { apiRequest } from "@/lib/queryClient";
+import { type RaceWithEntries, type Course } from "@shared/schema";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RaceCard } from "@/components/race-card";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
-import { formatCurrency, cn } from "@/lib/utils";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { type RaceWithEntries, type Course } from "@shared/schema";
+import { cn } from "@/lib/utils";
 
 export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
@@ -20,14 +24,15 @@ export default function Racing() {
   const [selectedHorses, setSelectedHorses] = useState<{id: number, stake: number}[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
-  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+  const [viewMode, setViewMode<'table' | 'card'>> = useState<'table' | 'card'>('table');
   const [defaultStake, setDefaultStake] = useState(10);
   const [showStakeDialog, setShowStakeDialog] = useState(false);
   const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
 
-  // Mock current user ID - in a real app this would come from auth
-  const currentUserId = 1;
+  const currentUserId = user?.id || 1;
 
   // Fetch today's races
   const { data: races, isLoading: racesLoading } = useQuery<RaceWithEntries[]>({
@@ -143,7 +148,7 @@ export default function Racing() {
     setSelectedHorses([...selectedHorses, { id: raceEntryId, stake }]);
     setShowStakeDialog(false);
     setSelectedRunnerForStake(null);
-    
+
     const runner = runners.find(r => r.id === raceEntryId);
     if (runner) {
       toast({
@@ -173,7 +178,7 @@ export default function Racing() {
         description: `${currentRunner.horse.name} added with £${defaultStake} stake.`,
       });
     }
-    
+
     if (currentRunnerIndex < runners.length - 1) {
       setCurrentRunnerIndex(currentRunnerIndex + 1);
     } else {
@@ -210,7 +215,7 @@ export default function Racing() {
       });
       return;
     }
-    
+
     const invalidStakes = selectedHorses.filter(h => h.stake <= 0);
     if (invalidStakes.length > 0) {
       toast({
@@ -220,7 +225,7 @@ export default function Racing() {
       });
       return;
     }
-    
+
     placeBetsMutation.mutate(selectedHorses);
   };
 
@@ -424,7 +429,7 @@ export default function Racing() {
                   </p>
                 </div>
               </div>
-              
+
               {/* View Toggle */}
               <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
                 <Button
@@ -458,7 +463,7 @@ export default function Racing() {
                   <div className="col-span-1">Odds</div>
                   <div className="col-span-1"></div>
                 </div>
-                
+
                 {runners.map((runner, index) => (
                   <Card key={runner.id} className="bg-white dark:bg-gray-800 hover:shadow-md transition-shadow">
                     <CardContent className="p-3">
@@ -469,7 +474,7 @@ export default function Racing() {
                             {runner.runnerNumber}
                           </div>
                         </div>
-                        
+
                         {/* Silk (placeholder colored circle) */}
                         <div className="col-span-1">
                           <div 
@@ -479,7 +484,7 @@ export default function Racing() {
                             }}
                           />
                         </div>
-                        
+
                         {/* Horse Details */}
                         <div className="col-span-4">
                           <div className="font-semibold text-gray-900 dark:text-gray-100">
@@ -489,28 +494,28 @@ export default function Racing() {
                             {runner.horse.age}yo • {runner.horse.weight} • Form: {runner.horse.form}
                           </div>
                         </div>
-                        
+
                         {/* Jockey */}
                         <div className="col-span-2">
                           <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                             {runner.jockey.name}
                           </div>
                         </div>
-                        
+
                         {/* Trainer */}
                         <div className="col-span-2">
                           <div className="text-sm text-gray-600 dark:text-gray-300">
                             {runner.trainer.name}
                           </div>
                         </div>
-                        
+
                         {/* Odds */}
                         <div className="col-span-1">
                           <div className="text-sm font-bold text-racing-blue dark:text-blue-400">
                             {runner.odds}
                           </div>
                         </div>
-                        
+
                         {/* Actions */}
                         <div className="col-span-1 flex items-center justify-end space-x-1">
                           <Button

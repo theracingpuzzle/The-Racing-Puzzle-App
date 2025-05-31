@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { User, Settings, Bell, Moon, Sun, LogOut, Shield, HelpCircle, Info } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -31,24 +32,9 @@ export default function Profile() {
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
+  const { user: userProfile, logout } = useAuth();
 
-  // Mock current user ID - in a real app this would come from auth
-  const currentUserId = 1;
-
-  // Fetch user profile (mock for now)
-  const { data: userProfile, isLoading: profileLoading } = useQuery<UserProfile>({
-    queryKey: ["/api/users", currentUserId],
-    queryFn: () => {
-      // Mock user data since we don't have a user endpoint
-      return Promise.resolve({
-        id: currentUserId,
-        username: "johndoe",
-        email: "john@example.com",
-        initials: "JD",
-        createdAt: new Date("2024-01-15"),
-      });
-    },
-  });
+  const currentUserId = userProfile?.id || 1;
 
   // Fetch user statistics
   const { data: userStats, isLoading: statsLoading } = useQuery<UserStats>({
@@ -56,8 +42,8 @@ export default function Profile() {
   });
 
   const handleSignOut = () => {
-    // Implementation would handle sign out
-    console.log("Sign out");
+    logout();
+    window.location.href = "/auth";
   };
 
   const toggleDarkMode = () => {
@@ -66,7 +52,7 @@ export default function Profile() {
     document.documentElement.classList.toggle("dark", !darkMode);
   };
 
-  if (profileLoading || statsLoading) {
+  if (statsLoading) {
     return (
       <div className="pb-20">
         {/* Header */}
