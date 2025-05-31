@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { RaceCard } from "@/components/race-card";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
@@ -15,10 +17,13 @@ import { type RaceWithEntries, type Course } from "@shared/schema";
 export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
   const [selectedRace, setSelectedRace] = useState<number | null>(null);
-  const [selectedHorses, setSelectedHorses] = useState<number[]>([]);
+  const [selectedHorses, setSelectedHorses] = useState<{id: number, stake: number}[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+  const [defaultStake, setDefaultStake] = useState(10);
+  const [showStakeDialog, setShowStakeDialog] = useState(false);
+  const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
   const { toast } = useToast();
 
   // Mock current user ID - in a real app this would come from auth
@@ -60,24 +65,26 @@ export default function Racing() {
   });
 
   const placeBetsMutation = useMutation({
-    mutationFn: async (selections: number[]) => {
-      const betPromises = selections.map((raceEntryId) =>
-        apiRequest("POST", "/api/bets", {
+    mutationFn: async (selections: {id: number, stake: number}[]) => {
+      const betPromises = selections.map((selection) => {
+        const raceEntry = runners.find(r => r.id === selection.id);
+        return apiRequest("POST", "/api/bets", {
           userId: currentUserId,
-          raceEntryId,
-          stake: 10, // Default £10 stake
-          odds: "5/1", // Would get actual odds from selection
-          oddsDecimal: 6.0,
+          raceEntryId: selection.id,
+          stake: selection.stake,
+          odds: raceEntry?.odds || "5/1",
+          oddsDecimal: raceEntry?.oddsDecimal || 6.0,
           betType: "win",
-        })
-      );
+        });
+      });
       await Promise.all(betPromises);
     },
     onSuccess: () => {
+      const totalStake = selectedHorses.reduce((sum, h) => sum + h.stake, 0);
       setSelectedHorses([]);
       toast({
         title: "Bets Placed Successfully",
-        description: `${selectedHorses.length} bets have been placed.`,
+        description: `${selectedHorses.length} bets placed. Total stake: £${totalStake}`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
     },
@@ -120,11 +127,27 @@ export default function Racing() {
     }
   };
 
-  const handleSelectHorse = (raceEntryId: number) => {
-    if (selectedHorses.includes(raceEntryId)) {
-      setSelectedHorses(selectedHorses.filter((id) => id !== raceEntryId));
+  const handleSelectHorse = (raceEntryId: number, stake?: number) => {
+    const existingSelection = selectedHorses.find(h => h.id === raceEntryId);
+    if (existingSelection) {
+      setSelectedHorses(selectedHorses.filter((h) => h.id !== raceEntryId));
     } else {
-      setSelectedHorses([...selectedHorses, raceEntryId]);
+      setSelectedRunnerForStake(raceEntryId);
+      setShowStakeDialog(true);
+    }
+  };
+
+  const handleAddSelectionWithStake = (raceEntryId: number, stake: number) => {
+    setSelectedHorses([...selectedHorses, { id: raceEntryId, stake }]);
+    setShowStakeDialog(false);
+    setSelectedRunnerForStake(null);
+    
+    const runner = runners.find(r => r.id === raceEntryId);
+    if (runner) {
+      toast({
+        title: "Selection Added",
+        description: `${runner.horse.name} added with £${stake} stake.`,
+      });
     }
   };
 
@@ -142,10 +165,10 @@ export default function Racing() {
   const handleSwipeRight = () => {
     // Swipe right = Yes/Shortlist
     if (currentRunner) {
-      setSelectedHorses(prev => [...prev, currentRunner.id]);
+      setSelectedHorses(prev => [...prev, { id: currentRunner.id, stake: defaultStake }]);
       toast({
         title: "Horse Shortlisted",
-        description: `${currentRunner.horse.name} added to your selections.`,
+        description: `${currentRunner.horse.name} added with £${defaultStake} stake.`,
       });
     }
     
@@ -185,6 +208,17 @@ export default function Racing() {
       });
       return;
     }
+    
+    const invalidStakes = selectedHorses.filter(h => h.stake <= 0);
+    if (invalidStakes.length > 0) {
+      toast({
+        title: "Invalid Stakes",
+        description: "All stakes must be greater than £0.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     placeBetsMutation.mutate(selectedHorses);
   };
 
@@ -230,7 +264,11 @@ export default function Racing() {
 
   const selectedRaceEntries = filteredRaces
     .flatMap((race) => race.entries)
-    .filter((entry) => selectedHorses.includes(entry.id));
+    .filter((entry) => selectedHorses.some(h => h.id === entry.id))
+    .map(entry => ({
+      ...entry,
+      stake: selectedHorses.find(h => h.id === entry.id)?.stake || 0
+    }));
 
   return (
     <div className="pb-20">
@@ -489,12 +527,12 @@ export default function Racing() {
                             />
                           </Button>
                           <Button
-                            variant={selectedHorses.includes(runner.id) ? "default" : "outline"}
+                            variant={selectedHorses.some(h => h.id === runner.id) ? "default" : "outline"}
                             size="sm"
                             onClick={() => handleSelectHorse(runner.id)}
                             className="h-8 px-2 text-xs"
                           >
-                            {selectedHorses.includes(runner.id) ? "✓" : "+"}
+                            {selectedHorses.some(h => h.id === runner.id) ? "✓" : "+"}
                           </Button>
                         </div>
                       </div>
@@ -601,13 +639,16 @@ export default function Racing() {
                           {entry.horse.name}
                         </div>
                         <div className="text-sm text-gray-500 dark:text-gray-400">
-                          R{race?.raceNumber} {race?.course.name}
+                          R{race?.raceNumber} {race?.course.name} • £{entry.stake} stake
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-sm font-bold text-racing-blue dark:text-blue-400">
                         {entry.odds}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        Potential: £{(entry.stake * entry.oddsDecimal).toFixed(2)}
                       </div>
                       <button
                         className="text-xs text-loss-red hover:underline"
@@ -630,7 +671,7 @@ export default function Racing() {
                 "Placing Bets..."
               ) : (
                 <>
-                  Place Bets ({selectedHorses.length}) - {formatCurrency(selectedHorses.length * 10)}
+                  Place Bets ({selectedHorses.length}) - {formatCurrency(selectedHorses.reduce((sum, h) => sum + h.stake, 0))}
                 </>
               )}
             </Button>
@@ -642,6 +683,43 @@ export default function Racing() {
       <button className="fixed bottom-20 right-4 w-14 h-14 bg-gold-accent text-white rounded-full shadow-lg flex items-center justify-center hover:bg-orange-600 transition-colors z-40">
         <Plus className="h-6 w-6" />
       </button>
+
+      {/* Stake Selection Dialog */}
+      <Dialog open={showStakeDialog} onOpenChange={setShowStakeDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Set Stake Amount</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Stake Amount (£)</label>
+              <Input
+                type="number"
+                value={defaultStake}
+                onChange={(e) => setDefaultStake(Number(e.target.value))}
+                min="1"
+                step="1"
+                className="mt-1"
+              />
+            </div>
+            <div className="flex space-x-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowStakeDialog(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => selectedRunnerForStake && handleAddSelectionWithStake(selectedRunnerForStake, defaultStake)}
+                className="flex-1 bg-gold-accent hover:bg-orange-600"
+              >
+                Add Selection
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
