@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Rabbit, Bell, Plus } from "lucide-react";
+import { Rabbit, Bell, Plus, Grid, List, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { RaceCard } from "@/components/race-card";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type RaceWithEntries, type Course } from "@shared/schema";
 
@@ -18,6 +18,7 @@ export default function Racing() {
   const [selectedHorses, setSelectedHorses] = useState<number[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
   const { toast } = useToast();
 
   // Mock current user ID - in a real app this would come from auth
@@ -160,11 +161,13 @@ export default function Racing() {
   const handleRaceSelect = (raceId: number) => {
     setSelectedRace(raceId);
     setCurrentRunnerIndex(0);
+    setViewMode('table');
   };
 
   const handleBackToRaces = () => {
     setSelectedRace(null);
     setCurrentRunnerIndex(0);
+    setViewMode('table');
   };
 
   const handleBackToCourses = () => {
@@ -359,9 +362,9 @@ export default function Racing() {
           </section>
         )}
 
-        {/* Individual Runner Swiping View */}
-        {selectedRace && currentRunner && (
-          <section className="p-4 h-full flex flex-col">
+        {/* Race Details View */}
+        {selectedRace && selectedRaceData && (
+          <section className="p-4">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-3">
                 <Button
@@ -374,69 +377,198 @@ export default function Racing() {
                 </Button>
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {selectedRaceData?.name}
+                    {selectedRaceData.name}
                   </h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {selectedRaceData.distance} • {selectedRaceData.class} • {selectedRaceData.ground}
+                  </p>
+                </div>
+              </div>
+              
+              {/* View Toggle */}
+              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+                <Button
+                  variant={viewMode === 'table' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('table')}
+                  className="h-8 px-3"
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={viewMode === 'card' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('card')}
+                  className="h-8 px-3"
+                >
+                  <Grid className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Table View */}
+            {viewMode === 'table' && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-3 py-2">
+                  <div className="col-span-1">No.</div>
+                  <div className="col-span-1">Silk</div>
+                  <div className="col-span-4">Horse</div>
+                  <div className="col-span-2">Jockey</div>
+                  <div className="col-span-2">Trainer</div>
+                  <div className="col-span-1">Odds</div>
+                  <div className="col-span-1"></div>
+                </div>
+                
+                {runners.map((runner, index) => (
+                  <Card key={runner.id} className="bg-white dark:bg-gray-800 hover:shadow-md transition-shadow">
+                    <CardContent className="p-3">
+                      <div className="grid grid-cols-12 gap-2 items-center">
+                        {/* Runner Number */}
+                        <div className="col-span-1">
+                          <div className="w-8 h-8 bg-racing-blue rounded-full flex items-center justify-center text-white font-bold text-sm">
+                            {runner.runnerNumber}
+                          </div>
+                        </div>
+                        
+                        {/* Silk (placeholder colored circle) */}
+                        <div className="col-span-1">
+                          <div 
+                            className="w-6 h-6 rounded-full border-2 border-gray-300"
+                            style={{ 
+                              backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)` 
+                            }}
+                          />
+                        </div>
+                        
+                        {/* Horse Details */}
+                        <div className="col-span-4">
+                          <div className="font-semibold text-gray-900 dark:text-gray-100">
+                            {runner.horse.name}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {runner.horse.age}yo • {runner.horse.weight} • Form: {runner.horse.form}
+                          </div>
+                        </div>
+                        
+                        {/* Jockey */}
+                        <div className="col-span-2">
+                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            {runner.jockey.name}
+                          </div>
+                        </div>
+                        
+                        {/* Trainer */}
+                        <div className="col-span-2">
+                          <div className="text-sm text-gray-600 dark:text-gray-300">
+                            {runner.trainer.name}
+                          </div>
+                        </div>
+                        
+                        {/* Odds */}
+                        <div className="col-span-1">
+                          <div className="text-sm font-bold text-racing-blue dark:text-blue-400">
+                            {runner.odds}
+                          </div>
+                        </div>
+                        
+                        {/* Actions */}
+                        <div className="col-span-1 flex items-center justify-end space-x-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggleFavorite(runner.id)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <Star 
+                              className={cn(
+                                "h-4 w-4",
+                                favorites.includes(runner.id) 
+                                  ? "fill-gold-accent text-gold-accent" 
+                                  : "text-gray-400"
+                              )}
+                            />
+                          </Button>
+                          <Button
+                            variant={selectedHorses.includes(runner.id) ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => handleSelectHorse(runner.id)}
+                            className="h-8 px-2 text-xs"
+                          >
+                            {selectedHorses.includes(runner.id) ? "✓" : "+"}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Card View */}
+            {viewMode === 'card' && currentRunner && (
+              <div className="h-full flex flex-col">
+                <div className="mb-4">
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Runner {currentRunnerIndex + 1} of {runners.length}
                   </p>
                 </div>
+
+                {/* Progress Bar */}
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
+                  <div
+                    className="bg-racing-blue h-2 rounded-full transition-all duration-300"
+                    style={{
+                      width: `${((currentRunnerIndex + 1) / runners.length) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Current Runner Card */}
+                <div className="flex-1 flex items-center justify-center">
+                  <SwipeableRunnerCard
+                    runner={currentRunner}
+                    onSwipeLeft={handleSwipeLeft}
+                    onSwipeRight={handleSwipeRight}
+                  />
+                </div>
+
+                {/* Swipe Instructions */}
+                <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
+                  Swipe left to skip, swipe right to shortlist
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Progress Bar */}
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
-              <div
-                className="bg-racing-blue h-2 rounded-full transition-all duration-300"
-                style={{
-                  width: `${((currentRunnerIndex + 1) / runners.length) * 100}%`,
-                }}
-              />
-            </div>
-
-            {/* Current Runner Card */}
-            <div className="flex-1 flex items-center justify-center">
-              <SwipeableRunnerCard
-                runner={currentRunner}
-                onSwipeLeft={handleSwipeLeft}
-                onSwipeRight={handleSwipeRight}
-              />
-            </div>
-
-            {/* Swipe Instructions */}
-            <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
-              Swipe left to skip, swipe right to shortlist
-            </div>
-          </section>
-        )}
-
-        {/* End of Race - Show Selections */}
-        {selectedRace && !currentRunner && runners.length > 0 && (
-          <section className="p-4">
-            <div className="text-center mb-6">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                Race Complete!
-              </h2>
-              <p className="text-gray-500 dark:text-gray-400">
-                You've reviewed all runners in {selectedRaceData?.name}
-              </p>
-            </div>
-
-            <div className="flex space-x-3 mb-6">
-              <Button
-                onClick={handleBackToRaces}
-                variant="outline"
-                className="flex-1"
-              >
-                Select Another Race
-              </Button>
-              <Button
-                onClick={handleBackToCourses}
-                variant="outline"
-                className="flex-1"
-              >
-                Change Course
-              </Button>
-            </div>
+            {/* End of Card View - Show Selections */}
+            {viewMode === 'card' && !currentRunner && runners.length > 0 && (
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                  Race Complete!
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-4">
+                  You've reviewed all runners in {selectedRaceData.name}
+                </p>
+                <div className="flex space-x-3">
+                  <Button
+                    onClick={() => {
+                      setViewMode('table');
+                      setCurrentRunnerIndex(0);
+                    }}
+                    variant="outline"
+                    className="flex-1"
+                  >
+                    View All Runners
+                  </Button>
+                  <Button
+                    onClick={handleBackToRaces}
+                    variant="outline"
+                    className="flex-1"
+                  >
+                    Select Another Race
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
