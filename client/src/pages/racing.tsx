@@ -7,14 +7,17 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { RaceCard } from "@/components/race-card";
+import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
 import { formatCurrency } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type RaceWithEntries, type Course } from "@shared/schema";
 
 export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
+  const [selectedRace, setSelectedRace] = useState<number | null>(null);
   const [selectedHorses, setSelectedHorses] = useState<number[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
+  const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
   const { toast } = useToast();
 
   // Mock current user ID - in a real app this would come from auth
@@ -101,6 +104,11 @@ export default function Racing() {
     return acc;
   }, {} as Record<string, RaceWithEntries[]>) || {};
 
+  // Get selected race data
+  const selectedRaceData = selectedRace ? filteredRaces.find(r => r.id === selectedRace) : null;
+  const runners = selectedRaceData?.entries || [];
+  const currentRunner = runners[currentRunnerIndex];
+
   const handleToggleFavorite = (raceEntryId: number) => {
     if (favorites.includes(raceEntryId)) {
       setFavorites(favorites.filter((id) => id !== raceEntryId));
@@ -117,6 +125,52 @@ export default function Racing() {
     } else {
       setSelectedHorses([...selectedHorses, raceEntryId]);
     }
+  };
+
+  const handleSwipeLeft = () => {
+    // Swipe left = No/Skip
+    if (currentRunnerIndex < runners.length - 1) {
+      setCurrentRunnerIndex(currentRunnerIndex + 1);
+    } else {
+      // End of runners, go back to race selection
+      setSelectedRace(null);
+      setCurrentRunnerIndex(0);
+    }
+  };
+
+  const handleSwipeRight = () => {
+    // Swipe right = Yes/Shortlist
+    if (currentRunner) {
+      setSelectedHorses(prev => [...prev, currentRunner.id]);
+      toast({
+        title: "Horse Shortlisted",
+        description: `${currentRunner.horse.name} added to your selections.`,
+      });
+    }
+    
+    if (currentRunnerIndex < runners.length - 1) {
+      setCurrentRunnerIndex(currentRunnerIndex + 1);
+    } else {
+      // End of runners, go back to race selection
+      setSelectedRace(null);
+      setCurrentRunnerIndex(0);
+    }
+  };
+
+  const handleRaceSelect = (raceId: number) => {
+    setSelectedRace(raceId);
+    setCurrentRunnerIndex(0);
+  };
+
+  const handleBackToRaces = () => {
+    setSelectedRace(null);
+    setCurrentRunnerIndex(0);
+  };
+
+  const handleBackToCourses = () => {
+    setSelectedCourse(null);
+    setSelectedRace(null);
+    setCurrentRunnerIndex(0);
   };
 
   const handlePlaceBets = () => {
@@ -199,85 +253,194 @@ export default function Racing() {
       </header>
 
       <main>
-        {/* Today's Racing Section */}
-        <section className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-              Today's Racing
-            </h2>
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              {new Date().toLocaleDateString("en-GB", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-          </div>
-
-          {/* Course Tabs */}
-          <div className="flex space-x-3 overflow-x-auto pb-3 mb-4">
-            <button
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                !selectedCourse
-                  ? "bg-racing-blue text-white"
-                  : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-              }`}
-              onClick={() => setSelectedCourse(null)}
-            >
-              All Courses
-              <span className="text-xs block opacity-75">
-                {races?.length || 0} races
+        {/* Course Selection View */}
+        {!selectedCourse && (
+          <section className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                Select Racecourse
+              </h2>
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                {new Date().toLocaleDateString("en-GB", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
               </span>
-            </button>
-            {Object.entries(racesByCourse).map(([courseName, courseRaces]) => (
-              <button
-                key={courseName}
-                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  selectedCourse === courseRaces[0]?.course.id
-                    ? "bg-racing-blue text-white"
-                    : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                }`}
-                onClick={() => setSelectedCourse(courseRaces[0]?.course.id)}
-              >
-                {courseName}
-                <span className="text-xs block opacity-75">
-                  {courseRaces.length} races
-                </span>
-              </button>
-            ))}
-          </div>
+            </div>
 
-          {/* Race Cards */}
-          <div className="space-y-4">
-            {filteredRaces.length === 0 ? (
-              <Card className="p-8 text-center">
-                <CardContent>
-                  <Rabbit className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                    No Races Available
-                  </h3>
-                  <p className="text-gray-500 dark:text-gray-400">
-                    {selectedCourse
-                      ? "No races found for the selected course today."
-                      : "No races scheduled for today."}
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              filteredRaces.map((race) => (
-                <RaceCard
+            <div className="grid gap-4">
+              {Object.entries(racesByCourse).map(([courseName, courseRaces]) => (
+                <Card 
+                  key={courseName}
+                  className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
+                  onClick={() => setSelectedCourse(courseRaces[0]?.course.id)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                          {courseName}
+                        </h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          {courseRaces[0]?.course.location}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <Badge className="bg-racing-blue text-white">
+                          {courseRaces.length} races
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Race Selection View */}
+        {selectedCourse && !selectedRace && (
+          <section className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBackToCourses}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  ← Back
+                </Button>
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                  {filteredRaces[0]?.course.name} Races
+                </h2>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {filteredRaces.map((race) => (
+                <Card
                   key={race.id}
-                  race={race}
-                  favorites={favorites}
-                  onToggleFavorite={handleToggleFavorite}
-                  onSelectHorse={handleSelectHorse}
-                />
-              ))
-            )}
-          </div>
-        </section>
+                  className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
+                  onClick={() => handleRaceSelect(race.id)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="bg-racing-blue text-white rounded-lg px-2 py-1 text-sm font-semibold">
+                          R{race.raceNumber}
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                            {race.name}
+                          </h3>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">
+                            {race.distance} • {race.class} • {race.ground}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                          {new Date(race.raceTime).toLocaleTimeString("en-GB", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </div>
+                        <Badge variant="secondary">
+                          {race.entries.length} runners
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* My Selections Section */}
+        {/* Individual Runner Swiping View */}
+        {selectedRace && currentRunner && (
+          <section className="p-4 h-full flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBackToRaces}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  ← Back
+                </Button>
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                    {selectedRaceData?.name}
+                  </h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Runner {currentRunnerIndex + 1} of {runners.length}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
+              <div
+                className="bg-racing-blue h-2 rounded-full transition-all duration-300"
+                style={{
+                  width: `${((currentRunnerIndex + 1) / runners.length) * 100}%`,
+                }}
+              />
+            </div>
+
+            {/* Current Runner Card */}
+            <div className="flex-1 flex items-center justify-center">
+              <SwipeableRunnerCard
+                runner={currentRunner}
+                onSwipeLeft={handleSwipeLeft}
+                onSwipeRight={handleSwipeRight}
+              />
+            </div>
+
+            {/* Swipe Instructions */}
+            <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
+              Swipe left to skip, swipe right to shortlist
+            </div>
+          </section>
+        )}
+
+        {/* End of Race - Show Selections */}
+        {selectedRace && !currentRunner && runners.length > 0 && (
+          <section className="p-4">
+            <div className="text-center mb-6">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                Race Complete!
+              </h2>
+              <p className="text-gray-500 dark:text-gray-400">
+                You've reviewed all runners in {selectedRaceData?.name}
+              </p>
+            </div>
+
+            <div className="flex space-x-3 mb-6">
+              <Button
+                onClick={handleBackToRaces}
+                variant="outline"
+                className="flex-1"
+              >
+                Select Another Race
+              </Button>
+              <Button
+                onClick={handleBackToCourses}
+                variant="outline"
+                className="flex-1"
+              >
+                Change Course
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* My Selections Section - Always visible if selections exist */}
         {selectedHorses.length > 0 && (
           <section className="p-4 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700">
             <div className="flex items-center justify-between mb-4">
@@ -291,7 +454,7 @@ export default function Racing() {
 
             <div className="space-y-3 mb-4">
               {selectedRaceEntries.map((entry) => {
-                const race = filteredRaces.find((r) => r.id === entry.raceId);
+                const race = races?.find((r) => r.entries.some(e => e.id === entry.id));
                 return (
                   <div
                     key={entry.id}
