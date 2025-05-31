@@ -87,6 +87,7 @@ export default function Racing() {
         description: `${selectedHorses.length} bets placed. Total stake: £${totalStake}`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats", currentUserId] });
     },
     onError: () => {
       toast({
