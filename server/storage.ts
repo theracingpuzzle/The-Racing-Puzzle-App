@@ -1,0 +1,654 @@
+import {
+  users, courses, races, horses, jockeys, trainers, raceEntries, trackedHorses,
+  horseNotes, bets, favorites, leagues, leagueMembers,
+  type User, type InsertUser, type Course, type InsertCourse,
+  type Race, type InsertRace, type Horse, type InsertHorse,
+  type Jockey, type InsertJockey, type Trainer, type InsertTrainer,
+  type RaceEntry, type InsertRaceEntry, type TrackedHorse, type InsertTrackedHorse,
+  type HorseNote, type InsertHorseNote, type Bet, type InsertBet,
+  type Favorite, type InsertFavorite, type League, type InsertLeague,
+  type LeagueMember, type InsertLeagueMember, type RaceWithEntries,
+  type BetWithDetails, type LeagueWithMembers, type TrackedHorseWithDetails
+} from "@shared/schema";
+
+export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
+  // Courses
+  getAllCourses(): Promise<Course[]>;
+  createCourse(course: InsertCourse): Promise<Course>;
+
+  // Races
+  getRacesByDate(date: string): Promise<RaceWithEntries[]>;
+  getRaceById(id: number): Promise<RaceWithEntries | undefined>;
+  createRace(race: InsertRace): Promise<Race>;
+  updateRaceStatus(raceId: number, status: string): Promise<void>;
+
+  // Horses
+  createHorse(horse: InsertHorse): Promise<Horse>;
+  getHorseById(id: number): Promise<Horse | undefined>;
+
+  // Jockeys & Trainers
+  createJockey(jockey: InsertJockey): Promise<Jockey>;
+  createTrainer(trainer: InsertTrainer): Promise<Trainer>;
+
+  // Race Entries
+  createRaceEntry(entry: InsertRaceEntry): Promise<RaceEntry>;
+  updateRaceEntryPosition(entryId: number, position: number): Promise<void>;
+
+  // Tracked Horses
+  getTrackedHorses(userId: number): Promise<TrackedHorseWithDetails[]>;
+  createTrackedHorse(trackedHorse: InsertTrackedHorse): Promise<TrackedHorse>;
+  deleteTrackedHorse(id: number, userId: number): Promise<void>;
+
+  // Horse Notes
+  createHorseNote(note: InsertHorseNote): Promise<HorseNote>;
+
+  // Bets
+  getUserBets(userId: number): Promise<BetWithDetails[]>;
+  createBet(bet: InsertBet): Promise<Bet>;
+  updateBetResult(betId: number, status: string, payout?: number): Promise<void>;
+
+  // Favorites
+  getUserFavorites(userId: number): Promise<Favorite[]>;
+  addFavorite(favorite: InsertFavorite): Promise<Favorite>;
+  removeFavorite(userId: number, raceEntryId: number): Promise<void>;
+
+  // Leagues
+  getUserLeagues(userId: number): Promise<LeagueWithMembers[]>;
+  getLeagueById(id: number): Promise<LeagueWithMembers | undefined>;
+  createLeague(league: InsertLeague): Promise<League>;
+  joinLeague(member: InsertLeagueMember): Promise<LeagueMember>;
+  getLeagueStandings(leagueId: number): Promise<any[]>;
+
+  // Statistics
+  getUserStats(userId: number): Promise<any>;
+  getUserStatsByCategory(userId: number, category: string): Promise<any[]>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private courses: Map<number, Course>;
+  private races: Map<number, Race>;
+  private horses: Map<number, Horse>;
+  private jockeys: Map<number, Jockey>;
+  private trainers: Map<number, Trainer>;
+  private raceEntries: Map<number, RaceEntry>;
+  private trackedHorses: Map<number, TrackedHorse>;
+  private horseNotes: Map<number, HorseNote>;
+  private bets: Map<number, Bet>;
+  private favorites: Map<number, Favorite>;
+  private leagues: Map<number, League>;
+  private leagueMembers: Map<number, LeagueMember>;
+  
+  private currentId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.courses = new Map();
+    this.races = new Map();
+    this.horses = new Map();
+    this.jockeys = new Map();
+    this.trainers = new Map();
+    this.raceEntries = new Map();
+    this.trackedHorses = new Map();
+    this.horseNotes = new Map();
+    this.bets = new Map();
+    this.favorites = new Map();
+    this.leagues = new Map();
+    this.leagueMembers = new Map();
+    this.currentId = 1;
+    
+    this.seedData();
+  }
+
+  private seedData() {
+    // Create sample data for the application
+    
+    // Users
+    const user1: User = {
+      id: this.currentId++,
+      username: "johndoe",
+      email: "john@example.com",
+      password: "hashedpassword",
+      initials: "JD",
+      createdAt: new Date(),
+    };
+    this.users.set(user1.id, user1);
+
+    // Courses
+    const cheltenham: Course = { id: this.currentId++, name: "Cheltenham", location: "Gloucestershire" };
+    const kempton: Course = { id: this.currentId++, name: "Kempton", location: "Surrey" };
+    const newmarket: Course = { id: this.currentId++, name: "Newmarket", location: "Suffolk" };
+    
+    this.courses.set(cheltenham.id, cheltenham);
+    this.courses.set(kempton.id, kempton);
+    this.courses.set(newmarket.id, newmarket);
+
+    // Horses
+    const horses = [
+      { id: this.currentId++, name: "Thunder Bay", age: 4, weight: "9-0", form: "1-3-2" },
+      { id: this.currentId++, name: "Royal Ascent", age: 3, weight: "8-12", form: "2-1-1" },
+      { id: this.currentId++, name: "Silver Streak", age: 5, weight: "9-3", form: "4-6-3" },
+      { id: this.currentId++, name: "Lightning Bold", age: 4, weight: "9-7", form: "1-2-1" },
+      { id: this.currentId++, name: "Golden Arrow", age: 3, weight: "8-10", form: "3-1-2" },
+    ];
+    
+    horses.forEach(horse => this.horses.set(horse.id, horse));
+
+    // Jockeys
+    const jockeys = [
+      { id: this.currentId++, name: "R. Moore" },
+      { id: this.currentId++, name: "W. Buick" },
+      { id: this.currentId++, name: "T. Marquand" },
+      { id: this.currentId++, name: "L. Dettori" },
+      { id: this.currentId++, name: "H. Doyle" },
+    ];
+    
+    jockeys.forEach(jockey => this.jockeys.set(jockey.id, jockey));
+
+    // Trainers
+    const trainers = [
+      { id: this.currentId++, name: "A. O'Brien" },
+      { id: this.currentId++, name: "C. Appleby" },
+      { id: this.currentId++, name: "M. Johnston" },
+      { id: this.currentId++, name: "J. Gosden" },
+      { id: this.currentId++, name: "W. Haggas" },
+    ];
+    
+    trainers.forEach(trainer => this.trainers.set(trainer.id, trainer));
+
+    // Races
+    const today = new Date();
+    const race1: Race = {
+      id: this.currentId++,
+      courseId: cheltenham.id,
+      raceNumber: 3,
+      name: "Maiden Stakes",
+      distance: "1m 2f",
+      class: "Class 5",
+      ground: "Good",
+      raceTime: new Date(today.getTime() + 30 * 60000), // 30 minutes from now
+      status: "upcoming",
+    };
+    
+    const race2: Race = {
+      id: this.currentId++,
+      courseId: cheltenham.id,
+      raceNumber: 4,
+      name: "Handicap Stakes",
+      distance: "7f",
+      class: "Class 3",
+      ground: "Good to Firm",
+      raceTime: new Date(today.getTime() + 65 * 60000), // 65 minutes from now
+      status: "upcoming",
+    };
+    
+    this.races.set(race1.id, race1);
+    this.races.set(race2.id, race2);
+
+    // Race Entries
+    const entries = [
+      {
+        id: this.currentId++,
+        raceId: race1.id,
+        horseId: horses[0].id,
+        jockeyId: jockeys[0].id,
+        trainerId: trainers[0].id,
+        runnerNumber: 7,
+        odds: "5/1",
+        oddsDecimal: 6.0,
+        position: null,
+      },
+      {
+        id: this.currentId++,
+        raceId: race1.id,
+        horseId: horses[1].id,
+        jockeyId: jockeys[1].id,
+        trainerId: trainers[1].id,
+        runnerNumber: 3,
+        odds: "9/2",
+        oddsDecimal: 5.5,
+        position: null,
+      },
+      {
+        id: this.currentId++,
+        raceId: race1.id,
+        horseId: horses[2].id,
+        jockeyId: jockeys[2].id,
+        trainerId: trainers[2].id,
+        runnerNumber: 12,
+        odds: "15/1",
+        oddsDecimal: 16.0,
+        position: null,
+      },
+      {
+        id: this.currentId++,
+        raceId: race2.id,
+        horseId: horses[3].id,
+        jockeyId: jockeys[3].id,
+        trainerId: trainers[3].id,
+        runnerNumber: 1,
+        odds: "7/2",
+        oddsDecimal: 4.5,
+        position: null,
+      },
+    ];
+    
+    entries.forEach(entry => this.raceEntries.set(entry.id, entry));
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentId++;
+    const user: User = { ...insertUser, id, createdAt: new Date() };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async getAllCourses(): Promise<Course[]> {
+    return Array.from(this.courses.values());
+  }
+
+  async createCourse(insertCourse: InsertCourse): Promise<Course> {
+    const id = this.currentId++;
+    const course: Course = { ...insertCourse, id };
+    this.courses.set(id, course);
+    return course;
+  }
+
+  async getRacesByDate(date: string): Promise<RaceWithEntries[]> {
+    const raceDate = new Date(date);
+    const racesArray = Array.from(this.races.values()).filter(race => {
+      const raceDay = new Date(race.raceTime);
+      return raceDay.toDateString() === raceDate.toDateString();
+    });
+
+    return Promise.all(racesArray.map(async race => {
+      const course = this.courses.get(race.courseId)!;
+      const entries = Array.from(this.raceEntries.values())
+        .filter(entry => entry.raceId === race.id)
+        .map(entry => ({
+          ...entry,
+          horse: this.horses.get(entry.horseId)!,
+          jockey: this.jockeys.get(entry.jockeyId)!,
+          trainer: this.trainers.get(entry.trainerId)!,
+        }));
+
+      return {
+        ...race,
+        course,
+        entries,
+      };
+    }));
+  }
+
+  async getRaceById(id: number): Promise<RaceWithEntries | undefined> {
+    const race = this.races.get(id);
+    if (!race) return undefined;
+
+    const course = this.courses.get(race.courseId)!;
+    const entries = Array.from(this.raceEntries.values())
+      .filter(entry => entry.raceId === race.id)
+      .map(entry => ({
+        ...entry,
+        horse: this.horses.get(entry.horseId)!,
+        jockey: this.jockeys.get(entry.jockeyId)!,
+        trainer: this.trainers.get(entry.trainerId)!,
+      }));
+
+    return {
+      ...race,
+      course,
+      entries,
+    };
+  }
+
+  async createRace(insertRace: InsertRace): Promise<Race> {
+    const id = this.currentId++;
+    const race: Race = { ...insertRace, id };
+    this.races.set(id, race);
+    return race;
+  }
+
+  async updateRaceStatus(raceId: number, status: string): Promise<void> {
+    const race = this.races.get(raceId);
+    if (race) {
+      this.races.set(raceId, { ...race, status });
+    }
+  }
+
+  async createHorse(insertHorse: InsertHorse): Promise<Horse> {
+    const id = this.currentId++;
+    const horse: Horse = { ...insertHorse, id };
+    this.horses.set(id, horse);
+    return horse;
+  }
+
+  async getHorseById(id: number): Promise<Horse | undefined> {
+    return this.horses.get(id);
+  }
+
+  async createJockey(insertJockey: InsertJockey): Promise<Jockey> {
+    const id = this.currentId++;
+    const jockey: Jockey = { ...insertJockey, id };
+    this.jockeys.set(id, jockey);
+    return jockey;
+  }
+
+  async createTrainer(insertTrainer: InsertTrainer): Promise<Trainer> {
+    const id = this.currentId++;
+    const trainer: Trainer = { ...insertTrainer, id };
+    this.trainers.set(id, trainer);
+    return trainer;
+  }
+
+  async createRaceEntry(insertEntry: InsertRaceEntry): Promise<RaceEntry> {
+    const id = this.currentId++;
+    const entry: RaceEntry = { ...insertEntry, id, position: null };
+    this.raceEntries.set(id, entry);
+    return entry;
+  }
+
+  async updateRaceEntryPosition(entryId: number, position: number): Promise<void> {
+    const entry = this.raceEntries.get(entryId);
+    if (entry) {
+      this.raceEntries.set(entryId, { ...entry, position });
+    }
+  }
+
+  async getTrackedHorses(userId: number): Promise<TrackedHorseWithDetails[]> {
+    const tracked = Array.from(this.trackedHorses.values())
+      .filter(th => th.userId === userId);
+
+    return tracked.map(th => ({
+      ...th,
+      horse: this.horses.get(th.horseId)!,
+      notes: Array.from(this.horseNotes.values())
+        .filter(note => note.trackedHorseId === th.id)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+    }));
+  }
+
+  async createTrackedHorse(insertTrackedHorse: InsertTrackedHorse): Promise<TrackedHorse> {
+    const id = this.currentId++;
+    const trackedHorse: TrackedHorse = { ...insertTrackedHorse, id, createdAt: new Date() };
+    this.trackedHorses.set(id, trackedHorse);
+    return trackedHorse;
+  }
+
+  async deleteTrackedHorse(id: number, userId: number): Promise<void> {
+    const tracked = this.trackedHorses.get(id);
+    if (tracked && tracked.userId === userId) {
+      this.trackedHorses.delete(id);
+      // Also delete associated notes
+      Array.from(this.horseNotes.entries()).forEach(([noteId, note]) => {
+        if (note.trackedHorseId === id) {
+          this.horseNotes.delete(noteId);
+        }
+      });
+    }
+  }
+
+  async createHorseNote(insertNote: InsertHorseNote): Promise<HorseNote> {
+    const id = this.currentId++;
+    const note: HorseNote = { ...insertNote, id, createdAt: new Date() };
+    this.horseNotes.set(id, note);
+    return note;
+  }
+
+  async getUserBets(userId: number): Promise<BetWithDetails[]> {
+    const userBets = Array.from(this.bets.values())
+      .filter(bet => bet.userId === userId);
+
+    return userBets.map(bet => {
+      const raceEntry = this.raceEntries.get(bet.raceEntryId)!;
+      const race = this.races.get(raceEntry.raceId)!;
+      const course = this.courses.get(race.courseId)!;
+      const horse = this.horses.get(raceEntry.horseId)!;
+      const jockey = this.jockeys.get(raceEntry.jockeyId)!;
+      const trainer = this.trainers.get(raceEntry.trainerId)!;
+
+      return {
+        ...bet,
+        raceEntry: {
+          ...raceEntry,
+          race: { ...race, course },
+          horse,
+          jockey,
+          trainer,
+        },
+      };
+    });
+  }
+
+  async createBet(insertBet: InsertBet): Promise<Bet> {
+    const id = this.currentId++;
+    const bet: Bet = { 
+      ...insertBet, 
+      id, 
+      status: "pending",
+      payout: null,
+      createdAt: new Date() 
+    };
+    this.bets.set(id, bet);
+    return bet;
+  }
+
+  async updateBetResult(betId: number, status: string, payout?: number): Promise<void> {
+    const bet = this.bets.get(betId);
+    if (bet) {
+      this.bets.set(betId, { ...bet, status, payout: payout || null });
+    }
+  }
+
+  async getUserFavorites(userId: number): Promise<Favorite[]> {
+    return Array.from(this.favorites.values())
+      .filter(fav => fav.userId === userId);
+  }
+
+  async addFavorite(insertFavorite: InsertFavorite): Promise<Favorite> {
+    const id = this.currentId++;
+    const favorite: Favorite = { ...insertFavorite, id, createdAt: new Date() };
+    this.favorites.set(id, favorite);
+    return favorite;
+  }
+
+  async removeFavorite(userId: number, raceEntryId: number): Promise<void> {
+    const favorite = Array.from(this.favorites.values())
+      .find(fav => fav.userId === userId && fav.raceEntryId === raceEntryId);
+    
+    if (favorite) {
+      this.favorites.delete(favorite.id);
+    }
+  }
+
+  async getUserLeagues(userId: number): Promise<LeagueWithMembers[]> {
+    const userMemberships = Array.from(this.leagueMembers.values())
+      .filter(member => member.userId === userId);
+
+    return userMemberships.map(membership => {
+      const league = this.leagues.get(membership.leagueId)!;
+      const members = Array.from(this.leagueMembers.values())
+        .filter(member => member.leagueId === league.id)
+        .map(member => ({
+          ...member,
+          user: this.users.get(member.userId)!,
+        }));
+      
+      return {
+        ...league,
+        members,
+        createdByUser: this.users.get(league.createdBy)!,
+      };
+    });
+  }
+
+  async getLeagueById(id: number): Promise<LeagueWithMembers | undefined> {
+    const league = this.leagues.get(id);
+    if (!league) return undefined;
+
+    const members = Array.from(this.leagueMembers.values())
+      .filter(member => member.leagueId === league.id)
+      .map(member => ({
+        ...member,
+        user: this.users.get(member.userId)!,
+      }));
+
+    return {
+      ...league,
+      members,
+      createdByUser: this.users.get(league.createdBy)!,
+    };
+  }
+
+  async createLeague(insertLeague: InsertLeague): Promise<League> {
+    const id = this.currentId++;
+    const league: League = { ...insertLeague, id, createdAt: new Date() };
+    this.leagues.set(id, league);
+    return league;
+  }
+
+  async joinLeague(insertMember: InsertLeagueMember): Promise<LeagueMember> {
+    const id = this.currentId++;
+    const member: LeagueMember = { ...insertMember, id, joinedAt: new Date() };
+    this.leagueMembers.set(id, member);
+    return member;
+  }
+
+  async getLeagueStandings(leagueId: number): Promise<any[]> {
+    const members = Array.from(this.leagueMembers.values())
+      .filter(member => member.leagueId === leagueId);
+
+    return members.map(member => {
+      const user = this.users.get(member.userId)!;
+      const userBets = Array.from(this.bets.values())
+        .filter(bet => bet.userId === user.id);
+
+      const wins = userBets.filter(bet => bet.status === "won").length;
+      const totalProfit = userBets.reduce((sum, bet) => {
+        if (bet.status === "won" && bet.payout) {
+          return sum + (bet.payout - bet.stake);
+        } else if (bet.status === "lost") {
+          return sum - bet.stake;
+        }
+        return sum;
+      }, 0);
+
+      const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
+      const roi = totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0;
+
+      return {
+        user,
+        wins,
+        totalProfit,
+        roi,
+        totalBets: userBets.length,
+      };
+    }).sort((a, b) => b.totalProfit - a.totalProfit);
+  }
+
+  async getUserStats(userId: number): Promise<any> {
+    const userBets = Array.from(this.bets.values())
+      .filter(bet => bet.userId === userId);
+
+    const wins = userBets.filter(bet => bet.status === "won").length;
+    const losses = userBets.filter(bet => bet.status === "lost").length;
+    const pending = userBets.filter(bet => bet.status === "pending").length;
+
+    const totalProfit = userBets.reduce((sum, bet) => {
+      if (bet.status === "won" && bet.payout) {
+        return sum + (bet.payout - bet.stake);
+      } else if (bet.status === "lost") {
+        return sum - bet.stake;
+      }
+      return sum;
+    }, 0);
+
+    const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
+    const winRate = userBets.length > 0 ? (wins / (wins + losses)) * 100 : 0;
+
+    return {
+      totalBets: userBets.length,
+      wins,
+      losses,
+      pending,
+      totalProfit,
+      totalStaked,
+      winRate,
+    };
+  }
+
+  async getUserStatsByCategory(userId: number, category: string): Promise<any[]> {
+    const userBets = Array.from(this.bets.values())
+      .filter(bet => bet.userId === userId);
+
+    const statsMap = new Map<string, any>();
+
+    for (const bet of userBets) {
+      const raceEntry = this.raceEntries.get(bet.raceEntryId)!;
+      const race = this.races.get(raceEntry.raceId)!;
+      const course = this.courses.get(race.courseId)!;
+      
+      let categoryValue: string;
+      
+      switch (category) {
+        case "course":
+          categoryValue = course.name;
+          break;
+        case "ground":
+          categoryValue = race.ground;
+          break;
+        case "class":
+          categoryValue = race.class;
+          break;
+        case "distance":
+          categoryValue = race.distance;
+          break;
+        default:
+          categoryValue = "Unknown";
+      }
+
+      if (!statsMap.has(categoryValue)) {
+        statsMap.set(categoryValue, {
+          category: categoryValue,
+          bets: 0,
+          wins: 0,
+          losses: 0,
+          profit: 0,
+          staked: 0,
+        });
+      }
+
+      const stats = statsMap.get(categoryValue)!;
+      stats.bets++;
+      stats.staked += bet.stake;
+
+      if (bet.status === "won" && bet.payout) {
+        stats.wins++;
+        stats.profit += (bet.payout - bet.stake);
+      } else if (bet.status === "lost") {
+        stats.losses++;
+        stats.profit -= bet.stake;
+      }
+    }
+
+    return Array.from(statsMap.values()).map(stats => ({
+      ...stats,
+      winRate: stats.bets > 0 ? (stats.wins / (stats.wins + stats.losses)) * 100 : 0,
+      roi: stats.staked > 0 ? (stats.profit / stats.staked) * 100 : 0,
+    }));
+  }
+}
+
+export const storage = new MemStorage();

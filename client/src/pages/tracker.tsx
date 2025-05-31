@@ -1,0 +1,246 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Bookmark, Plus, MessageSquare, Trash2, Bell } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { formatDate } from "@/lib/utils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { type TrackedHorseWithDetails } from "@shared/schema";
+
+export default function Tracker() {
+  const [newNotes, setNewNotes] = useState<Record<number, string>>({});
+  const { toast } = useToast();
+
+  // Mock current user ID - in a real app this would come from auth
+  const currentUserId = 1;
+
+  // Fetch tracked horses
+  const { data: trackedHorses, isLoading } = useQuery<TrackedHorseWithDetails[]>({
+    queryKey: ["/api/tracked-horses", currentUserId],
+  });
+
+  // Mutations
+  const addNoteMutation = useMutation({
+    mutationFn: ({ trackedHorseId, note }: { trackedHorseId: number; note: string }) =>
+      apiRequest("POST", "/api/horse-notes", {
+        trackedHorseId,
+        note,
+      }),
+    onSuccess: (_, variables) => {
+      setNewNotes(prev => ({ ...prev, [variables.trackedHorseId]: "" }));
+      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses", currentUserId] });
+      toast({
+        title: "Note Added",
+        description: "Your note has been saved successfully.",
+      });
+    },
+  });
+
+  const untrackHorseMutation = useMutation({
+    mutationFn: (trackedHorseId: number) =>
+      apiRequest("DELETE", `/api/tracked-horses/${trackedHorseId}/${currentUserId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses", currentUserId] });
+      toast({
+        title: "Horse Untracked",
+        description: "Horse has been removed from your tracking list.",
+      });
+    },
+  });
+
+  const handleAddNote = (trackedHorseId: number) => {
+    const note = newNotes[trackedHorseId]?.trim();
+    if (!note) {
+      toast({
+        title: "Error",
+        description: "Please enter a note before saving.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    addNoteMutation.mutate({ trackedHorseId, note });
+  };
+
+  const handleUntrackHorse = (trackedHorseId: number, horseName: string) => {
+    if (confirm(`Are you sure you want to stop tracking ${horseName}?`)) {
+      untrackHorseMutation.mutate(trackedHorseId);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="pb-20">
+        {/* Header */}
+        <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Bookmark className="text-gold-accent h-6 w-6" />
+              <h1 className="text-lg font-semibold">Horse Tracker</h1>
+            </div>
+            <div className="relative">
+              <Bell className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                3
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Loading Skeletons */}
+        <div className="p-4 space-y-4">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-64 w-full" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-20">
+      {/* Header */}
+      <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <Bookmark className="text-gold-accent h-6 w-6" />
+            <h1 className="text-lg font-semibold">Horse Tracker</h1>
+          </div>
+          <div className="relative">
+            <Bell className="h-5 w-5" />
+            <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+              3
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="p-4">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+            Tracked Horses
+          </h2>
+          <Button className="bg-gold-accent hover:bg-orange-600 text-white">
+            <Plus className="h-4 w-4 mr-2" />
+            Track Horse
+          </Button>
+        </div>
+
+        {!trackedHorses || trackedHorses.length === 0 ? (
+          <Card className="p-8 text-center">
+            <CardContent>
+              <Bookmark className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                No Horses Tracked
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-4">
+                Start tracking horses to get notifications about their race entries and add notes about their performance.
+              </p>
+              <Button className="bg-racing-blue hover:bg-blue-700 text-white">
+                <Plus className="h-4 w-4 mr-2" />
+                Track Your First Horse
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {trackedHorses.map((trackedHorse) => (
+              <Card key={trackedHorse.id} className="bg-white dark:bg-gray-800">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-lg text-gray-900 dark:text-gray-100">
+                        {trackedHorse.horse.name}
+                      </CardTitle>
+                      <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        Age: {trackedHorse.horse.age} • Form: {trackedHorse.horse.form}
+                      </div>
+                      <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        Tracked since {formatDate(new Date(trackedHorse.createdAt))}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleUntrackHorse(trackedHorse.id, trackedHorse.horse.name)}
+                      className="text-gray-400 hover:text-loss-red"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-4">
+                  {/* Initial tracking note */}
+                  {trackedHorse.notes && (
+                    <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div className="text-sm text-gray-600 dark:text-gray-300">
+                        {trackedHorse.notes}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Notes timeline */}
+                  {trackedHorse.notes && trackedHorse.notes.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-gray-900 dark:text-gray-100 flex items-center">
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        Notes ({trackedHorse.notes.length})
+                      </h4>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {trackedHorse.notes.map((note) => (
+                          <div
+                            key={note.id}
+                            className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border-l-2 border-racing-blue"
+                          >
+                            <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">
+                              {note.note}
+                            </div>
+                            <div className="text-xs text-gray-400 dark:text-gray-500">
+                              {formatDate(new Date(note.createdAt))} at{" "}
+                              {new Date(note.createdAt).toLocaleTimeString("en-GB", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Add new note */}
+                  <div className="space-y-2">
+                    <Textarea
+                      placeholder="Add a new note about this horse..."
+                      value={newNotes[trackedHorse.id] || ""}
+                      onChange={(e) =>
+                        setNewNotes(prev => ({
+                          ...prev,
+                          [trackedHorse.id]: e.target.value,
+                        }))
+                      }
+                      className="min-h-[80px]"
+                    />
+                    <Button
+                      onClick={() => handleAddNote(trackedHorse.id)}
+                      disabled={
+                        addNoteMutation.isPending || !newNotes[trackedHorse.id]?.trim()
+                      }
+                      className="bg-victory-green hover:bg-green-600 text-white"
+                    >
+                      {addNoteMutation.isPending ? "Adding Note..." : "Add Note"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

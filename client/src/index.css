@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 11% 98%; /* #F5F7FA */
+  --foreground: 222 84% 4.9%; /* #0F172A */
+  --muted: 210 40% 96%; /* #F1F5F9 */
+  --muted-foreground: 215 16% 46.9%; /* #64748B */
+  --popover: 0 0% 100%; /* #FFFFFF */
+  --popover-foreground: 222 84% 4.9%; /* #0F172A */
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 222 84% 4.9%; /* #0F172A */
+  --border: 214 32% 91%; /* #E2E8F0 */
+  --input: 214 32% 91%; /* #E2E8F0 */
+  --primary: 221 83% 53%; /* #1E3A8A */
+  --primary-foreground: 210 40% 98%; /* #F8FAFC */
+  --secondary: 210 40% 96%; /* #F1F5F9 */
+  --secondary-foreground: 222 84% 4.9%; /* #0F172A */
+  --accent: 210 40% 96%; /* #F1F5F9 */
+  --accent-foreground: 222 84% 4.9%; /* #0F172A */
+  --destructive: 0 84% 60%; /* #EF4444 */
+  --destructive-foreground: 210 40% 98%; /* #F8FAFC */
+  --ring: 222 84% 4.9%; /* #0F172A */
+  --radius: 0.5rem;
+  
+  /* Custom racing colors */
+  --racing-blue: 221 83% 53%; /* #1E3A8A */
+  --victory-green: 158 64% 52%; /* #059669 */
+  --gold-accent: 32 95% 44%; /* #D97706 */
+  --loss-red: 0 74% 42%; /* #DC2626 */
+  --win-green: 142 76% 36%; /* #16A34A */
+}
+
+.dark {
+  --background: 222 84% 4.9%; /* #0F172A */
+  --foreground: 210 40% 98%; /* #F8FAFC */
+  --muted: 217 32% 17%; /* #1E293B */
+  --muted-foreground: 215 20% 65%; /* #94A3B8 */
+  --popover: 222 84% 4.9%; /* #0F172A */
+  --popover-foreground: 210 40% 98%; /* #F8FAFC */
+  --card: 222 84% 4.9%; /* #0F172A */
+  --card-foreground: 210 40% 98%; /* #F8FAFC */
+  --border: 217 32% 17%; /* #1E293B */
+  --input: 217 32% 17%; /* #1E293B */
+  --primary: 221 83% 53%; /* #1E3A8A */
+  --primary-foreground: 210 40% 98%; /* #F8FAFC */
+  --secondary: 217 32% 17%; /* #1E293B */
+  --secondary-foreground: 210 40% 98%; /* #F8FAFC */
+  --accent: 217 32% 17%; /* #1E293B */
+  --accent-foreground: 210 40% 98%; /* #F8FAFC */
+  --destructive: 0 84% 60%; /* #EF4444 */
+  --destructive-foreground: 210 40% 98%; /* #F8FAFC */
+  --ring: 212 95% 83%; /* #7DD3FC */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  .racing-blue {
+    color: hsl(var(--racing-blue));
+  }
+  
+  .bg-racing-blue {
+    background-color: hsl(var(--racing-blue));
+  }
+  
+  .victory-green {
+    color: hsl(var(--victory-green));
+  }
+  
+  .bg-victory-green {
+    background-color: hsl(var(--victory-green));
+  }
+  
+  .gold-accent {
+    color: hsl(var(--gold-accent));
+  }
+  
+  .bg-gold-accent {
+    background-color: hsl(var(--gold-accent));
+  }
+  
+  .loss-red {
+    color: hsl(var(--loss-red));
+  }
+  
+  .bg-loss-red {
+    background-color: hsl(var(--loss-red));
+  }
+  
+  .win-green {
+    color: hsl(var(--win-green));
+  }
+  
+  .bg-win-green {
+    background-color: hsl(var(--win-green));
+  }
+}
+
+.swipe-container {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.swipe-container::-webkit-scrollbar {
+  display: none;
+}
+
+.swipe-item {
+  scroll-snap-align: start;
+}
+
+.chart-bar {
+  transition: all 0.3s ease;
+}

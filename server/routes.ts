@@ -1,0 +1,224 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, insertFavoriteSchema, insertLeagueSchema, insertLeagueMemberSchema } from "@shared/schema";
+import { ZodError } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Today's races
+  app.get("/api/races/today", async (req, res) => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      const races = await storage.getRacesByDate(today);
+      res.json(races);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch today's races" });
+    }
+  });
+
+  // Get race by ID
+  app.get("/api/races/:id", async (req, res) => {
+    try {
+      const raceId = parseInt(req.params.id);
+      const race = await storage.getRaceById(raceId);
+      
+      if (!race) {
+        return res.status(404).json({ message: "Race not found" });
+      }
+      
+      res.json(race);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch race" });
+    }
+  });
+
+  // Get all courses
+  app.get("/api/courses", async (req, res) => {
+    try {
+      const courses = await storage.getAllCourses();
+      res.json(courses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch courses" });
+    }
+  });
+
+  // User favorites
+  app.get("/api/favorites/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const favorites = await storage.getUserFavorites(userId);
+      res.json(favorites);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch favorites" });
+    }
+  });
+
+  app.post("/api/favorites", async (req, res) => {
+    try {
+      const favorite = insertFavoriteSchema.parse(req.body);
+      const newFavorite = await storage.addFavorite(favorite);
+      res.json(newFavorite);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid favorite data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to add favorite" });
+    }
+  });
+
+  app.delete("/api/favorites/:userId/:raceEntryId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const raceEntryId = parseInt(req.params.raceEntryId);
+      await storage.removeFavorite(userId, raceEntryId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to remove favorite" });
+    }
+  });
+
+  // User bets
+  app.get("/api/bets/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const bets = await storage.getUserBets(userId);
+      res.json(bets);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bets" });
+    }
+  });
+
+  app.post("/api/bets", async (req, res) => {
+    try {
+      const bet = insertBetSchema.parse(req.body);
+      const newBet = await storage.createBet(bet);
+      res.json(newBet);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid bet data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create bet" });
+    }
+  });
+
+  // Tracked horses
+  app.get("/api/tracked-horses/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const trackedHorses = await storage.getTrackedHorses(userId);
+      res.json(trackedHorses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch tracked horses" });
+    }
+  });
+
+  app.post("/api/tracked-horses", async (req, res) => {
+    try {
+      const trackedHorse = insertTrackedHorseSchema.parse(req.body);
+      const newTrackedHorse = await storage.createTrackedHorse(trackedHorse);
+      res.json(newTrackedHorse);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid tracked horse data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to track horse" });
+    }
+  });
+
+  app.delete("/api/tracked-horses/:id/:userId", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const userId = parseInt(req.params.userId);
+      await storage.deleteTrackedHorse(id, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to untrack horse" });
+    }
+  });
+
+  // Horse notes
+  app.post("/api/horse-notes", async (req, res) => {
+    try {
+      const note = insertHorseNoteSchema.parse(req.body);
+      const newNote = await storage.createHorseNote(note);
+      res.json(newNote);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid note data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create note" });
+    }
+  });
+
+  // User statistics
+  app.get("/api/stats/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const stats = await storage.getUserStats(userId);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user statistics" });
+    }
+  });
+
+  app.get("/api/stats/:userId/:category", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const category = req.params.category;
+      const stats = await storage.getUserStatsByCategory(userId, category);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch category statistics" });
+    }
+  });
+
+  // Leagues
+  app.get("/api/leagues/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const leagues = await storage.getUserLeagues(userId);
+      res.json(leagues);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch leagues" });
+    }
+  });
+
+  app.get("/api/leagues/standings/:leagueId", async (req, res) => {
+    try {
+      const leagueId = parseInt(req.params.leagueId);
+      const standings = await storage.getLeagueStandings(leagueId);
+      res.json(standings);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch league standings" });
+    }
+  });
+
+  app.post("/api/leagues", async (req, res) => {
+    try {
+      const league = insertLeagueSchema.parse(req.body);
+      const newLeague = await storage.createLeague(league);
+      res.json(newLeague);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid league data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create league" });
+    }
+  });
+
+  app.post("/api/leagues/join", async (req, res) => {
+    try {
+      const member = insertLeagueMemberSchema.parse(req.body);
+      const newMember = await storage.joinLeague(member);
+      res.json(newMember);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid member data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to join league" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
