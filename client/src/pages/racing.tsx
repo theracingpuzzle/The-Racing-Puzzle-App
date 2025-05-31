@@ -24,7 +24,7 @@ export default function Racing() {
   const [selectedHorses, setSelectedHorses] = useState<{id: number, stake: number}[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
-  const [viewMode, setViewMode<'table' | 'card'>> = useState<'table' | 'card'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
   const [defaultStake, setDefaultStake] = useState(10);
   const [showStakeDialog, setShowStakeDialog] = useState(false);
   const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
