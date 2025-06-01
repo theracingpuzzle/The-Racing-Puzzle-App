@@ -4,7 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLocation } from "wouter";
-import { Bookmark, Plus, MessageSquare, Trash2, Bell } from "lucide-react";
+import { Bookmark, Plus, MessageSquare, Trash2, Bell, ChevronDown, ChevronRight } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,12 +29,13 @@ type AddHorseForm = z.infer<typeof addHorseSchema>;
 
 export default function Tracker() {
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
+  const [expandedHorses, setExpandedHorses] = useState<Set<number>>(new Set());
   const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
-  // Get current user ID from localStorage
-  const currentUserId = JSON.parse(localStorage.getItem("user") || "{}")?.id || 1;
+  const currentUserId = user?.id;
 
   // Form for adding horses
   const form = useForm<AddHorseForm>({
