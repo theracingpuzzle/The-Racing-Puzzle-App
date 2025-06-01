@@ -1,7 +1,7 @@
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, ToggleLeft, ToggleRight } from "lucide-react";
 
 export function AuthHeader() {
   const { user, logout, authEnabled } = useAuth();
@@ -18,9 +18,17 @@ export function AuthHeader() {
               Authentication is disabled - showing demo data
             </span>
           </div>
-          <div className="text-xs text-amber-600 dark:text-amber-400">
-            Set VITE_AUTH_ENABLED=true to enable login
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              window.location.reload();
+            }}
+            className="text-xs text-amber-600 border-amber-300 hover:bg-amber-100"
+          >
+            <Settings className="h-3 w-3 mr-1" />
+            Enable Auth
+          </Button>
         </div>
       </div>
     );

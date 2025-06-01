@@ -11,6 +11,7 @@ import Tracker from "@/pages/tracker";
 import Stats from "@/pages/stats";
 import Leagues from "@/pages/leagues";
 import Profile from "@/pages/profile";
+import Subscriptions from "@/pages/subscriptions";
 import Auth from "@/pages/auth";
 import NotFound from "@/pages/not-found";
 
@@ -20,6 +21,7 @@ const ProtectedTracker = withAuth(Tracker);
 const ProtectedStats = withAuth(Stats);
 const ProtectedLeagues = withAuth(Leagues);
 const ProtectedProfile = withAuth(Profile);
+const ProtectedSubscriptions = withAuth(Subscriptions);
 
 function Router() {
   const [location] = useLocation();
@@ -37,6 +39,7 @@ function Router() {
         <Route path="/tracker" component={ProtectedTracker} />
         <Route path="/stats" component={ProtectedStats} />
         <Route path="/leagues" component={ProtectedLeagues} />
+        <Route path="/subscriptions" component={ProtectedSubscriptions} />
         <Route path="/profile" component={ProtectedProfile} />
         <Route component={NotFound} />
       </Switch>
