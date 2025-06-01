@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Rabbit, Bell, Plus, Grid, List, Star } from "lucide-react";
+import { Bell, Plus, Grid, List, Star } from "lucide-react";
+import logoImage from "@assets/test.png";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -236,7 +237,7 @@ export default function Racing() {
         <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Rabbit className="text-gold-accent h-6 w-6" />
+              <img src={logoImage} alt="Logo" className="h-6 w-6" />
               <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
             </div>
             <div className="flex items-center space-x-3">

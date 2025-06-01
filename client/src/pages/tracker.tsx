@@ -95,8 +95,15 @@ export default function Tracker() {
       const trackedHorse = await apiRequest("POST", "/api/tracked-horses", {
         userId: currentUserId,
         horseId: horse.id,
-        notes: data.notes || null,
       });
+
+      // Add initial note if provided
+      if (data.notes && data.notes.trim()) {
+        await apiRequest("POST", "/api/horse-notes", {
+          trackedHorseId: trackedHorse.id,
+          note: data.notes.trim(),
+        });
+      }
 
       return { horse, trackedHorse };
     },
