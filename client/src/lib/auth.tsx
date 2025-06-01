@@ -2,6 +2,9 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+// Toggle this to enable/disable authentication
+const AUTH_ENABLED = import.meta.env.VITE_AUTH_ENABLED === "true" || false;
+
 interface User {
   id: number;
   username: string;
@@ -17,9 +20,19 @@ interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
+  authEnabled: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+// Default demo user for when auth is disabled
+const DEMO_USER: User = {
+  id: 1,
+  username: "demo",
+  email: "demo@example.com",
+  initials: "DU",
+  createdAt: new Date().toISOString(),
+};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -30,10 +43,10 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(localStorage.getItem("token"));
-  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(AUTH_ENABLED ? localStorage.getItem("token") : "demo-token");
+  const [user, setUser] = useState<User | null>(AUTH_ENABLED ? null : DEMO_USER);
 
-  // Verify token and get user data
+  // Verify token and get user data (only when auth is enabled)
   const { data: userData, isLoading, error } = useQuery({
     queryKey: ["/api/auth/me"],
     queryFn: async () => {
@@ -51,31 +64,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return response.json();
     },
-    enabled: !!token,
+    enabled: AUTH_ENABLED && !!token,
     retry: false,
   });
 
   useEffect(() => {
-    if (userData) {
-      setUser(userData);
-    } else if (error) {
-      // Token is invalid, clear it
-      logout();
+    if (AUTH_ENABLED) {
+      if (userData) {
+        setUser(userData);
+      } else if (error) {
+        // Token is invalid, clear it
+        logout();
+      }
     }
   }, [userData, error]);
 
   const login = (newToken: string, newUser: User) => {
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("user", JSON.stringify(newUser));
+    if (AUTH_ENABLED) {
+      localStorage.setItem("token", newToken);
+      localStorage.setItem("user", JSON.stringify(newUser));
+    }
     setToken(newToken);
     setUser(newUser);
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    if (AUTH_ENABLED) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    }
     setToken(null);
-    setUser(null);
+    setUser(AUTH_ENABLED ? null : DEMO_USER);
   };
 
   const value: AuthContextType = {
@@ -83,8 +102,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     token,
     login,
     logout,
-    isAuthenticated: !!user && !!token,
-    isLoading,
+    isAuthenticated: AUTH_ENABLED ? (!!user && !!token) : true,
+    isLoading: AUTH_ENABLED ? isLoading : false,
+    authEnabled: AUTH_ENABLED,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -93,7 +113,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 // Higher-order component to protect routes
 export const withAuth = <P extends object>(Component: React.ComponentType<P>) => {
   return (props: P) => {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { isAuthenticated, isLoading, authEnabled } = useAuth();
+
+    // If auth is disabled, always render the component
+    if (!authEnabled) {
+      return <Component {...props} />;
+    }
 
     if (isLoading) {
       return (
