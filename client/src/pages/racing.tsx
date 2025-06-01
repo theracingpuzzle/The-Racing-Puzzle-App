@@ -618,16 +618,12 @@ export default function Racing() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleToggleFavorite(runner.id)}
+                            onClick={() => handleTrackHorse(runner)}
                             className="h-8 w-8 p-0"
+                            disabled={addTrackedHorseMutation.isPending}
                           >
                             <Star 
-                              className={cn(
-                                "h-4 w-4",
-                                favorites.includes(runner.id) 
-                                  ? "fill-gold-accent text-gold-accent" 
-                                  : "text-gray-400"
-                              )}
+                              className="h-4 w-4 text-gold-accent hover:fill-gold-accent"
                             />
                           </Button>
                           <Button

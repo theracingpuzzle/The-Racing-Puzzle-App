@@ -8,7 +8,7 @@ interface SwipeableRunnerCardProps {
     id: number;
     runnerNumber: number;
     odds: string;
-    silkUrl?: string;
+    silkUrl?: string | null;
     horse: {
       name: string;
       age: number;
