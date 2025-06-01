@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { courses, races, horses, jockeys, trainers, raceEntries } from "@shared/schema";
+import { courses, races, horses, jockeys, trainers, raceEntries, bets, favorites } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -48,11 +48,14 @@ async function importRacingData(filename: string = "racing-data.json") {
     console.log("🏇 Starting racing data import...");
 
     // Read the JSON file
-    const filePath = path.join(__dirname, filename);
+    const filePath = path.join(process.cwd(), "server", filename);
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
     // Clear existing race data (keep users and other data)
+    // Delete in order to respect foreign key constraints
+    await db.delete(bets);
+    await db.delete(favorites);
     await db.delete(raceEntries);
     await db.delete(races);
     await db.delete(horses);
@@ -87,8 +90,10 @@ async function importRacingData(filename: string = "racing-data.json") {
         for (const [time, raceData] of Object.entries(courseData)) {
           const courseId = courseMap.get(courseName)!;
           
-          // Parse race time
-          const raceDateTime = new Date(`${raceData.date}T${raceData.off_time}:00.000Z`);
+          // Parse race time - handle format like "2025-05-15" and "3:45"
+          const [hours, minutes] = raceData.off_time.split(':');
+          const raceDateTime = new Date(raceData.date);
+          raceDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
           
           // Create race
           const [race] = await db.insert(races).values({
