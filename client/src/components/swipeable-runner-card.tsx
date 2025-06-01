@@ -8,6 +8,7 @@ interface SwipeableRunnerCardProps {
     id: number;
     runnerNumber: number;
     odds: string;
+    silkUrl?: string;
     horse: {
       name: string;
       age: number;
@@ -84,16 +85,26 @@ export function SwipeableRunnerCard({
       <Card className="w-full max-w-sm bg-white dark:bg-gray-800 shadow-lg cursor-grab active:cursor-grabbing">
         <CardContent className="p-6 text-center">
           <div className="mb-4">
-            <div className="w-16 h-16 bg-racing-blue rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl font-bold text-white">
-                {runner.runnerNumber}
-              </span>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 overflow-hidden border-2 border-racing-blue">
+              {runner.silkUrl ? (
+                <img 
+                  src={runner.silkUrl} 
+                  alt={`${runner.jockey.name} silk`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-racing-blue flex items-center justify-center">
+                  <span className="text-2xl font-bold text-white">
+                    {runner.runnerNumber}
+                  </span>
+                </div>
+              )}
             </div>
             <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
               {runner.horse.name}
             </h3>
-            <div className="text-2xl font-bold text-racing-blue dark:text-blue-400 mb-3">
-              {runner.odds}
+            <div className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              #{runner.runnerNumber}
             </div>
           </div>
 

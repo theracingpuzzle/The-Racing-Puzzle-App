@@ -23,9 +23,11 @@ export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
   const [selectedRace, setSelectedRace] = useState<number | null>(null);
   const [selectedHorses, setSelectedHorses] = useState<{id: number, stake: number}[]>([]);
+  const [shortlistedHorses, setShortlistedHorses] = useState<number[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+  const [showShortlistOnly, setShowShortlistOnly] = useState(false);
   const [defaultStake, setDefaultStake] = useState(10);
   const [showStakeDialog, setShowStakeDialog] = useState(false);
   const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
@@ -116,6 +118,31 @@ export default function Racing() {
     },
   });
 
+  // Add horse to tracked horses mutation
+  const addTrackedHorseMutation = useMutation({
+    mutationFn: async (horseData: { horseId: number, horseName: string, trainerName: string }) => {
+      return apiRequest("POST", "/api/tracked-horses", {
+        userId: currentUserId,
+        horseId: horseData.horseId,
+        note: `Added ${horseData.horseName} (trainer: ${horseData.trainerName}) from racing`
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Horse Tracked",
+        description: "Horse added to your tracked horses successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses", currentUserId] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add horse to tracked horses.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Filter races by selected course
   const filteredRaces = races?.filter(
     (race) => !selectedCourse || race.course.id === selectedCourse
@@ -133,7 +160,10 @@ export default function Racing() {
 
   // Get selected race data
   const selectedRaceData = selectedRace ? filteredRaces.find(r => r.id === selectedRace) : null;
-  const runners = selectedRaceData?.entries || [];
+  const allRunners = selectedRaceData?.entries || [];
+  const runners = showShortlistOnly 
+    ? allRunners.filter(runner => shortlistedHorses.includes(runner.id))
+    : allRunners;
   const currentRunner = runners[currentRunnerIndex];
 
   const handleToggleFavorite = (raceEntryId: number) => {
@@ -144,6 +174,24 @@ export default function Racing() {
       setFavorites([...favorites, raceEntryId]);
       addFavoriteMutation.mutate(raceEntryId);
     }
+  };
+
+  const handleShortlistHorse = (raceEntryId: number) => {
+    if (!shortlistedHorses.includes(raceEntryId)) {
+      setShortlistedHorses([...shortlistedHorses, raceEntryId]);
+      toast({
+        title: "Horse Shortlisted",
+        description: "Horse added to your shortlist for this race.",
+      });
+    }
+  };
+
+  const handleTrackHorse = (runner: any) => {
+    addTrackedHorseMutation.mutate({
+      horseId: runner.horseId,
+      horseName: runner.horse.name,
+      trainerName: runner.trainer.name
+    });
   };
 
   const handleSelectHorse = (raceEntryId: number, stake?: number) => {
@@ -182,13 +230,9 @@ export default function Racing() {
   };
 
   const handleSwipeRight = () => {
-    // Swipe right = Yes/Shortlist
+    // Swipe right = Shortlist (no stake, just narrow down)
     if (currentRunner) {
-      setSelectedHorses(prev => [...prev, { id: currentRunner.id, stake: defaultStake }]);
-      toast({
-        title: "Horse Shortlisted",
-        description: `${currentRunner.horse.name} added with £${defaultStake} stake.`,
-      });
+      handleShortlistHorse(currentRunner.id);
     }
 
     if (currentRunnerIndex < runners.length - 1) {
@@ -457,24 +501,38 @@ export default function Racing() {
                 </div>
               </div>
 
-              {/* View Toggle */}
-              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                <Button
-                  variant={viewMode === 'table' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('table')}
-                  className="h-8 px-3"
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={viewMode === 'card' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('card')}
-                  className="h-8 px-3"
-                >
-                  <Grid className="h-4 w-4" />
-                </Button>
+              <div className="flex items-center space-x-2">
+                {/* Shortlist Filter */}
+                {shortlistedHorses.length > 0 && (
+                  <Button
+                    variant={showShortlistOnly ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setShowShortlistOnly(!showShortlistOnly)}
+                    className="h-8"
+                  >
+                    Shortlist ({shortlistedHorses.length})
+                  </Button>
+                )}
+
+                {/* View Toggle */}
+                <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+                  <Button
+                    variant={viewMode === 'table' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('table')}
+                    className="h-8 px-3"
+                  >
+                    <List className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant={viewMode === 'card' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('card')}
+                    className="h-8 px-3"
+                  >
+                    <Grid className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             </div>
 
