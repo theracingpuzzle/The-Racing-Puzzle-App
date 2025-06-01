@@ -1,12 +1,15 @@
 import { Link, useLocation } from "wouter";
-import { Rabbit, Bookmark, BarChart3, Trophy, User } from "lucide-react";
+import { Bookmark, BarChart3, Trophy, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import logoImage from "@assets/test.png";
 
 export function BottomNav() {
   const [location] = useLocation();
 
+  const LogoIcon = () => <img src={logoImage} alt="Racing" className="h-5 w-5" />;
+  
   const navItems = [
-    { path: "/", icon: Rabbit, label: "Racing" },
+    { path: "/", icon: LogoIcon, label: "Racing" },
     { path: "/tracker", icon: Bookmark, label: "Tracker" },
     { path: "/stats", icon: BarChart3, label: "Stats" },
     { path: "/leagues", icon: Trophy, label: "Leagues" },

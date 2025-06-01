@@ -284,7 +284,7 @@ export default function Racing() {
       <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Rabbit className="text-gold-accent h-6 w-6" />
+            <img src={logoImage} alt="Logo" className="h-6 w-6" />
             <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
           </div>
           <div className="flex items-center space-x-3">
