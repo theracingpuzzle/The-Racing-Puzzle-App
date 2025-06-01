@@ -1,0 +1,167 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { BetWithDetails } from "@shared/schema";
+
+interface BetUpdateModalProps {
+  bet: BetWithDetails | null;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
+  const [status, setStatus] = useState(bet?.status || "pending");
+  const [stake, setStake] = useState(bet?.stake?.toString() || "");
+  const [odds, setOdds] = useState(bet?.odds || "");
+  const [payout, setPayout] = useState(bet?.payout?.toString() || "");
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateBetMutation = useMutation({
+    mutationFn: async (data: { status: string; stake?: number; odds?: string; payout?: number }) => {
+      if (!bet) throw new Error("No bet selected");
+      return await apiRequest(`/api/bets/${bet.id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Bet updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/bets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      onClose();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update bet",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const updateData: any = { status };
+    
+    if (stake && stake !== bet?.stake?.toString()) {
+      updateData.stake = parseFloat(stake);
+    }
+    
+    if (odds && odds !== bet?.odds) {
+      updateData.odds = odds;
+    }
+    
+    if (payout && payout !== bet?.payout?.toString()) {
+      updateData.payout = parseFloat(payout);
+    }
+    
+    updateBetMutation.mutate(updateData);
+  };
+
+  const calculatePayout = () => {
+    if (status === "won" && stake && odds) {
+      const decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+      const calculatedPayout = parseFloat(stake) * decimalOdds;
+      setPayout(calculatedPayout.toFixed(2));
+    } else if (status === "lost") {
+      setPayout("0");
+    }
+  };
+
+  if (!bet) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Update Bet: {bet.horseName}</DialogTitle>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="status">Outcome</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select outcome" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="won">Won</SelectItem>
+                <SelectItem value="lost">Lost</SelectItem>
+                <SelectItem value="placed">Placed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="stake">Stake (£)</Label>
+              <Input
+                id="stake"
+                type="number"
+                step="0.01"
+                value={stake}
+                onChange={(e) => setStake(e.target.value)}
+                placeholder="10.00"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="odds">Odds</Label>
+              <Input
+                id="odds"
+                value={odds}
+                onChange={(e) => setOdds(e.target.value)}
+                placeholder="2/1 or 3.0"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="payout">Payout (£)</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={calculatePayout}
+                disabled={!stake || !odds}
+              >
+                Calculate
+              </Button>
+            </div>
+            <Input
+              id="payout"
+              type="number"
+              step="0.01"
+              value={payout}
+              onChange={(e) => setPayout(e.target.value)}
+              placeholder="20.00"
+            />
+          </div>
+
+          <div className="flex justify-end space-x-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={updateBetMutation.isPending}>
+              {updateBetMutation.isPending ? "Updating..." : "Update Bet"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

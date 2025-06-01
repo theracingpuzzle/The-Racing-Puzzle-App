@@ -53,6 +53,7 @@ export interface IStorage {
   getUserBets(userId: number): Promise<BetWithDetails[]>;
   createBet(bet: InsertBet): Promise<Bet>;
   updateBetResult(betId: number, status: string, payout?: number): Promise<void>;
+  updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void>;
 
   // Favorites
   getUserFavorites(userId: number): Promise<Favorite[]>;
@@ -467,6 +468,18 @@ export class MemStorage implements IStorage {
     const bet = this.bets.get(betId);
     if (bet) {
       this.bets.set(betId, { ...bet, status, payout: payout || null });
+    }
+  }
+
+  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void> {
+    const bet = this.bets.get(betId);
+    if (bet) {
+      const updatedBet = { ...bet };
+      updatedBet.status = status;
+      if (stake !== undefined) updatedBet.stake = stake;
+      if (odds !== undefined) updatedBet.odds = odds;
+      if (payout !== undefined) updatedBet.payout = payout;
+      this.bets.set(betId, updatedBet);
     }
   }
 
@@ -903,6 +916,18 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(bets)
       .set({ status, payout })
+      .where(eq(bets.id, betId));
+  }
+
+  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void> {
+    const updateData: any = { status };
+    if (stake !== undefined) updateData.stake = stake;
+    if (odds !== undefined) updateData.odds = odds;
+    if (payout !== undefined) updateData.payout = payout;
+    
+    await db
+      .update(bets)
+      .set(updateData)
       .where(eq(bets.id, betId));
   }
 

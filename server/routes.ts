@@ -248,23 +248,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, selection, racecourse, jockey, trainer, stake, betType, outcome, odds } = req.body;
       
+      // Calculate payout for manual entries
+      let payout = null;
+      if (outcome === "won" && odds && odds !== "N/A") {
+        const decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+        payout = parseFloat(stake) * decimalOdds;
+      }
+      
       // Create a manual bet entry with the provided details
       const manualBet = {
         userId: parseInt(userId),
         raceEntryId: 0, // Use 0 for manual entries
         stake: parseFloat(stake),
         odds: odds || "N/A",
+        oddsDecimal: parseFloat(odds?.replace(/[^\d.]/g, '')) || 2.0,
         betType: betType,
         status: outcome, // "won", "lost", or "pending"
-        payout: outcome === "won" ? parseFloat(stake) * 2 : null, // Simple calculation for manual entries
+        payout: payout,
         horseName: selection,
         courseName: racecourse,
         jockeyName: jockey,
         trainerName: trainer,
         ground: "Unknown",
-        raceTime: new Date().toISOString(),
+        raceTime: new Date(),
         raceName: "Manual Entry",
-        createdAt: new Date(),
       };
 
       const newBet = await storage.createBet(manualBet);
@@ -272,6 +279,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Manual bet creation error:", error);
       res.status(500).json({ message: "Failed to create manual bet" });
+    }
+  });
+
+  // Update bet outcome
+  app.put("/api/bets/:betId", async (req, res) => {
+    try {
+      const { betId } = req.params;
+      const { status, stake, odds, payout } = req.body;
+      
+      await storage.updateBetOutcome(parseInt(betId), status, stake, odds, payout);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Bet update error:", error);
+      res.status(500).json({ message: "Failed to update bet" });
     }
   });
 
