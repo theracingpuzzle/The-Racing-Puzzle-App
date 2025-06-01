@@ -85,6 +85,14 @@ export const bets = pgTable("bets", {
   betType: text("bet_type").notNull(), // "win", "place", "each_way"
   status: text("status").notNull(), // "pending", "won", "lost"
   payout: real("payout"), // null if not settled
+  // Denormalized fields for easier querying
+  horseName: text("horse_name").notNull(),
+  courseName: text("course_name").notNull(),
+  jockeyName: text("jockey_name").notNull(),
+  trainerName: text("trainer_name").notNull(),
+  ground: text("ground").notNull(),
+  raceTime: timestamp("race_time").notNull(),
+  raceName: text("race_name").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

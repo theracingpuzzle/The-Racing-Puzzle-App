@@ -436,11 +436,27 @@ export class MemStorage implements IStorage {
 
   async createBet(insertBet: InsertBet): Promise<Bet> {
     const id = this.currentId++;
+    
+    // Get race entry details to populate denormalized fields
+    const raceEntry = this.raceEntries.get(insertBet.raceEntryId)!;
+    const race = this.races.get(raceEntry.raceId)!;
+    const course = this.courses.get(race.courseId)!;
+    const horse = this.horses.get(raceEntry.horseId)!;
+    const jockey = this.jockeys.get(raceEntry.jockeyId)!;
+    const trainer = this.trainers.get(raceEntry.trainerId)!;
+    
     const bet: Bet = { 
       ...insertBet, 
       id, 
       status: "pending",
       payout: null,
+      horseName: horse.name,
+      courseName: course.name,
+      jockeyName: jockey.name,
+      trainerName: trainer.name,
+      ground: race.ground,
+      raceTime: race.raceTime,
+      raceName: race.name,
       createdAt: new Date() 
     };
     this.bets.set(id, bet);
@@ -598,24 +614,23 @@ export class MemStorage implements IStorage {
     const statsMap = new Map<string, any>();
 
     for (const bet of userBets) {
-      const raceEntry = this.raceEntries.get(bet.raceEntryId)!;
-      const race = this.races.get(raceEntry.raceId)!;
-      const course = this.courses.get(race.courseId)!;
-      
       let categoryValue: string;
       
       switch (category) {
         case "course":
-          categoryValue = course.name;
+          categoryValue = bet.courseName;
           break;
         case "ground":
-          categoryValue = race.ground;
+          categoryValue = bet.ground;
           break;
-        case "class":
-          categoryValue = race.class;
+        case "jockey":
+          categoryValue = bet.jockeyName;
           break;
-        case "distance":
-          categoryValue = race.distance;
+        case "trainer":
+          categoryValue = bet.trainerName;
+          break;
+        case "horse":
+          categoryValue = bet.horseName;
           break;
         default:
           categoryValue = "Unknown";
@@ -838,9 +853,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBet(insertBet: InsertBet): Promise<Bet> {
+    // Get race entry details to populate denormalized fields
+    const raceEntryDetails = await db.query.raceEntries.findFirst({
+      where: eq(raceEntries.id, insertBet.raceEntryId),
+      with: {
+        race: {
+          with: {
+            course: true
+          }
+        },
+        horse: true,
+        jockey: true,
+        trainer: true,
+      }
+    });
+
+    if (!raceEntryDetails) {
+      throw new Error("Race entry not found");
+    }
+
     const [bet] = await db
       .insert(bets)
-      .values({ ...insertBet, status: "pending" })
+      .values({ 
+        ...insertBet, 
+        status: "pending",
+        horseName: raceEntryDetails.horse.name,
+        courseName: raceEntryDetails.race.course.name,
+        jockeyName: raceEntryDetails.jockey.name,
+        trainerName: raceEntryDetails.trainer.name,
+        ground: raceEntryDetails.race.ground,
+        raceTime: raceEntryDetails.race.raceTime,
+        raceName: raceEntryDetails.race.name,
+      })
       .returning();
     return bet;
   }
@@ -955,28 +999,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserStatsByCategory(userId: number, category: string): Promise<any[]> {
-    const userBetsWithDetails = await this.getUserBets(userId);
+    // Get user bets directly without joins for better performance
+    const userBets = await db
+      .select()
+      .from(bets)
+      .where(eq(bets.userId, userId));
     
     const statsMap = new Map<string, any>();
 
-    for (const bet of userBetsWithDetails) {
-      const race = bet.raceEntry.race;
-      const course = race.course;
-      
+    for (const bet of userBets) {
       let categoryValue: string;
       
       switch (category) {
         case "course":
-          categoryValue = course.name;
+          categoryValue = bet.courseName;
           break;
         case "ground":
-          categoryValue = race.ground;
+          categoryValue = bet.ground;
           break;
-        case "class":
-          categoryValue = race.class;
+        case "jockey":
+          categoryValue = bet.jockeyName;
           break;
-        case "distance":
-          categoryValue = race.distance;
+        case "trainer":
+          categoryValue = bet.trainerName;
+          break;
+        case "horse":
+          categoryValue = bet.horseName;
           break;
         default:
           categoryValue = "Unknown";

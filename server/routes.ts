@@ -307,10 +307,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = parseInt(req.params.userId);
       const category = req.params.category;
+      
+      // Validate category
+      const validCategories = ["course", "ground", "jockey", "trainer", "horse"];
+      if (!validCategories.includes(category)) {
+        return res.status(400).json({ message: "Invalid category. Must be one of: " + validCategories.join(", ") });
+      }
+      
       const stats = await storage.getUserStatsByCategory(userId, category);
       res.json(stats);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch category statistics" });
+    }
+  });
+
+  // Get detailed bet history with all recorded information
+  app.get("/api/bets/:userId/detailed", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const bets = await storage.getUserBets(userId);
+      
+      // Return bets with denormalized data for easy filtering/analysis
+      const detailedBets = bets.map(bet => ({
+        id: bet.id,
+        stake: bet.stake,
+        odds: bet.odds,
+        oddsDecimal: bet.oddsDecimal,
+        betType: bet.betType,
+        status: bet.status,
+        payout: bet.payout,
+        horseName: bet.horseName,
+        courseName: bet.courseName,
+        jockeyName: bet.jockeyName,
+        trainerName: bet.trainerName,
+        ground: bet.ground,
+        raceTime: bet.raceTime,
+        raceName: bet.raceName,
+        createdAt: bet.createdAt,
+        profit: bet.payout ? bet.payout - bet.stake : (bet.status === "lost" ? -bet.stake : 0)
+      }));
+      
+      res.json(detailedBets);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch detailed bets" });
     }
   });
 
