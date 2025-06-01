@@ -350,12 +350,6 @@ export default function Tracker() {
                       Horse
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Age
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Form
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       Tracked Since
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
@@ -388,16 +382,15 @@ export default function Tracker() {
                               ) : (
                                 <ChevronRight className="h-4 w-4 text-gray-400" />
                               )}
-                              <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                {trackedHorse.horse.name}
+                              <div>
+                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                  {trackedHorse.horse.name}
+                                </div>
+                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                  Trainer: Unknown
+                                </div>
                               </div>
                             </div>
-                          </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {trackedHorse.horse.age}
-                          </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {trackedHorse.horse.form}
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                             {formatDate(new Date(trackedHorse.createdAt))}
@@ -419,7 +412,7 @@ export default function Tracker() {
                         
                         {isExpanded && (
                           <tr>
-                            <td colSpan={5} className="px-4 py-0">
+                            <td colSpan={3} className="px-4 py-0">
                               <div className="bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600 p-4 space-y-4">
                                 {/* Initial tracking note */}
                                 {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
