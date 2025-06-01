@@ -434,6 +434,60 @@ export default function Leagues() {
           </Card>
         ) : (
           <div className="space-y-6">
+            {/* My Leagues Summary */}
+            <Card className="bg-white dark:bg-gray-800">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Trophy className="h-5 w-5 text-gold-accent" />
+                  <span>My Leagues</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {leagues.map((league) => {
+                    const myPosition = standings && selectedLeague === league.id 
+                      ? standings.findIndex(s => s.user.id === currentUserId) + 1 
+                      : "-";
+                    const totalMembers = league.members.length;
+                    
+                    return (
+                      <div
+                        key={league.id}
+                        className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                        onClick={() => setSelectedLeague(league.id)}
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2">
+                            <h3 className="font-medium">{league.name}</h3>
+                            {league.isPrivate && (
+                              <Badge variant="secondary" className="text-xs">Private</Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {totalMembers} member{totalMembers !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center space-x-4 text-right">
+                          {league.inviteCode && (
+                            <div className="hidden sm:block">
+                              <p className="text-xs text-gray-500">Invite Code</p>
+                              <code className="text-sm font-mono font-semibold">{league.inviteCode}</code>
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-xs text-gray-500">Position</p>
+                            <p className="text-lg font-bold text-racing-blue">
+                              {myPosition}{myPosition !== "-" ? `/${totalMembers}` : ""}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
             {/* League Tabs */}
             <div className="flex space-x-2 overflow-x-auto pb-2">
               {leagues.map((league) => (

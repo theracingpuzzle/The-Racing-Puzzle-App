@@ -431,6 +431,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const league = insertLeagueSchema.parse(req.body);
       const newLeague = await storage.createLeague(league);
+      
+      // Automatically add the creator as a member
+      await storage.joinLeague({
+        leagueId: newLeague.id,
+        userId: league.createdBy
+      });
+      
       res.json(newLeague);
     } catch (error) {
       if (error instanceof ZodError) {

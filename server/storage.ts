@@ -1039,9 +1039,60 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLeagueStandings(leagueId: number): Promise<any[]> {
-    // This would require complex SQL queries to calculate standings
-    // For now, return empty array - would need to implement proper statistics calculation
-    return [];
+    // Get all league members
+    const members = await db.query.leagueMembers.findMany({
+      where: eq(leagueMembers.leagueId, leagueId),
+      with: {
+        user: true
+      }
+    });
+
+    // Calculate standings for each member
+    const standings = await Promise.all(
+      members.map(async (member) => {
+        const userBets = await db.query.bets.findMany({
+          where: eq(bets.userId, member.userId)
+        });
+
+        const wins = userBets.filter(bet => bet.status === "won").length;
+        const losses = userBets.filter(bet => bet.status === "lost").length;
+        const totalBets = userBets.filter(bet => bet.status !== "pending").length;
+        
+        let totalStaked = 0;
+        let totalProfit = 0;
+        
+        userBets.forEach(bet => {
+          totalStaked += bet.stake;
+          if (bet.status === "won" && bet.payout) {
+            totalProfit += (bet.payout - bet.stake);
+          } else if (bet.status === "lost") {
+            totalProfit -= bet.stake;
+          }
+        });
+
+        const roi = totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0;
+        const winRate = totalBets > 0 ? (wins / totalBets) * 100 : 0;
+
+        return {
+          user: member.user,
+          wins,
+          losses,
+          totalProfit,
+          roi,
+          totalBets,
+          winRate,
+          totalStaked,
+        };
+      })
+    );
+
+    // Sort by total profit (descending), then by win rate
+    return standings.sort((a, b) => {
+      if (Math.abs(a.totalProfit - b.totalProfit) < 0.01) {
+        return b.winRate - a.winRate;
+      }
+      return b.totalProfit - a.totalProfit;
+    });
   }
 
   async getUserStats(userId: number): Promise<any> {
