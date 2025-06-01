@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, Plus, Grid, List, Star } from "lucide-react";
+import { Bell, Plus, Grid, List, Star, X, ShoppingCart, Trash2 } from "lucide-react";
 import logoImage from "@assets/test.png";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ export default function Racing() {
   const [defaultStake, setDefaultStake] = useState(10);
   const [showStakeDialog, setShowStakeDialog] = useState(false);
   const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
+  const [showSelectionModal, setShowSelectionModal] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -304,6 +305,21 @@ export default function Racing() {
                 3
               </span>
             </div>
+            {/* Floating Cart Button */}
+            {selectedHorses.length > 0 && (
+              <div className="relative">
+                <Button
+                  onClick={() => setShowSelectionModal(true)}
+                  size="sm"
+                  className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-8 w-8 p-0"
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                </Button>
+                <span className="absolute -top-1 -right-1 bg-racing-blue text-xs rounded-full h-5 w-5 flex items-center justify-center text-white">
+                  {selectedHorses.length}
+                </span>
+              </div>
+            )}
             <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
               <span className="text-sm font-semibold text-racing-blue">{user?.initials || "JD"}</span>
             </div>
