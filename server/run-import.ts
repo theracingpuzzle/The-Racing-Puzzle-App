@@ -1,7 +1,7 @@
 import { importRacingData } from "./import-racing-data";
 
 // Run the import
-importRacingData("racing-data.json").then((result) => {
+importRacingData("server/racing-data.json").then((result) => {
   console.log("Import completed:", result);
   process.exit(0);
 }).catch((error) => {

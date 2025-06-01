@@ -128,7 +128,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-racing-blue via-blue-600 to-blue-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-black flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="mx-auto w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-lg">
@@ -137,7 +137,7 @@ export default function Auth() {
           <h1 className="text-3xl font-bold text-white mb-2">
             The Racing Puzzle
           </h1>
-          <p className="text-blue-100 text-lg">
+          <p className="text-white text-lg">
             Track your racing bets and statistics
           </p>
         </div>

@@ -38,6 +38,7 @@ interface RacingDataStructure {
           lbs: number;
           form: string;
           last_run: string;
+          silk_url?: string;
         }>;
       };
     };
@@ -49,7 +50,7 @@ async function importRacingData(filename: string = "racing-data.json") {
     console.log("🏇 Starting racing data import...");
 
     // Read the JSON file
-    const filePath = path.join(process.cwd(), "server", filename);
+    const filePath = path.join(process.cwd(), filename);
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
@@ -148,7 +149,7 @@ async function importRacingData(filename: string = "racing-data.json") {
               runnerNumber: runner.number,
               odds: "TBC", // Could calculate from data if available
               oddsDecimal: 0, // Could calculate from data if available
-              silkUrl: runner.silk_url, // Include authentic silk URL from your racing data
+              silkUrl: runner.silk_url || null, // Include authentic silk URL from your racing data
             });
           }
 
