@@ -407,9 +407,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Leagues
-  app.get("/api/leagues/:userId", async (req, res) => {
+  app.get("/api/leagues", async (req, res) => {
     try {
-      const userId = parseInt(req.params.userId);
+      const userId = parseInt(req.query.userId as string);
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
       const leagues = await storage.getUserLeagues(userId);
       res.json(leagues);
     } catch (error) {

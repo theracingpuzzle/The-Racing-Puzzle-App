@@ -80,6 +80,12 @@ export default function Leagues() {
   // Fetch user leagues
   const { data: leagues, isLoading: leaguesLoading } = useQuery<LeagueWithMembers[]>({
     queryKey: ["/api/leagues", currentUserId],
+    queryFn: async () => {
+      const response = await fetch(`/api/leagues?userId=${currentUserId}`);
+      if (!response.ok) throw new Error('Failed to fetch leagues');
+      return response.json();
+    },
+    enabled: !!currentUserId,
   });
 
   // Fetch league standings for selected league
