@@ -27,10 +27,17 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
   const updateBetMutation = useMutation({
     mutationFn: async (data: { status: string; stake?: number; odds?: string; payout?: number }) => {
       if (!bet) throw new Error("No bet selected");
-      return await apiRequest(`/api/bets/${bet.id}`, {
+      const response = await fetch(`/api/bets/${bet.id}`, {
         method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(data),
       });
+      if (!response.ok) {
+        throw new Error("Failed to update bet");
+      }
+      return response.json();
     },
     onSuccess: () => {
       toast({
