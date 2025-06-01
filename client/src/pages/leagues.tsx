@@ -61,9 +61,7 @@ interface LeagueStanding {
   totalBets: number;
 }
 
-const createLeagueFormSchema = insertLeagueSchema.extend({
-  inviteCode: z.string().min(4, "Invite code must be at least 4 characters").optional(),
-});
+const createLeagueFormSchema = insertLeagueSchema.omit({ inviteCode: true });
 
 const joinLeagueFormSchema = z.object({
   inviteCode: z.string().min(1, "Please enter an invite code"),
@@ -98,7 +96,6 @@ export default function Leagues() {
       description: "",
       createdBy: currentUserId,
       isPrivate: false,
-      inviteCode: "",
     },
   });
 
@@ -159,7 +156,7 @@ export default function Leagues() {
   const onCreateLeague = (data: z.infer<typeof createLeagueFormSchema>) => {
     const leagueData = {
       ...data,
-      inviteCode: data.isPrivate ? data.inviteCode || generateInviteCode() : null,
+      inviteCode: data.isPrivate ? generateInviteCode() : null,
     };
     createLeagueMutation.mutate(leagueData);
   };
@@ -315,21 +312,7 @@ export default function Leagues() {
                     )}
                   />
 
-                  {createForm.watch("isPrivate") && (
-                    <FormField
-                      control={createForm.control}
-                      name="inviteCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Custom Invite Code (Optional)</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Leave empty to auto-generate" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  )}
+
 
                   <div className="flex space-x-2">
                     <Button
