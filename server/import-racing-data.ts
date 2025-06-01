@@ -1,5 +1,6 @@
 import { db } from "./db";
-import { courses, races, horses, jockeys, trainers, raceEntries, bets, favorites } from "@shared/schema";
+import { courses, races, horses, jockeys, trainers, raceEntries, bets, favorites, trackedHorses } from "@shared/schema";
+import { notInArray } from "drizzle-orm";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -52,13 +53,13 @@ async function importRacingData(filename: string = "racing-data.json") {
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
-    // Clear existing race data (keep users and other data)
+    // Clear existing race data (keep users and tracked horses)
     // Delete in order to respect foreign key constraints
     await db.delete(bets);
     await db.delete(favorites);
     await db.delete(raceEntries);
     await db.delete(races);
-    await db.delete(horses);
+    // Skip deleting horses to preserve tracked horses
     await db.delete(jockeys);
     await db.delete(trainers);
     await db.delete(courses);
