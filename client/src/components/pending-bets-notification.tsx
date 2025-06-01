@@ -13,12 +13,12 @@ export function PendingBetsNotification() {
   const [selectedBet, setSelectedBet] = useState<BetWithDetails | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: bets } = useQuery({
+  const { data: bets = [] } = useQuery({
     queryKey: ["/api/bets", user?.id],
     enabled: !!user?.id,
   });
 
-  const pendingBets = bets?.filter((bet: BetWithDetails) => bet.status === "pending") || [];
+  const pendingBets = (bets as BetWithDetails[]).filter((bet: BetWithDetails) => bet.status === "pending");
 
   if (pendingBets.length === 0) {
     return null;

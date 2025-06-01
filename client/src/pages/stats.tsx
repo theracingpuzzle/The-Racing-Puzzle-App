@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PendingBetsNotification } from "@/components/pending-bets-notification";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 
 interface UserStats {
@@ -150,6 +151,11 @@ export default function Stats() {
       </header>
 
       <main className="p-4">
+        {/* Pending Bets Notification */}
+        <div className="mb-6">
+          <PendingBetsNotification />
+        </div>
+
         {/* Overall Stats */}
         <div className="mb-6">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
