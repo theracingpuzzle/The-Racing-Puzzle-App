@@ -189,7 +189,9 @@ export default function Tracker() {
                 onClick={() => setLocation("/profile")}
                 className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
               >
-                <span className="text-sm font-semibold text-racing-blue">JD</span>
+                <span className="text-sm font-semibold text-racing-blue">
+                  {user?.username.charAt(0).toUpperCase()}
+                </span>
               </button>
             </div>
           </div>
@@ -225,7 +227,9 @@ export default function Tracker() {
               onClick={() => setLocation("/profile")}
               className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
             >
-              <span className="text-sm font-semibold text-racing-blue">JD</span>
+              <span className="text-sm font-semibold text-racing-blue">
+                {user?.username.charAt(0).toUpperCase()}
+              </span>
             </button>
           </div>
         </div>
@@ -337,98 +341,145 @@ export default function Tracker() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-6">
-            {trackedHorses.map((trackedHorse) => (
-              <Card key={trackedHorse.id} className="bg-white dark:bg-gray-800">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg text-gray-900 dark:text-gray-100">
-                        {trackedHorse.horse.name}
-                      </CardTitle>
-                      <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Age: {trackedHorse.horse.age} • Form: {trackedHorse.horse.form}
-                      </div>
-                      <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        Tracked since {formatDate(new Date(trackedHorse.createdAt))}
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleUntrackHorse(trackedHorse.id, trackedHorse.horse.name)}
-                      className="text-gray-400 hover:text-loss-red"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="space-y-4">
-                  {/* Initial tracking note */}
-                  {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
-                    <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                      <div className="text-sm text-gray-600 dark:text-gray-300">
-                        {trackedHorse.notes[0].note}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Notes timeline */}
-                  {trackedHorse.notes && trackedHorse.notes.length > 0 && (
-                    <div className="space-y-3">
-                      <h4 className="font-medium text-gray-900 dark:text-gray-100 flex items-center">
-                        <MessageSquare className="h-4 w-4 mr-2" />
-                        Notes ({trackedHorse.notes.length})
-                      </h4>
-                      <div className="space-y-2 max-h-40 overflow-y-auto">
-                        {trackedHorse.notes.map((note) => (
-                          <div
-                            key={note.id}
-                            className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border-l-2 border-racing-blue"
-                          >
-                            <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">
-                              {note.note}
+          <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Horse
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Age
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Form
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Tracked Since
+                    </th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
+                  {trackedHorses.map((trackedHorse) => {
+                    const isExpanded = expandedHorses.has(trackedHorse.id);
+                    return (
+                      <>
+                        <tr 
+                          key={trackedHorse.id}
+                          className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                          onClick={() => {
+                            const newExpanded = new Set(expandedHorses);
+                            if (isExpanded) {
+                              newExpanded.delete(trackedHorse.id);
+                            } else {
+                              newExpanded.add(trackedHorse.id);
+                            }
+                            setExpandedHorses(newExpanded);
+                          }}
+                        >
+                          <td className="px-4 py-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-2">
+                              {isExpanded ? (
+                                <ChevronDown className="h-4 w-4 text-gray-400" />
+                              ) : (
+                                <ChevronRight className="h-4 w-4 text-gray-400" />
+                              )}
+                              <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                {trackedHorse.horse.name}
+                              </div>
                             </div>
-                            <div className="text-xs text-gray-400 dark:text-gray-500">
-                              {formatDate(new Date(note.createdAt))} at{" "}
-                              {new Date(note.createdAt).toLocaleTimeString("en-GB", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Add new note */}
-                  <div className="space-y-2">
-                    <Textarea
-                      placeholder="Add a new note about this horse..."
-                      value={newNotes[trackedHorse.id] || ""}
-                      onChange={(e) =>
-                        setNewNotes(prev => ({
-                          ...prev,
-                          [trackedHorse.id]: e.target.value,
-                        }))
-                      }
-                      className="min-h-[80px]"
-                    />
-                    <Button
-                      onClick={() => handleAddNote(trackedHorse.id)}
-                      disabled={
-                        addNoteMutation.isPending || !newNotes[trackedHorse.id]?.trim()
-                      }
-                      className="bg-victory-green hover:bg-green-600 text-white"
-                    >
-                      {addNoteMutation.isPending ? "Adding Note..." : "Add Note"}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {trackedHorse.horse.age}
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {trackedHorse.horse.form}
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {formatDate(new Date(trackedHorse.createdAt))}
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleUntrackHorse(trackedHorse.id, trackedHorse.horse.name);
+                              }}
+                              className="text-gray-400 hover:text-loss-red"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </td>
+                        </tr>
+                        
+                        {isExpanded && (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-0">
+                              <div className="bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600 p-4 space-y-4">
+                                {/* Initial tracking note */}
+                                {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
+                                  <div>
+                                    <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+                                      Notes Timeline
+                                    </h4>
+                                    <div className="space-y-2">
+                                      {trackedHorse.notes.map((note, index) => (
+                                        <div key={note.id || index} className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                                          <div className="text-sm text-gray-700 dark:text-gray-300">
+                                            {note.note}
+                                          </div>
+                                          <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                                            {formatDate(new Date(note.createdAt))}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                
+                                {/* Add new note */}
+                                <div>
+                                  <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+                                    Add Note
+                                  </h4>
+                                  <div className="flex space-x-2">
+                                    <Textarea
+                                      placeholder="Add a new note about this horse..."
+                                      value={newNotes[trackedHorse.id] || ""}
+                                      onChange={(e) => setNewNotes(prev => ({ ...prev, [trackedHorse.id]: e.target.value }))}
+                                      className="flex-1 min-h-[60px]"
+                                    />
+                                    <Button
+                                      onClick={() => {
+                                        const note = newNotes[trackedHorse.id]?.trim();
+                                        if (note) {
+                                          addNoteMutation.mutate({ trackedHorseId: trackedHorse.id, note });
+                                        }
+                                      }}
+                                      disabled={!newNotes[trackedHorse.id]?.trim() || addNoteMutation.isPending}
+                                      className="bg-racing-blue hover:bg-blue-700 text-white self-end"
+                                      size="sm"
+                                    >
+                                      <MessageSquare className="h-4 w-4 mr-1" />
+                                      Add
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </main>
