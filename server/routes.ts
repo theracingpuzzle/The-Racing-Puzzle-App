@@ -243,6 +243,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manual bet entry
+  app.post("/api/bets/manual", async (req, res) => {
+    try {
+      const { userId, selection, racecourse, jockey, trainer, stake, betType, outcome, odds } = req.body;
+      
+      // Create a manual bet entry with the provided details
+      const manualBet = {
+        userId: parseInt(userId),
+        raceEntryId: 0, // Use 0 for manual entries
+        stake: parseFloat(stake),
+        odds: odds || "N/A",
+        betType: betType,
+        status: outcome, // "won", "lost", or "pending"
+        payout: outcome === "won" ? parseFloat(stake) * 2 : null, // Simple calculation for manual entries
+        horseName: selection,
+        courseName: racecourse,
+        jockeyName: jockey,
+        trainerName: trainer,
+        ground: "Unknown",
+        raceTime: new Date().toISOString(),
+        raceName: "Manual Entry",
+        createdAt: new Date(),
+      };
+
+      const newBet = await storage.createBet(manualBet);
+      res.json(newBet);
+    } catch (error) {
+      console.error("Manual bet creation error:", error);
+      res.status(500).json({ message: "Failed to create manual bet" });
+    }
+  });
+
   // Tracked horses
   app.get("/api/tracked-horses/:userId", async (req, res) => {
     try {
