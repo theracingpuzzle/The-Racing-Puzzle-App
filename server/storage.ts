@@ -867,7 +867,7 @@ export class DatabaseStorage implements IStorage {
 
   async createBet(insertBet: InsertBet): Promise<Bet> {
     // Check if this is a manual entry (raceEntryId = 0)
-    if (insertBet.raceEntryId === 0) {
+    if (insertBet.raceEntryId === null) {
       // For manual entries, use the provided denormalized data directly
       const [bet] = await db
         .insert(bets)
@@ -878,7 +878,7 @@ export class DatabaseStorage implements IStorage {
 
     // Get race entry details to populate denormalized fields for regular bets
     const raceEntryDetails = await db.query.raceEntries.findFirst({
-      where: eq(raceEntries.id, insertBet.raceEntryId),
+      where: eq(raceEntries.id, insertBet.raceEntryId!),
       with: {
         race: {
           with: {

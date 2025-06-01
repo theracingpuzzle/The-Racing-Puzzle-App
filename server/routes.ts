@@ -258,7 +258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create a manual bet entry with the provided details
       const manualBet = {
         userId: parseInt(userId),
-        raceEntryId: 0, // Use 0 for manual entries
+        raceEntryId: null, // Use null for manual entries
         stake: parseFloat(stake),
         odds: odds || "N/A",
         oddsDecimal: parseFloat(odds?.replace(/[^\d.]/g, '')) || 2.0,
