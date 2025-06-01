@@ -37,6 +37,12 @@ export default function Stats() {
   // Fetch user statistics
   const { data: userStats, isLoading: statsLoading } = useQuery<UserStats>({
     queryKey: ["/api/stats", currentUserId],
+    queryFn: async () => {
+      const response = await fetch(`/api/stats/${currentUserId}`);
+      if (!response.ok) throw new Error('Failed to fetch stats');
+      return response.json();
+    },
+    enabled: !!currentUserId,
   });
 
   // Fetch category statistics
