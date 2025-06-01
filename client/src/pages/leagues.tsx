@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Trophy, Plus, Users, Crown, Bell, Settings, UserPlus, Copy } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -71,10 +73,11 @@ export default function Leagues() {
   const [selectedLeague, setSelectedLeague] = useState<number | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showJoinDialog, setShowJoinDialog] = useState(false);
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
   const { toast } = useToast();
 
-  // Mock current user ID - in a real app this would come from auth
-  const currentUserId = 1;
+  const currentUserId = user?.id;
 
   // Fetch user leagues
   const { data: leagues, isLoading: leaguesLoading } = useQuery<LeagueWithMembers[]>({
@@ -236,13 +239,14 @@ export default function Leagues() {
                 3
               </span>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-white hover:bg-white/10"
+            <button 
+              onClick={() => setLocation("/profile")}
+              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
             >
-              <Settings className="h-4 w-4" />
-            </Button>
+              <span className="text-sm font-semibold text-racing-blue">
+                {user?.username.charAt(0).toUpperCase()}
+              </span>
+            </button>
           </div>
         </div>
       </header>

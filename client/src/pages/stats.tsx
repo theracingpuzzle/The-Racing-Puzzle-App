@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { BarChart3, TrendingUp, TrendingDown, Bell } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -31,9 +33,11 @@ interface CategoryStats {
 
 export default function Stats() {
   const [selectedCategory, setSelectedCategory] = useState("course");
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
-  // Get current user ID from localStorage
-  const currentUserId = JSON.parse(localStorage.getItem("user") || "{}")?.id || 1;
+  // Get current user ID from auth
+  const currentUserId = user?.id;
 
   // Fetch user statistics
   const { data: userStats, isLoading: statsLoading } = useQuery<UserStats>({
@@ -85,11 +89,21 @@ export default function Stats() {
               <BarChart3 className="text-gold-accent h-6 w-6" />
               <h1 className="text-lg font-semibold">Statistics</h1>
             </div>
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
+            <div className="flex items-center space-x-3">
+              <div className="relative">
+                <Bell className="h-5 w-5" />
+                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                  3
+                </span>
+              </div>
+              <button 
+                onClick={() => setLocation("/profile")}
+                className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
+              >
+                <span className="text-sm font-semibold text-racing-blue">
+                  {user?.username.charAt(0).toUpperCase()}
+                </span>
+              </button>
             </div>
           </div>
         </header>
@@ -116,11 +130,21 @@ export default function Stats() {
             <BarChart3 className="text-gold-accent h-6 w-6" />
             <h1 className="text-lg font-semibold">Statistics</h1>
           </div>
-          <div className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-              3
-            </span>
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <Bell className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                3
+              </span>
+            </div>
+            <button 
+              onClick={() => setLocation("/profile")}
+              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
+            >
+              <span className="text-sm font-semibold text-racing-blue">
+                {user?.username.charAt(0).toUpperCase()}
+              </span>
+            </button>
           </div>
         </div>
       </header>
