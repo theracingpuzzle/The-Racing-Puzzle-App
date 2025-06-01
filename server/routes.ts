@@ -5,6 +5,7 @@ import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, inser
 import { ZodError } from "zod";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { importRacingData } from "./import-racing-data";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 

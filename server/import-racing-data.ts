@@ -1,0 +1,174 @@
+import { db } from "./db";
+import { courses, races, horses, jockeys, trainers, raceEntries } from "@shared/schema";
+import * as fs from "fs";
+import * as path from "path";
+
+interface RacingDataStructure {
+  [region: string]: {
+    [course: string]: {
+      [time: string]: {
+        course: string;
+        course_id: number;
+        race_id: number;
+        date: string;
+        off_time: string;
+        race_name: string;
+        distance: string;
+        distance_f: number;
+        region: string;
+        pattern?: string;
+        race_class: string;
+        type: string;
+        age_band: string;
+        prize: string;
+        field_size: number;
+        going: string;
+        runners: Array<{
+          age: number;
+          horse_id: number;
+          name: string;
+          sex: string;
+          trainer: string;
+          trainer_id: number;
+          jockey: string;
+          jockey_id: number;
+          number: number;
+          draw: number;
+          lbs: number;
+          form: string;
+          last_run: string;
+        }>;
+      };
+    };
+  };
+}
+
+async function importRacingData(filename: string = "racing-data.json") {
+  try {
+    console.log("🏇 Starting racing data import...");
+
+    // Read the JSON file
+    const filePath = path.join(__dirname, filename);
+    const rawData = fs.readFileSync(filePath, "utf8");
+    const racingData: RacingDataStructure = JSON.parse(rawData);
+
+    // Clear existing race data (keep users and other data)
+    await db.delete(raceEntries);
+    await db.delete(races);
+    await db.delete(horses);
+    await db.delete(jockeys);
+    await db.delete(trainers);
+    await db.delete(courses);
+
+    console.log("🗑️  Cleared existing racing data");
+
+    const courseMap = new Map<string, number>();
+    const horseMap = new Map<number, number>();
+    const jockeyMap = new Map<number, number>();
+    const trainerMap = new Map<number, number>();
+
+    // Process each region
+    for (const [region, regionData] of Object.entries(racingData)) {
+      console.log(`📍 Processing ${region}...`);
+
+      // Process each course
+      for (const [courseName, courseData] of Object.entries(regionData)) {
+        // Create course if not exists
+        if (!courseMap.has(courseName)) {
+          const [course] = await db.insert(courses).values({
+            name: courseName,
+            location: region,
+          }).returning();
+          courseMap.set(courseName, course.id);
+          console.log(`✅ Created course: ${courseName}`);
+        }
+
+        // Process each race
+        for (const [time, raceData] of Object.entries(courseData)) {
+          const courseId = courseMap.get(courseName)!;
+          
+          // Parse race time
+          const raceDateTime = new Date(`${raceData.date}T${raceData.off_time}:00.000Z`);
+          
+          // Create race
+          const [race] = await db.insert(races).values({
+            courseId,
+            raceNumber: 1, // Could extract from race name if needed
+            name: raceData.race_name,
+            distance: raceData.distance,
+            class: raceData.race_class,
+            ground: raceData.going,
+            raceTime: raceDateTime,
+            status: "upcoming",
+          }).returning();
+
+          console.log(`🏁 Created race: ${raceData.race_name}`);
+
+          // Process runners
+          for (const runner of raceData.runners) {
+            // Create horse if not exists
+            if (!horseMap.has(runner.horse_id)) {
+              const [horse] = await db.insert(horses).values({
+                name: runner.name,
+                age: runner.age,
+                weight: `${Math.floor(runner.lbs / 14)}-${runner.lbs % 14}`, // Convert lbs to stones-pounds
+                form: runner.form,
+              }).returning();
+              horseMap.set(runner.horse_id, horse.id);
+            }
+
+            // Create jockey if not exists
+            if (!jockeyMap.has(runner.jockey_id)) {
+              const [jockey] = await db.insert(jockeys).values({
+                name: runner.jockey,
+              }).returning();
+              jockeyMap.set(runner.jockey_id, jockey.id);
+            }
+
+            // Create trainer if not exists
+            if (!trainerMap.has(runner.trainer_id)) {
+              const [trainer] = await db.insert(trainers).values({
+                name: runner.trainer,
+              }).returning();
+              trainerMap.set(runner.trainer_id, trainer.id);
+            }
+
+            // Create race entry
+            await db.insert(raceEntries).values({
+              raceId: race.id,
+              horseId: horseMap.get(runner.horse_id)!,
+              jockeyId: jockeyMap.get(runner.jockey_id)!,
+              trainerId: trainerMap.get(runner.trainer_id)!,
+              runnerNumber: runner.number,
+              odds: "TBC", // Could calculate from data if available
+              oddsDecimal: 0, // Could calculate from data if available
+            });
+          }
+
+          console.log(`✅ Created ${raceData.runners.length} runners for ${raceData.race_name}`);
+        }
+      }
+    }
+
+    console.log("🎉 Racing data import completed successfully!");
+    
+    // Return summary
+    const totalCourses = await db.select().from(courses);
+    const totalRaces = await db.select().from(races);
+    const totalHorses = await db.select().from(horses);
+    const totalEntries = await db.select().from(raceEntries);
+
+    return {
+      courses: totalCourses.length,
+      races: totalRaces.length,
+      horses: totalHorses.length,
+      entries: totalEntries.length,
+    };
+
+  } catch (error) {
+    console.error("❌ Error importing racing data:", error);
+    throw error;
+  }
+}
+
+export { importRacingData };
