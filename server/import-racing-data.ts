@@ -138,7 +138,7 @@ async function importRacingData(filename: string = "racing-data.json") {
               trainerMap.set(runner.trainer_id, trainer.id);
             }
 
-            // Create race entry
+            // Create race entry with authentic silk URL
             await db.insert(raceEntries).values({
               raceId: race.id,
               horseId: horseMap.get(runner.horse_id)!,
@@ -147,6 +147,7 @@ async function importRacingData(filename: string = "racing-data.json") {
               runnerNumber: runner.number,
               odds: "TBC", // Could calculate from data if available
               oddsDecimal: 0, // Could calculate from data if available
+              silkUrl: runner.silk_url, // Include authentic silk URL from your racing data
             });
           }
 
