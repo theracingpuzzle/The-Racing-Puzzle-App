@@ -90,10 +90,10 @@ async function completeRacingImport() {
           
           // Create race
           const [newRace] = await db.insert(races).values({
-            course_id: courseId,
-            race_number: raceCount,
+            courseId: courseId,
+            raceNumber: raceCount,
             name: raceData.race_name,
-            race_time: new Date(`${raceData.date} ${raceData.off_time}`),
+            raceTime: new Date(`${raceData.date} ${raceData.off_time}`),
             distance: raceData.distance,
             ground: raceData.going,
             class: raceData.race_class || "Unknown",
@@ -110,8 +110,7 @@ async function completeRacingImport() {
             let jockeyId = jockeyMap.get(runner.jockey_id);
             if (!jockeyId) {
               const [newJockey] = await db.insert(jockeys).values({
-                name: runner.jockey,
-                silkUrl: runner.silk_url || null
+                name: runner.jockey
               }).returning();
               jockeyId = newJockey.id;
               jockeyMap.set(runner.jockey_id, jockeyId);
@@ -148,8 +147,7 @@ async function completeRacingImport() {
               trainerId,
               runnerNumber: runner.number,
               odds: "TBC",
-              oddsDecimal: 0,
-              silkUrl: runner.silk_url || null
+              oddsDecimal: 0
             });
           }
           

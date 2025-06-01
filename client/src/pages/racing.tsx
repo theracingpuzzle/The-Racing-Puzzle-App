@@ -74,16 +74,25 @@ export default function Racing() {
     mutationFn: async (selections: {id: number, stake: number}[]) => {
       const betPromises = selections.map((selection) => {
         const raceEntry = runners.find(r => r.id === selection.id);
+        if (!raceEntry || !selectedRaceData) return Promise.resolve();
+        
         return apiRequest("POST", "/api/bets", {
           userId: currentUserId,
           raceEntryId: selection.id,
           stake: selection.stake,
-          odds: raceEntry?.odds || "5/1",
-          oddsDecimal: raceEntry?.oddsDecimal || 6.0,
+          odds: raceEntry.odds || "5/1",
+          oddsDecimal: raceEntry.oddsDecimal || 6.0,
           betType: "win",
+          horseName: raceEntry.horse.name,
+          courseName: selectedRaceData.course.name,
+          jockeyName: raceEntry.jockey.name,
+          trainerName: raceEntry.trainer.name,
+          ground: selectedRaceData.ground,
+          raceTime: selectedRaceData.raceTime,
+          raceName: selectedRaceData.name,
         });
       });
-      await Promise.all(betPromises);
+      await Promise.all(betPromises.filter(Boolean));
     },
     onSuccess: () => {
       const totalStake = selectedHorses.reduce((sum, h) => sum + h.stake, 0);
