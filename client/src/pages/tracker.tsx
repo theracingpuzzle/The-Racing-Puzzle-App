@@ -46,6 +46,12 @@ export default function Tracker() {
   // Fetch tracked horses
   const { data: trackedHorses, isLoading } = useQuery<TrackedHorseWithDetails[]>({
     queryKey: ["/api/tracked-horses", currentUserId],
+    queryFn: async () => {
+      const response = await fetch(`/api/tracked-horses/${currentUserId}`);
+      if (!response.ok) throw new Error('Failed to fetch tracked horses');
+      return response.json();
+    },
+    enabled: !!currentUserId,
   });
 
   // Mutations

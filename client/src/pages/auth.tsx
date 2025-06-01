@@ -128,13 +128,16 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-racing-blue via-blue-600 to-blue-800 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-racing-blue dark:text-white">
+          <div className="mx-auto w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-lg">
+            <div className="text-2xl font-bold text-racing-blue">🏇</div>
+          </div>
+          <h1 className="text-3xl font-bold text-white mb-2">
             The Racing Puzzle
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
+          <p className="text-blue-100 text-lg">
             Track your racing bets and statistics
           </p>
         </div>
