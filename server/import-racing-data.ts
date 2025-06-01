@@ -54,16 +54,19 @@ async function importRacingData(filename: string = "racing-data.json") {
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
-    // Clear existing race data (keep users and tracked horses)
-    // Delete in order to respect foreign key constraints
-    await db.delete(bets);
-    await db.delete(favorites);
-    await db.delete(raceEntries);
-    await db.delete(races);
-    // Skip deleting horses to preserve tracked horses
-    await db.delete(jockeys);
-    await db.delete(trainers);
-    await db.delete(courses);
+    // Only clear if no courses exist yet to avoid re-importing
+    const existingCourses = await db.select().from(courses);
+    if (existingCourses.length <= 1) {
+      // Clear existing race data (keep users and tracked horses)
+      await db.delete(bets);
+      await db.delete(favorites);
+      await db.delete(raceEntries);
+      await db.delete(races);
+      // Skip deleting horses to preserve tracked horses
+      await db.delete(jockeys);
+      await db.delete(trainers);
+      await db.delete(courses);
+    }
 
     console.log("🗑️  Cleared existing racing data");
 
