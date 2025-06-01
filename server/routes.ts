@@ -132,11 +132,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Today's races
+  // Today's races - show races from the data file (2025-05-15)
   app.get("/api/races/today", async (req, res) => {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      const races = await storage.getRacesByDate(today);
+      // Use the date from your racing data file
+      const raceDate = "2025-05-15";
+      const races = await storage.getRacesByDate(raceDate);
       res.json(races);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch today's races" });
