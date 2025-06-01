@@ -442,9 +442,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/leagues/join", async (req, res) => {
     try {
-      const member = insertLeagueMemberSchema.parse(req.body);
+      const { inviteCode, userId } = req.body;
+      
+      if (!inviteCode || !userId) {
+        return res.status(400).json({ message: "Invite code and user ID are required" });
+      }
+
+      // Find league by invite code
+      const league = await storage.getLeagueByInviteCode(inviteCode);
+      if (!league) {
+        return res.status(404).json({ message: "League not found with this invite code" });
+      }
+
+      // Check if user is already a member
+      const existingMember = await storage.getLeagueMember(league.id, userId);
+      if (existingMember) {
+        return res.status(400).json({ message: "You are already a member of this league" });
+      }
+
+      // Join the league
+      const member = { leagueId: league.id, userId };
       const newMember = await storage.joinLeague(member);
-      res.json(newMember);
+      res.json({ league, member: newMember });
     } catch (error) {
       if (error instanceof ZodError) {
         return res.status(400).json({ message: "Invalid member data", errors: error.errors });

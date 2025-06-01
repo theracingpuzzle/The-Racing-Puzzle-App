@@ -63,6 +63,8 @@ export interface IStorage {
   // Leagues
   getUserLeagues(userId: number): Promise<LeagueWithMembers[]>;
   getLeagueById(id: number): Promise<LeagueWithMembers | undefined>;
+  getLeagueByInviteCode(inviteCode: string): Promise<League | undefined>;
+  getLeagueMember(leagueId: number, userId: number): Promise<LeagueMember | undefined>;
   createLeague(league: InsertLeague): Promise<League>;
   joinLeague(member: InsertLeagueMember): Promise<LeagueMember>;
   getLeagueStandings(leagueId: number): Promise<any[]>;
@@ -550,6 +552,24 @@ export class MemStorage implements IStorage {
     return league;
   }
 
+  async getLeagueByInviteCode(inviteCode: string): Promise<League | undefined> {
+    for (const league of this.leagues.values()) {
+      if (league.inviteCode === inviteCode) {
+        return league;
+      }
+    }
+    return undefined;
+  }
+
+  async getLeagueMember(leagueId: number, userId: number): Promise<LeagueMember | undefined> {
+    for (const member of this.leagueMembers.values()) {
+      if (member.leagueId === leagueId && member.userId === userId) {
+        return member;
+      }
+    }
+    return undefined;
+  }
+
   async joinLeague(insertMember: InsertLeagueMember): Promise<LeagueMember> {
     const id = this.currentId++;
     const member: LeagueMember = { ...insertMember, id, joinedAt: new Date() };
@@ -984,6 +1004,22 @@ export class DatabaseStorage implements IStorage {
         }
       }
     });
+  }
+
+  async getLeagueByInviteCode(inviteCode: string): Promise<League | undefined> {
+    const [league] = await db
+      .select()
+      .from(leagues)
+      .where(eq(leagues.inviteCode, inviteCode));
+    return league;
+  }
+
+  async getLeagueMember(leagueId: number, userId: number): Promise<LeagueMember | undefined> {
+    const [member] = await db
+      .select()
+      .from(leagueMembers)
+      .where(and(eq(leagueMembers.leagueId, leagueId), eq(leagueMembers.userId, userId)));
+    return member;
   }
 
   async createLeague(insertLeague: InsertLeague): Promise<League> {

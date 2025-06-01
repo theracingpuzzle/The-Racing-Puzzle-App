@@ -133,9 +133,8 @@ export default function Leagues() {
 
   const joinLeagueMutation = useMutation({
     mutationFn: (inviteCode: string) => {
-      // In a real app, you'd find the league by invite code first
       return apiRequest("POST", "/api/leagues/join", {
-        leagueId: 1, // Mock league ID
+        inviteCode,
         userId: currentUserId,
       });
     },
