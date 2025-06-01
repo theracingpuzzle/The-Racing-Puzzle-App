@@ -268,7 +268,7 @@ export default function Profile() {
             
             <Button variant="ghost" className="w-full justify-start">
               <Info className="h-4 w-4 mr-3" />
-              About RaceTracker Pro
+              About The Racing Puzzle
             </Button>
             
             <Button variant="ghost" className="w-full justify-start">
@@ -294,7 +294,7 @@ export default function Profile() {
 
         {/* App Version */}
         <div className="text-center text-xs text-gray-400 dark:text-gray-500">
-          RaceTracker Pro v1.0.0
+          The Racing Puzzle v1.0.0
         </div>
       </main>
     </div>

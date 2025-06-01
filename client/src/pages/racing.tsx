@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Bell, Plus, Grid, List, Star, X, ShoppingCart, Trash2 } from "lucide-react";
 import logoImage from "@assets/test.png";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,6 +36,7 @@ export default function Racing() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
   const currentUserId = user?.id || 1;
 
@@ -357,9 +359,12 @@ export default function Racing() {
                 </span>
               </div>
             )}
-            <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
+            <button 
+              onClick={() => setLocation("/profile")}
+              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
+            >
               <span className="text-sm font-semibold text-racing-blue">{user?.initials || "JD"}</span>
-            </div>
+            </button>
           </div>
         </div>
       </header>

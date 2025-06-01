@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useLocation } from "wouter";
 import { Bookmark, Plus, MessageSquare, Trash2, Bell } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export default function Tracker() {
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
   const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   // Get current user ID from localStorage
   const currentUserId = JSON.parse(localStorage.getItem("user") || "{}")?.id || 1;
@@ -174,11 +176,19 @@ export default function Tracker() {
               <Bookmark className="text-gold-accent h-6 w-6" />
               <h1 className="text-lg font-semibold">Horse Tracker</h1>
             </div>
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
+            <div className="flex items-center space-x-3">
+              <div className="relative">
+                <Bell className="h-5 w-5" />
+                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                  3
+                </span>
+              </div>
+              <button 
+                onClick={() => setLocation("/profile")}
+                className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
+              >
+                <span className="text-sm font-semibold text-racing-blue">JD</span>
+              </button>
             </div>
           </div>
         </header>
@@ -202,11 +212,19 @@ export default function Tracker() {
             <Bookmark className="text-gold-accent h-6 w-6" />
             <h1 className="text-lg font-semibold">Horse Tracker</h1>
           </div>
-          <div className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-              3
-            </span>
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <Bell className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                3
+              </span>
+            </div>
+            <button 
+              onClick={() => setLocation("/profile")}
+              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
+            >
+              <span className="text-sm font-semibold text-racing-blue">JD</span>
+            </button>
           </div>
         </div>
       </header>

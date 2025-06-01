@@ -10,7 +10,6 @@ export function BottomNav() {
     { path: "/tracker", icon: Binoculars, label: "Tracker" },
     { path: "/stats", icon: BarChart3, label: "Stats" },
     { path: "/leagues", icon: Trophy, label: "Leagues" },
-    { path: "/profile", icon: User, label: "Profile" },
   ];
 
   return (
