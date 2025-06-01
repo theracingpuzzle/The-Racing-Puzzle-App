@@ -143,16 +143,16 @@ export default function Auth() {
         </div>
 
         <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Login</TabsTrigger>
-            <TabsTrigger value="register">Register</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-white/10 backdrop-blur-sm">
+            <TabsTrigger value="login" className="text-white data-[state=active]:text-racing-blue data-[state=active]:bg-white">Login</TabsTrigger>
+            <TabsTrigger value="register" className="text-white data-[state=active]:text-racing-blue data-[state=active]:bg-white">Register</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login">
-            <Card>
-              <CardHeader>
-                <CardTitle>Welcome Back</CardTitle>
-                <CardDescription>
+            <Card className="bg-white/95 backdrop-blur-sm shadow-xl border-0">
+              <CardHeader className="text-center pb-4">
+                <CardTitle className="text-2xl text-gray-800">Welcome Back</CardTitle>
+                <CardDescription className="text-gray-600">
                   Sign in to your Racing Puzzle account
                 </CardDescription>
               </CardHeader>
@@ -207,7 +207,7 @@ export default function Auth() {
 
                   <Button
                     type="submit"
-                    className="w-full bg-racing-blue hover:bg-racing-blue/90"
+                    className="w-full bg-racing-blue hover:bg-racing-blue/90 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-200 hover:shadow-xl"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? "Signing in..." : "Sign In"}
@@ -218,10 +218,10 @@ export default function Auth() {
           </TabsContent>
 
           <TabsContent value="register">
-            <Card>
-              <CardHeader>
-                <CardTitle>Create Account</CardTitle>
-                <CardDescription>
+            <Card className="bg-white/95 backdrop-blur-sm shadow-xl border-0">
+              <CardHeader className="text-center pb-4">
+                <CardTitle className="text-2xl text-gray-800">Create Account</CardTitle>
+                <CardDescription className="text-gray-600">
                   Join The Racing Puzzle today
                 </CardDescription>
               </CardHeader>
@@ -293,7 +293,7 @@ export default function Auth() {
 
                   <Button
                     type="submit"
-                    className="w-full bg-racing-blue hover:bg-racing-blue/90"
+                    className="w-full bg-racing-blue hover:bg-racing-blue/90 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-200 hover:shadow-xl"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending ? "Creating account..." : "Create Account"}
