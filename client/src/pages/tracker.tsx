@@ -346,10 +346,10 @@ export default function Tracker() {
 
                 <CardContent className="space-y-4">
                   {/* Initial tracking note */}
-                  {trackedHorse.notes && (
+                  {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
                     <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                       <div className="text-sm text-gray-600 dark:text-gray-300">
-                        {trackedHorse.notes}
+                        {trackedHorse.notes[0].note}
                       </div>
                     </div>
                   )}
