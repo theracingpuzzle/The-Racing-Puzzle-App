@@ -80,24 +80,38 @@ export default function Tracker() {
   const addHorseMutation = useMutation({
     mutationFn: async (data: AddHorseForm) => {
       // First create the horse with required fields
-      const horse = await apiRequest("POST", "/api/horses", {
-        name: data.name,
-        age: 4, // Default age
-        weight: "9-0", // Default weight
-        form: "0-0-0", // Default form
+      const horseResponse = await fetch("/api/horses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.name,
+          age: 4, // Default age
+          weight: "9-0", // Default weight
+          form: "0-0-0", // Default form
+        }),
       });
+      const horse = await horseResponse.json();
 
       // Then track the horse
-      const trackedHorse = await apiRequest("POST", "/api/tracked-horses", {
-        userId: currentUserId,
-        horseId: horse.id,
+      const trackedHorseResponse = await fetch("/api/tracked-horses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: currentUserId,
+          horseId: horse.id,
+        }),
       });
+      const trackedHorse = await trackedHorseResponse.json();
 
       // Add initial note with trainer info and user notes
       const noteText = `Trainer: ${data.trainer}${data.notes ? `\n\nNotes: ${data.notes.trim()}` : ''}`;
-      await apiRequest("POST", "/api/horse-notes", {
-        trackedHorseId: trackedHorse.id,
-        note: noteText,
+      await fetch("/api/horse-notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          trackedHorseId: trackedHorse.id,
+          note: noteText,
+        }),
       });
 
       return { horse, trackedHorse };
