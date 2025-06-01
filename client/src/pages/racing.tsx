@@ -16,9 +16,28 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RaceCard } from "@/components/race-card";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { cn } from "@/lib/utils";
+
+// Manual bet entry schema
+const manualBetSchema = z.object({
+  selection: z.string().min(1, "Selection is required"),
+  racecourse: z.string().min(1, "Racecourse is required"),
+  jockey: z.string().min(1, "Jockey is required"),
+  trainer: z.string().min(1, "Trainer is required"),
+  stake: z.number().min(0.01, "Stake must be at least £0.01"),
+  betType: z.string().min(1, "Bet type is required"),
+  outcome: z.enum(["won", "lost", "pending"], { required_error: "Outcome is required" }),
+  odds: z.string().optional(),
+});
+
+type ManualBetForm = z.infer<typeof manualBetSchema>;
 
 export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
@@ -33,10 +52,26 @@ export default function Racing() {
   const [showStakeDialog, setShowStakeDialog] = useState(false);
   const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
   const [showSelectionModal, setShowSelectionModal] = useState(false);
+  const [showManualBetModal, setShowManualBetModal] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+
+  // Manual bet form
+  const manualBetForm = useForm<ManualBetForm>({
+    resolver: zodResolver(manualBetSchema),
+    defaultValues: {
+      selection: "",
+      racecourse: "",
+      jockey: "",
+      trainer: "",
+      stake: 10,
+      betType: "win",
+      outcome: "pending",
+      odds: "",
+    },
+  });
 
   const currentUserId = user?.id || 1;
 
@@ -133,6 +168,40 @@ export default function Racing() {
       toast({
         title: "Error",
         description: "Failed to add horse to tracked horses.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Manual bet entry mutation
+  const manualBetMutation = useMutation({
+    mutationFn: async (betData: ManualBetForm) => {
+      return apiRequest("POST", "/api/bets/manual", {
+        userId: currentUserId,
+        selection: betData.selection,
+        racecourse: betData.racecourse,
+        jockey: betData.jockey,
+        trainer: betData.trainer,
+        stake: betData.stake,
+        betType: betData.betType,
+        outcome: betData.outcome,
+        odds: betData.odds || "N/A",
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Bet Added",
+        description: "Manual bet entry added successfully.",
+      });
+      setShowManualBetModal(false);
+      manualBetForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats", currentUserId] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add manual bet entry.",
         variant: "destructive",
       });
     },
@@ -251,6 +320,10 @@ export default function Racing() {
     setViewMode('table');
   };
 
+  const handleManualBetSubmit = (data: ManualBetForm) => {
+    manualBetMutation.mutate(data);
+  };
+
   const handleBackToCourses = () => {
     setSelectedCourse(null);
     setSelectedRace(null);
@@ -361,6 +434,15 @@ export default function Racing() {
                 </span>
               </div>
             )}
+            
+            {/* Manual Bet Entry Button */}
+            <Button
+              onClick={() => setShowManualBetModal(true)}
+              size="sm"
+              className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-8 w-8 p-0"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
             <button 
               onClick={() => setLocation("/profile")}
               className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
