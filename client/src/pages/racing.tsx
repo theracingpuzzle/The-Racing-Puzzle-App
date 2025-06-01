@@ -766,6 +766,89 @@ export default function Racing() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Selection Modal */}
+      <Dialog open={showSelectionModal} onOpenChange={setShowSelectionModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>Your Selections</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowSelectionModal(false)}
+                className="h-6 w-6 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {selectedHorses.length === 0 ? (
+              <p className="text-gray-500 text-center py-4">No selections yet</p>
+            ) : (
+              <>
+                <div className="space-y-3 max-h-60 overflow-y-auto">
+                  {selectedHorses.map((selection) => {
+                    const raceEntry = runners.find(r => r.id === selection.id);
+                    const race = races?.find(r => r.entries.some(e => e.id === selection.id));
+                    if (!raceEntry || !race) return null;
+                    
+                    return (
+                      <div key={selection.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-racing-blue rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                            {raceEntry.runnerNumber}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+                              {raceEntry.horse.name}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                              {race.course.name} • £{selection.stake}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <div className="text-xs font-bold text-racing-blue dark:text-blue-400">
+                            {raceEntry.odds}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleSelectHorse(selection.id)}
+                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="border-t pt-4">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="font-semibold">Total Stake:</span>
+                    <span className="font-bold text-racing-blue">
+                      {formatCurrency(selectedHorses.reduce((sum, h) => sum + h.stake, 0))}
+                    </span>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      handlePlaceBets();
+                      setShowSelectionModal(false);
+                    }}
+                    disabled={placeBetsMutation.isPending}
+                    className="w-full bg-gold-accent hover:bg-orange-600 text-racing-blue font-semibold"
+                  >
+                    {placeBetsMutation.isPending ? "Placing Bets..." : "Place All Bets"}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

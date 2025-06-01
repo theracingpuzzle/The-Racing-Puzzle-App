@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, TrendingUp, TrendingDown, Bell } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,6 +49,23 @@ export default function Stats() {
   // Fetch category statistics
   const { data: categoryStats, isLoading: categoryLoading } = useQuery<CategoryStats[]>({
     queryKey: ["/api/stats", currentUserId, selectedCategory],
+    queryFn: async () => {
+      const response = await fetch(`/api/stats/${currentUserId}/category?category=${selectedCategory}`);
+      if (!response.ok) throw new Error('Failed to fetch category stats');
+      return response.json();
+    },
+    enabled: !!currentUserId && !!selectedCategory,
+  });
+
+  // Fetch recent bets
+  const { data: recentBets, isLoading: betsLoading } = useQuery({
+    queryKey: ["/api/bets", currentUserId],
+    queryFn: async () => {
+      const response = await fetch(`/api/bets/${currentUserId}`);
+      if (!response.ok) throw new Error('Failed to fetch bets');
+      return response.json();
+    },
+    enabled: !!currentUserId,
   });
 
   const categories = [
@@ -294,6 +312,79 @@ export default function Stats() {
               </TabsContent>
             ))}
           </Tabs>
+        </div>
+
+        {/* Recent Bets */}
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            Recent Bets
+          </h2>
+          
+          <Card>
+            <CardContent className="p-0">
+              {betsLoading ? (
+                <div className="p-4">
+                  <Skeleton className="h-16 w-full mb-3" />
+                  <Skeleton className="h-16 w-full mb-3" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : recentBets && recentBets.length > 0 ? (
+                <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                  {recentBets.slice(0, 5).map((bet: any, index: number) => (
+                    <div key={bet.id} className="p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-1">
+                            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                              {bet.horseName}
+                            </h3>
+                            <Badge 
+                              variant={bet.status === 'won' ? 'default' : bet.status === 'lost' ? 'destructive' : 'secondary'}
+                              className={bet.status === 'won' ? 'bg-win-green text-white' : ''}
+                            >
+                              {bet.status === 'won' ? 'Won' : bet.status === 'lost' ? 'Lost' : 'Pending'}
+                            </Badge>
+                          </div>
+                          <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                            <span className="font-medium">{bet.courseName}</span> • 
+                            <span className="ml-1">{bet.jockeyName}</span> • 
+                            <span className="ml-1 font-medium">{bet.odds}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-gray-500 dark:text-gray-400">
+                              Stake: £{bet.stake.toFixed(2)}
+                            </span>
+                            {bet.status === 'won' && bet.payout && (
+                              <span className="font-semibold text-win-green">
+                                Payout: £{bet.payout.toFixed(2)}
+                              </span>
+                            )}
+                            {bet.status === 'lost' && (
+                              <span className="font-semibold text-loss-red">
+                                Lost: £{bet.stake.toFixed(2)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center">
+                  <div className="text-gray-400 dark:text-gray-500 mb-2">
+                    <TrendingUp className="h-12 w-12 mx-auto mb-3" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-1">
+                    No bets yet
+                  </h3>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Start placing bets to see your betting history here.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
