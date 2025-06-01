@@ -57,6 +57,7 @@ export const raceEntries = pgTable("race_entries", {
   runnerNumber: integer("runner_number").notNull(),
   odds: text("odds").notNull(), // e.g., "5/1", "9/2"
   oddsDecimal: real("odds_decimal").notNull(),
+  silkUrl: text("silk_url"), // URL to jockey silk image
   position: integer("position"), // finishing position, null if not finished
 });
 

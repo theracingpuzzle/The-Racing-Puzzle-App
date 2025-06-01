@@ -79,10 +79,12 @@ export default function Tracker() {
 
   const addHorseMutation = useMutation({
     mutationFn: async (data: AddHorseForm) => {
-      // First create the horse
+      // First create the horse with required fields
       const horse = await apiRequest("POST", "/api/horses", {
         name: data.name,
-        trainer: data.trainer,
+        age: 4, // Default age
+        weight: "9-0", // Default weight
+        form: "0-0-0", // Default form
       });
 
       // Then track the horse
@@ -91,13 +93,12 @@ export default function Tracker() {
         horseId: horse.id,
       });
 
-      // Add initial note if provided
-      if (data.notes && data.notes.trim()) {
-        await apiRequest("POST", "/api/horse-notes", {
-          trackedHorseId: trackedHorse.id,
-          note: data.notes.trim(),
-        });
-      }
+      // Add initial note with trainer info and user notes
+      const noteText = `Trainer: ${data.trainer}${data.notes ? `\n\nNotes: ${data.notes.trim()}` : ''}`;
+      await apiRequest("POST", "/api/horse-notes", {
+        trackedHorseId: trackedHorse.id,
+        note: noteText,
+      });
 
       return { horse, trackedHorse };
     },

@@ -477,14 +477,26 @@ export default function Racing() {
                           </div>
                         </div>
 
-                        {/* Silk (placeholder colored circle) */}
+                        {/* Jockey Silks */}
                         <div className="col-span-1">
-                          <div 
-                            className="w-6 h-6 rounded-full border-2 border-gray-300"
-                            style={{ 
-                              backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)` 
-                            }}
-                          />
+                          <div className="w-6 h-6 flex items-center justify-center">
+                            <img 
+                              src={runner.silkUrl || `https://www.rp-assets.com/svg/default.svg`}
+                              alt={`${runner.jockey.name} silks`}
+                              className="w-6 h-6 object-contain"
+                              onError={(e) => {
+                                // Fallback to colored circle if silk image fails
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.nextElementSibling.style.display = 'block';
+                              }}
+                            />
+                            <div 
+                              className="w-6 h-6 rounded-full border-2 border-gray-300 hidden"
+                              style={{ 
+                                backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)` 
+                              }}
+                            />
+                          </div>
                         </div>
 
                         {/* Horse Details */}
