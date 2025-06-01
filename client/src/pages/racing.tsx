@@ -92,8 +92,9 @@ export default function Racing() {
         title: "Bets Placed Successfully",
         description: `${selectedHorses.length} bets placed. Total stake: £${totalStake}`,
       });
+      // Invalidate specific user's bets and stats to trigger immediate refresh
       queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
-      // Invalidate all stats queries
+      queryClient.invalidateQueries({ queryKey: ["/api/stats", currentUserId] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     },
     onError: () => {

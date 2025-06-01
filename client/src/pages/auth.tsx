@@ -41,9 +41,10 @@ export default function Auth() {
       description: `Welcome, ${data.user.username}!`,
     });
 
-    // Force page reload to racing page to update auth context
-    window.location.href = "/";
-    window.location.reload();
+    // Navigate to racing page
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 500);
   };
 
   const loginMutation = useMutation({

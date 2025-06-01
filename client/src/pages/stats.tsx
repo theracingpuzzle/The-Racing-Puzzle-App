@@ -31,8 +31,8 @@ interface CategoryStats {
 export default function Stats() {
   const [selectedCategory, setSelectedCategory] = useState("course");
 
-  // Mock current user ID - in a real app this would come from auth
-  const currentUserId = 1;
+  // Get current user ID from localStorage
+  const currentUserId = JSON.parse(localStorage.getItem("user") || "{}")?.id || 1;
 
   // Fetch user statistics
   const { data: userStats, isLoading: statsLoading } = useQuery<UserStats>({
