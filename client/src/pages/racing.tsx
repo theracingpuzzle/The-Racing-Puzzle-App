@@ -249,7 +249,7 @@ export default function Racing() {
                 </span>
               </div>
               <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
-                <span className="text-sm font-semibold text-racing-blue">JD</span>
+                <span className="text-sm font-semibold text-racing-blue">{user?.initials || "JD"}</span>
               </div>
             </div>
           </div>
@@ -296,7 +296,7 @@ export default function Racing() {
               </span>
             </div>
             <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
-              <span className="text-sm font-semibold text-racing-blue">JD</span>
+              <span className="text-sm font-semibold text-racing-blue">{user?.initials || "JD"}</span>
             </div>
           </div>
         </div>

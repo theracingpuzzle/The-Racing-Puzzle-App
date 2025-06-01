@@ -143,9 +143,9 @@ export default function Auth() {
         </div>
 
         <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-white/10 backdrop-blur-sm">
-            <TabsTrigger value="login" className="text-white data-[state=active]:text-racing-blue data-[state=active]:bg-white">Login</TabsTrigger>
-            <TabsTrigger value="register" className="text-white data-[state=active]:text-racing-blue data-[state=active]:bg-white">Register</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+            <TabsTrigger value="login" className="text-white data-[state=active]:text-black data-[state=active]:bg-white">Login</TabsTrigger>
+            <TabsTrigger value="register" className="text-white data-[state=active]:text-black data-[state=active]:bg-white">Register</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login">
