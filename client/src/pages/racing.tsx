@@ -86,13 +86,6 @@ export default function Racing() {
           odds: raceEntry.odds || "5/1",
           oddsDecimal: raceEntry.oddsDecimal || 6.0,
           betType: "win",
-          horseName: raceEntry.horse.name,
-          courseName: selectedRaceData.course.name,
-          jockeyName: raceEntry.jockey.name,
-          trainerName: raceEntry.trainer.name,
-          ground: selectedRaceData.ground,
-          raceTime: selectedRaceData.raceTime,
-          raceName: selectedRaceData.name,
         });
       });
       await Promise.all(betPromises.filter(Boolean));
