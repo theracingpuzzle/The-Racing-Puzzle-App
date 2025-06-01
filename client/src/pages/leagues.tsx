@@ -428,10 +428,10 @@ export default function Leagues() {
               <CardContent>
                 <div className="space-y-3">
                   {leagues.map((league) => {
-                    const myPosition = standings && selectedLeague === league.id 
-                      ? standings.findIndex(s => s.user.id === currentUserId) + 1 
-                      : "-";
+                    // For now, show basic info - position calculation would need individual league standings
                     const totalMembers = league.members.length;
+                    const isMyLeague = league.members.some(member => member.userId === currentUserId);
+                    const myPosition = isMyLeague ? "Member" : "-";
                     
                     return (
                       <div
