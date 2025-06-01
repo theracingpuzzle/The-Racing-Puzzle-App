@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ export default function Auth() {
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
   const [registerForm, setRegisterForm] = useState({ username: "", email: "", password: "" });
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const handleAuthSuccess = (data: AuthResponse) => {
     // Store token in localStorage
@@ -41,10 +43,8 @@ export default function Auth() {
       description: `Welcome, ${data.user.username}!`,
     });
 
-    // Navigate to racing page
-    setTimeout(() => {
-      window.location.href = "/";
-    }, 500);
+    // Navigate to racing page using wouter
+    setLocation("/");
   };
 
   const loginMutation = useMutation({

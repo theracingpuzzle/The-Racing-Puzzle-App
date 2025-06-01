@@ -19,9 +19,7 @@ import { type TrackedHorseWithDetails } from "@shared/schema";
 // Form schema for adding a horse
 const addHorseSchema = z.object({
   name: z.string().min(1, "Horse name is required"),
-  age: z.number().min(1).max(20),
-  weight: z.string().min(1, "Weight is required"),
-  form: z.string().min(1, "Form is required"),
+  trainer: z.string().min(1, "Trainer is required"),
   notes: z.string().optional(),
 });
 
@@ -32,17 +30,15 @@ export default function Tracker() {
   const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const { toast } = useToast();
 
-  // Mock current user ID - in a real app this would come from auth
-  const currentUserId = 1;
+  // Get current user ID from localStorage
+  const currentUserId = JSON.parse(localStorage.getItem("user") || "{}")?.id || 1;
 
   // Form for adding horses
   const form = useForm<AddHorseForm>({
     resolver: zodResolver(addHorseSchema),
     defaultValues: {
       name: "",
-      age: 3,
-      weight: "",
-      form: "",
+      trainer: "",
       notes: "",
     },
   });
@@ -86,9 +82,7 @@ export default function Tracker() {
       // First create the horse
       const horse = await apiRequest("POST", "/api/horses", {
         name: data.name,
-        age: data.age,
-        weight: data.weight,
-        form: data.form,
+        trainer: data.trainer,
       });
 
       // Then track the horse
@@ -230,46 +224,12 @@ export default function Tracker() {
                   
                   <FormField
                     control={form.control}
-                    name="age"
+                    name="trainer"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Age</FormLabel>
+                        <FormLabel>Trainer</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="number" 
-                            min="1" 
-                            max="20" 
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="weight"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Weight</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 9-0, 8-12" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="form"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Form</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 1-2-3, 4-1-6" {...field} />
+                          <Input placeholder="Enter trainer name" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
