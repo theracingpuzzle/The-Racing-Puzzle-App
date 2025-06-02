@@ -389,9 +389,9 @@ export default function Tracker() {
                                 <div className="text-xs text-gray-500 dark:text-gray-400">
                                   {(() => {
                                     // Check if trackedHorse has notes data and extract trainer info
-                                    if (Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0) {
+                                    if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
                                       // Look through notes array for trainer information
-                                      for (const note of trackedHorse.notes) {
+                                      for (const note of trackedHorse.horseNotes) {
                                         const trainerMatch = note.note.match(/trainer:\s*([^,\n]+)/i);
                                         if (trainerMatch) {
                                           return `Trainer: ${trainerMatch[1].trim()}`;
