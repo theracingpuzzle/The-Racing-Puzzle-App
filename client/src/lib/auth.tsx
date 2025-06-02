@@ -1,22 +1,23 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-// Toggle this to enable/disable authentication
-const AUTH_ENABLED = import.meta.env.VITE_AUTH_ENABLED === "true" || false;
+// Auto-detect environment: use auth in production, bypass in development
+const IS_PRODUCTION = window.location.hostname.includes('.replit.app') || 
+                     window.location.hostname.includes('.repl.co') ||
+                     import.meta.env.PROD;
+const AUTH_ENABLED = IS_PRODUCTION;
 
 interface User {
-  id: number;
-  username: string;
+  id: string;
   email: string;
-  initials: string;
-  createdAt: string;
+  firstName: string;
+  lastName: string;
+  profileImageUrl: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
-  login: (token: string, user: User) => void;
+  login: () => void;
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -27,11 +28,11 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 // Default demo user for when auth is disabled
 const DEMO_USER: User = {
-  id: 1,
-  username: "demo",
+  id: "1",
   email: "demo@example.com",
-  initials: "DU",
-  createdAt: new Date().toISOString(),
+  firstName: "Demo",
+  lastName: "User",
+  profileImageUrl: "https://via.placeholder.com/40",
 };
 
 export const useAuth = () => {
@@ -43,66 +44,49 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(AUTH_ENABLED ? localStorage.getItem("token") : "demo-token");
   const [user, setUser] = useState<User | null>(AUTH_ENABLED ? null : DEMO_USER);
 
-  // Verify token and get user data (only when auth is enabled)
+  // Verify auth and get user data (only when auth is enabled)
   const { data: userData, isLoading, error } = useQuery({
-    queryKey: ["/api/auth/me"],
+    queryKey: ["/api/auth/user"],
     queryFn: async () => {
-      if (!token) return null;
-      
-      const response = await fetch("/api/auth/me", {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
+      const response = await fetch("/api/auth/user", {
+        credentials: 'include',
       });
 
       if (!response.ok) {
-        throw new Error("Invalid token");
+        throw new Error("Not authenticated");
       }
 
       return response.json();
     },
-    enabled: AUTH_ENABLED && !!token,
+    enabled: AUTH_ENABLED,
     retry: false,
   });
 
   useEffect(() => {
-    if (AUTH_ENABLED) {
-      if (userData) {
-        setUser(userData);
-      } else if (error) {
-        // Token is invalid, clear it
-        logout();
-      }
+    if (AUTH_ENABLED && userData) {
+      setUser(userData);
     }
-  }, [userData, error]);
+  }, [userData]);
 
-  const login = (newToken: string, newUser: User) => {
+  const login = () => {
     if (AUTH_ENABLED) {
-      localStorage.setItem("token", newToken);
-      localStorage.setItem("user", JSON.stringify(newUser));
+      window.location.href = "/api/login";
     }
-    setToken(newToken);
-    setUser(newUser);
   };
 
   const logout = () => {
     if (AUTH_ENABLED) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+      window.location.href = "/api/logout";
     }
-    setToken(null);
-    setUser(AUTH_ENABLED ? null : DEMO_USER);
   };
 
   const value: AuthContextType = {
     user,
-    token,
     login,
     logout,
-    isAuthenticated: AUTH_ENABLED ? (!!user && !!token) : true,
+    isAuthenticated: AUTH_ENABLED ? !!user : true,
     isLoading: AUTH_ENABLED ? isLoading : false,
     authEnabled: AUTH_ENABLED,
   };
@@ -132,8 +116,20 @@ export const withAuth = <P extends object>(Component: React.ComponentType<P>) =>
     }
 
     if (!isAuthenticated) {
-      window.location.href = "/auth";
-      return null;
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">Authentication Required</h1>
+            <p className="text-gray-600 mb-6">Please log in to access this application.</p>
+            <button
+              onClick={() => window.location.href = "/api/login"}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Log In
+            </button>
+          </div>
+        </div>
+      );
     }
 
     return <Component {...props} />;

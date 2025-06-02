@@ -3,33 +3,48 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, insertFavoriteSchema, insertLeagueSchema, insertLeagueMemberSchema, insertHorseSchema, insertUserSchema } from "@shared/schema";
 import { ZodError } from "zod";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { importRacingData } from "./import-racing-data";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
-
-// Authentication middleware
-const authenticateToken = (req: any, res: any, next: any) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ message: 'Access token required' });
-  }
-
-  jwt.verify(token, JWT_SECRET, (err: any, user: any) => {
-    if (err) {
-      return res.status(403).json({ message: 'Invalid or expired token' });
-    }
-    req.user = user;
-    next();
-  });
-};
+// Environment detection
+const IS_PRODUCTION = process.env.NODE_ENV === "production" || 
+                     process.env.REPLIT_DOMAINS ||
+                     process.env.REPL_ID;
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // User authentication routes
+  // Setup authentication
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      if (!IS_PRODUCTION) {
+        // Development mode: return demo user
+        res.json({
+          id: "1",
+          email: "demo@example.com",
+          firstName: "Demo",
+          lastName: "User",
+          profileImageUrl: "https://via.placeholder.com/40",
+        });
+        return;
+      }
+
+      const userId = req.user.claims.sub;
+      const user = await storage.getUserById(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Legacy authentication routes (for development)
   app.post("/api/auth/register", async (req, res) => {
+    if (IS_PRODUCTION) {
+      return res.status(404).json({ message: "Not found" });
+    }
+    
     try {
       const { username, email, password } = req.body;
       
@@ -39,9 +54,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Username already exists" });
       }
 
-      // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10);
-      
       // Create initials from username
       const initials = username.substring(0, 2).toUpperCase();
       
