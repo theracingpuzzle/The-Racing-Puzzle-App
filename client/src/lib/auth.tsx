@@ -33,6 +33,9 @@ const DEMO_USER: User = {
   firstName: "Demo",
   lastName: "User",
   profileImageUrl: "https://via.placeholder.com/40",
+  username: "DemoUser",
+  initials: "DU",
+  createdAt: new Date(),
 };
 
 export const useAuth = () => {
