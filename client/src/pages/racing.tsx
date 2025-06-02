@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency, formatOdds } from "@/lib/utils";
 import { SwipeContainer } from "@/components/swipe-container";
+import { NotificationBell } from "@/components/notification-bell";
 import { apiRequest } from "@/lib/queryClient";
 import { type RaceWithEntries, type Course } from "@shared/schema";
 import { useAuth } from "@/lib/auth";
@@ -413,12 +414,7 @@ export default function Racing() {
             <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
-            </div>
+            <NotificationBell />
             {/* Floating Cart Button */}
             {selectedHorses.length > 0 && (
               <div className="relative">

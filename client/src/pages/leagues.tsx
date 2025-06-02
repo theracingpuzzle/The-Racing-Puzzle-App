@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { NotificationBell } from "@/components/notification-bell";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLeagueSchema, insertLeagueMemberSchema } from "@shared/schema";
