@@ -553,11 +553,16 @@ def main():
     race_urls = get_race_urls(session, racecard_url)
     races = parse_races(session, race_urls, date)
 
-    if not os.path.exists('../racecards'):
-        os.makedirs('../racecards')
+    # Save to the racing-data directory that our Node.js app expects
+    output_dir = '../racing-data'
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
 
-    with open(f'../racecards/{date}.json', 'w', encoding='utf-8') as f:
+    output_file = f'{output_dir}/{date}.json'
+    with open(output_file, 'w', encoding='utf-8') as f:
         f.write(dumps(races, option=OPT_NON_STR_KEYS).decode('utf-8'))
+    
+    print(f"Racing data saved to {os.path.abspath(output_file)}")
 
 
 if __name__ == '__main__':
