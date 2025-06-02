@@ -178,21 +178,28 @@ export default function Racing() {
   // Manual bet entry mutation
   const manualBetMutation = useMutation({
     mutationFn: async (betData: ManualBetForm) => {
+      // Convert odds to decimal if needed
+      let oddsDecimal = 1.0;
+      if (betData.odds && betData.odds.includes('/')) {
+        const [num, den] = betData.odds.split('/').map(Number);
+        oddsDecimal = (num / den) + 1;
+      } else if (betData.odds && !isNaN(Number(betData.odds))) {
+        oddsDecimal = Number(betData.odds);
+      }
+
       return apiRequest("POST", "/api/bets", {
-        userId: currentUserId,
-        raceEntryId: null,
         stake: betData.stake,
-        odds: betData.odds || "N/A",
-        oddsDecimal: 1.0,
+        odds: betData.odds || "1/1",
+        oddsDecimal: oddsDecimal,
         betType: betData.betType,
         status: betData.outcome,
         payout: null,
-        ground: "Good",
-        raceTime: new Date(),
         horseName: betData.selection,
         courseName: betData.racecourse,
         jockeyName: betData.jockey,
         trainerName: betData.trainer,
+        ground: "Good",
+        raceTime: new Date().toISOString(),
         raceName: "Manual Entry",
         statisticalOutcome: betData.outcome,
       });

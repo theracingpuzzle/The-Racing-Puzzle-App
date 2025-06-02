@@ -126,6 +126,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create horse
+  app.post("/api/horses", isAuthenticated, async (req: any, res) => {
+    try {
+      const horseData = insertHorseSchema.parse(req.body);
+      const horse = await storage.createHorse(horseData);
+      res.json(horse);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid horse data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create horse" });
+    }
+  });
+
   // Get tracked horses
   app.get("/api/tracked-horses/:userId", isAuthenticated, async (req: any, res) => {
     try {
