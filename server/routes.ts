@@ -263,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate payout for manual entries
       let payout = null;
-      if (outcome === "won" && odds && odds !== "N/A") {
+      if ((outcome === "won" || outcome === "placed") && odds && odds !== "N/A") {
         let decimalOdds = 2.0;
         
         // Handle fractional odds (e.g., "2/1", "5/2")
@@ -277,7 +277,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
         }
         
-        payout = parseFloat(stake) * decimalOdds;
+        if (outcome === "won") {
+          payout = parseFloat(stake) * decimalOdds;
+        } else if (outcome === "placed") {
+          if (betType === "each_way") {
+            // Each-way: place portion at 1/4 odds + stake back
+            const placeOdds = ((decimalOdds - 1) / 4) + 1;
+            payout = (parseFloat(stake) / 2) * placeOdds + (parseFloat(stake) / 2);
+          } else {
+            // Place bet: 1/4 of win odds
+            const placeOdds = ((decimalOdds - 1) / 4) + 1;
+            payout = parseFloat(stake) * placeOdds;
+          }
+        }
       }
       
       // Create a manual bet entry with the provided details

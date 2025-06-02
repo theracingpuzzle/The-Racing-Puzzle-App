@@ -374,9 +374,16 @@ export default function Stats() {
                             </h3>
                             <Badge 
                               variant={bet.status === 'won' ? 'default' : bet.status === 'lost' ? 'destructive' : 'secondary'}
-                              className={bet.status === 'won' ? 'bg-win-green text-white' : ''}
+                              className={
+                                bet.status === 'won' ? 'bg-win-green text-white' : 
+                                bet.status === 'placed' ? 'bg-placed-orange text-white' : 
+                                ''
+                              }
                             >
-                              {bet.status === 'won' ? 'Won' : bet.status === 'lost' ? 'Lost' : 'Pending'}
+                              {bet.status === 'won' ? 'Won' : 
+                               bet.status === 'lost' ? 'Lost' : 
+                               bet.status === 'placed' ? 'Placed' : 
+                               'Pending'}
                             </Badge>
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
@@ -391,6 +398,11 @@ export default function Stats() {
                             {bet.status === 'won' && bet.payout && (
                               <span className="font-semibold text-win-green">
                                 Payout: £{bet.payout.toFixed(2)}
+                              </span>
+                            )}
+                            {bet.status === 'placed' && bet.payout && (
+                              <span className="font-semibold text-placed-orange">
+                                Placed: £{bet.payout.toFixed(2)}
                               </span>
                             )}
                             {bet.status === 'lost' && (
