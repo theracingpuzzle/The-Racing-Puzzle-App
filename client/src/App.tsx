@@ -35,6 +35,7 @@ function Router() {
       <AuthHeader />
       <Switch>
         <Route path="/auth" component={Auth} />
+        <Route path="/racing" component={ProtectedRacing} />
         <Route path="/" component={ProtectedRacing} />
         <Route path="/tracker" component={ProtectedTracker} />
         <Route path="/stats" component={ProtectedStats} />

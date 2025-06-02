@@ -99,11 +99,9 @@ async function simpleRacingImport() {
             raceNumber: raceNumber,
             name: raceData.race_name,
             distance: raceData.distance,
+            class: raceData.race_class,
+            ground: raceData.going,
             raceTime: raceDateTime,
-            going: raceData.going,
-            raceClass: raceData.race_class,
-            prize: raceData.prize,
-            maxRunners: raceData.field_size,
             status: "upcoming",
           }).returning();
           importedRaces++;

@@ -746,6 +746,7 @@ export class DatabaseStorage implements IStorage {
           gte(races.raceTime, startOfDay),
           lte(races.raceTime, endOfDay)
         ),
+      orderBy: (races, { asc }) => [asc(races.raceTime)],
       with: {
         course: true,
         entries: {
