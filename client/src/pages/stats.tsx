@@ -85,31 +85,7 @@ export default function Stats() {
   if (statsLoading) {
     return (
       <div className="pb-20">
-        {/* Header */}
-        <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <BarChart3 className="text-gold-accent h-6 w-6" />
-              <h1 className="text-lg font-semibold">Statistics</h1>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                  3
-                </span>
-              </div>
-              <button 
-                onClick={() => setLocation("/profile")}
-                className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
-              >
-                <span className="text-sm font-semibold text-racing-blue">
-                  {user?.username.charAt(0).toUpperCase()}
-                </span>
-              </button>
-            </div>
-          </div>
-        </header>
+
 
         {/* Loading Skeletons */}
         <div className="p-4 space-y-4">
@@ -126,33 +102,7 @@ export default function Stats() {
 
   return (
     <div className="pb-20">
-      {/* Header */}
-      <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <BarChart3 className="text-gold-accent h-6 w-6" />
-            <h1 className="text-lg font-semibold">Statistics</h1>
-          </div>
-          <div className="flex items-center space-x-3">
-            {(userStats?.pending || 0) > 0 && (
-              <div className="relative">
-                <Bell className="h-5 w-5 text-gold-accent" />
-                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                  {userStats.pending}
-                </span>
-              </div>
-            )}
-            <button 
-              onClick={() => setLocation("/profile")}
-              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
-            >
-              <span className="text-sm font-semibold text-racing-blue">
-                {user?.username.charAt(0).toUpperCase()}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
+
 
       <main className="p-4">
         {/* Pending Bets Notification */}

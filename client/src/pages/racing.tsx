@@ -948,7 +948,7 @@ export default function Racing() {
 
       {/* Manual Bet Entry Modal */}
       <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] z-50">
           <DialogHeader>
             <DialogTitle>Add Manual Bet</DialogTitle>
           </DialogHeader>
