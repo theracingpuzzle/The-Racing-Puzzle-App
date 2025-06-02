@@ -214,26 +214,7 @@ export default function Leagues() {
 
   return (
     <div className="pb-20">
-      {/* Header */}
-      <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Trophy className="text-gold-accent h-6 w-6" />
-            <h1 className="text-lg font-semibold">Leagues</h1>
-          </div>
-          <div className="flex items-center space-x-3">
-            <NotificationBell />
-            <button 
-              onClick={() => setLocation("/profile")}
-              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
-            >
-              <span className="text-sm font-semibold text-racing-blue">
-                {user?.username.charAt(0).toUpperCase()}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
+
 
       <main className="p-4">
         {/* Action Buttons */}
