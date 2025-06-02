@@ -7,8 +7,8 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-// Environment detection - only production when explicitly deployed
-const IS_PRODUCTION = process.env.REPL_ID && process.env.REPLIT_DOMAINS;
+// Environment detection - only production when explicitly deployed with Replit domains
+const IS_PRODUCTION = process.env.REPLIT_DOMAINS && process.env.REPL_ID;
 
 if (IS_PRODUCTION && !process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
