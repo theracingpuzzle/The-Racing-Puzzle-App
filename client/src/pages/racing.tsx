@@ -413,6 +413,13 @@ export default function Racing() {
                 Today's Racecards
               </h2>
               <div className="flex items-center space-x-3">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {new Date().toLocaleDateString("en-GB", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
                 <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
                   <DialogTrigger asChild>
                     <Button className="bg-gold-accent hover:bg-orange-600 text-white">
@@ -589,13 +596,6 @@ export default function Racing() {
                     </Form>
                   </DialogContent>
                 </Dialog>
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  {new Date().toLocaleDateString("en-GB", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </span>
               </div>
             </div>
 
@@ -990,10 +990,7 @@ export default function Racing() {
         )}
       </main>
 
-      {/* Floating Action Button */}
-      <button className="fixed bottom-20 right-4 w-14 h-14 bg-gold-accent text-white rounded-full shadow-lg flex items-center justify-center hover:bg-orange-600 transition-colors z-40">
-        <Plus className="h-6 w-6" />
-      </button>
+      
 
       {/* Stake Selection Dialog */}
       <Dialog open={showStakeDialog} onOpenChange={setShowStakeDialog}>
