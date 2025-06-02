@@ -254,9 +254,7 @@ export default function Racing() {
   const handleTrackHorse = (runner: any) => {
     addTrackedHorseMutation.mutate({
       horseId: runner.horse.id,
-      horseName: runner.horse.name,
-      trainerId: runner.trainer.id,
-      trainerName: runner.trainer.name
+      notes: `Trainer: ${runner.trainer.name}`
     });
   };
 
