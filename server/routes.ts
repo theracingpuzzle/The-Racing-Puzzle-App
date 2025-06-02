@@ -368,10 +368,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/stats/:userId/:category", async (req, res) => {
+  app.get("/api/stats/:userId/category", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      const category = req.params.category;
+      const category = req.query.category as string;
       
       // Validate category
       const validCategories = ["course", "ground", "jockey", "trainer", "horse"];

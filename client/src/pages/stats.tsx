@@ -75,6 +75,8 @@ export default function Stats() {
 
   const categories = [
     { value: "course", label: "Course" },
+    { value: "jockey", label: "Jockey" },
+    { value: "trainer", label: "Trainer" },
     { value: "ground", label: "Ground" },
     { value: "class", label: "Class" },
     { value: "distance", label: "Distance" },
@@ -132,12 +134,14 @@ export default function Stats() {
             <h1 className="text-lg font-semibold">Statistics</h1>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
-            </div>
+            {(userStats?.pending || 0) > 0 && (
+              <div className="relative">
+                <Bell className="h-5 w-5 text-gold-accent" />
+                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
+                  {userStats.pending}
+                </span>
+              </div>
+            )}
             <button 
               onClick={() => setLocation("/profile")}
               className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
