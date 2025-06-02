@@ -213,7 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/favorites", isAuthenticated, async (req: any, res) => {
     try {
       const { raceEntryId } = req.body;
-      const userId = 1; // Hardcoded for development
+      const userId = req.user.id;
       await storage.removeFavorite(userId, raceEntryId);
       res.json({ success: true });
     } catch (error) {
@@ -222,9 +222,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user statistics
-  app.get("/api/stats/:userId", async (req, res) => {
+  app.get("/api/stats/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
+      const authenticatedUserId = req.user.id;
+      
+      // Ensure users can only access their own statistics
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const stats = await storage.getUserStats(userId);
       res.json(stats);
     } catch (error) {
@@ -233,9 +240,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user statistics by category
-  app.get("/api/stats/:userId/:category", async (req, res) => {
+  app.get("/api/stats/:userId/:category", isAuthenticated, async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
+      const authenticatedUserId = req.user.id;
+      
+      // Ensure users can only access their own statistics
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const category = req.params.category;
       const stats = await storage.getUserStatsByCategory(userId, category);
       res.json(stats);
@@ -245,9 +259,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get leagues
-  app.get("/api/leagues", async (req, res) => {
+  app.get("/api/leagues", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = 1; // Hardcoded for development
+      const userId = req.user.id;
       const leagues = await storage.getUserLeagues(userId);
       res.json(leagues);
     } catch (error) {
