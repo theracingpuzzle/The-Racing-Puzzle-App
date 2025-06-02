@@ -357,28 +357,6 @@ export default function Racing() {
   if (racesLoading || coursesLoading) {
     return (
       <div className="pb-20">
-        {/* Header */}
-        <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <img src={logoImage} alt="Logo" className="h-6 w-6" />
-              <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                  3
-                </span>
-              </div>
-              <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
-                <span className="text-sm font-semibold text-racing-blue">
-                  {user?.firstName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </header>
 
         {/* Loading Skeletons */}
         <div className="p-4 space-y-4">
@@ -406,50 +384,33 @@ export default function Racing() {
 
   return (
     <div className="pb-20">
-      {/* Header */}
-      <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <img src={logoImage} alt="Logo" className="h-6 w-6" />
-            <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
-          </div>
-          <div className="flex items-center space-x-3">
-            <NotificationBell />
-            {/* Floating Cart Button */}
-            {selectedHorses.length > 0 && (
-              <div className="relative">
-                <Button
-                  onClick={() => setShowSelectionModal(true)}
-                  size="sm"
-                  className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-8 w-8 p-0"
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                </Button>
-                <span className="absolute -top-1 -right-1 bg-racing-blue text-xs rounded-full h-5 w-5 flex items-center justify-center text-white">
-                  {selectedHorses.length}
-                </span>
-              </div>
-            )}
-            
-            {/* Manual Bet Entry Button */}
+      {/* Floating Action Buttons */}
+      <div className="fixed top-20 right-4 z-40 flex flex-col space-y-2">
+        {/* Floating Cart Button */}
+        {selectedHorses.length > 0 && (
+          <div className="relative">
             <Button
-              onClick={() => setShowManualBetModal(true)}
+              onClick={() => setShowSelectionModal(true)}
               size="sm"
-              className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-8 w-8 p-0"
+              className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-10 w-10 p-0 rounded-full shadow-lg"
             >
-              <Plus className="h-4 w-4" />
+              <ShoppingCart className="h-4 w-4" />
             </Button>
-            <button 
-              onClick={() => setLocation("/profile")}
-              className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
-            >
-              <span className="text-sm font-semibold text-racing-blue">
-                {user?.firstName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
-              </span>
-            </button>
+            <span className="absolute -top-1 -right-1 bg-racing-blue text-xs rounded-full h-5 w-5 flex items-center justify-center text-white">
+              {selectedHorses.length}
+            </span>
           </div>
-        </div>
-      </header>
+        )}
+        
+        {/* Manual Bet Entry Button */}
+        <Button
+          onClick={() => setShowManualBetModal(true)}
+          size="sm"
+          className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-10 w-10 p-0 rounded-full shadow-lg"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+      </div>
 
       <main>
         {/* Course Selection View */}

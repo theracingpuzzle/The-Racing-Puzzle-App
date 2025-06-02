@@ -2,8 +2,10 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { LogOut, Settings, CreditCard, ChevronDown } from "lucide-react";
+import { LogOut, Settings, CreditCard, ChevronDown, Bell } from "lucide-react";
 import { useLocation } from "wouter";
+import { NotificationBell } from "@/components/notification-bell";
+import logoImage from "@assets/test.png";
 
 export function AuthHeader() {
   const { user, logout } = useAuth();
@@ -19,34 +21,26 @@ export function AuthHeader() {
     : 'U';
 
   return (
-    <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-      <div className="flex items-center justify-between max-w-7xl mx-auto">
+    <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
+      <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
-            {initials}
-          </div>
-          <div>
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-              {user.username}
-            </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400">
-              {user.email}
-            </div>
-          </div>
+          <img src={logoImage} alt="Logo" className="h-6 w-6" />
+          <h1 className="text-lg font-semibold">The Racing Puzzle</h1>
         </div>
-        
-        <div className="flex items-center space-x-2">
-          <Badge variant="outline" className="bg-green-100 text-green-800 border-green-300">
-            Authenticated
-          </Badge>
+        <div className="flex items-center space-x-3">
+          <div className="text-sm">
+            <span className="text-gold-accent">{user.email}</span>
+          </div>
+          <NotificationBell />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
-                <Settings className="h-4 w-4 mr-1" />
-                <ChevronDown className="h-3 w-3" />
-              </Button>
+              <button className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors">
+                <span className="text-sm font-semibold text-racing-blue">
+                  {initials}
+                </span>
+              </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="bg-white text-black">
               <DropdownMenuItem onClick={() => setLocation("/profile")}>
                 <Settings className="h-4 w-4 mr-2" />
                 Profile
@@ -70,6 +64,6 @@ export function AuthHeader() {
           </DropdownMenu>
         </div>
       </div>
-    </div>
+    </header>
   );
 }
