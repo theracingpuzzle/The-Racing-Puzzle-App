@@ -382,6 +382,7 @@ export class MemStorage implements IStorage {
     return tracked.map(th => ({
       ...th,
       horse: this.horses.get(th.horseId)!,
+      trainer: th.trainerId ? this.trainers.get(th.trainerId) : undefined,
       notes: Array.from(this.horseNotes.values())
         .filter(note => note.trackedHorseId === th.id)
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),

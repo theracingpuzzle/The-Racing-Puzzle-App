@@ -387,25 +387,7 @@ export default function Tracker() {
                                   {trackedHorse.horse.name}
                                 </div>
                                 <div className="text-xs text-gray-500 dark:text-gray-400">
-                                  {(() => {
-                                    // Check if trackedHorse has notes data and extract trainer info
-                                    if (Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0) {
-                                      // Look through notes array for trainer information
-                                      for (const note of trackedHorse.notes) {
-                                        const trainerMatch = note.note.match(/Trainer:\s*([^,\n]+)/i);
-                                        if (trainerMatch) {
-                                          return `Trainer: ${trainerMatch[1].trim()}`;
-                                        }
-                                      }
-                                    } else if (typeof trackedHorse.notes === 'string' && trackedHorse.notes) {
-                                      // Handle case where notes is a string
-                                      const trainerMatch = trackedHorse.notes.match(/Trainer:\s*([^,\n]+)/i);
-                                      if (trainerMatch) {
-                                        return `Trainer: ${trainerMatch[1].trim()}`;
-                                      }
-                                    }
-                                    return 'Trainer: Not specified';
-                                  })()}
+                                  {trackedHorse.trainer ? `Trainer: ${trackedHorse.trainer.name}` : 'Trainer: Not specified'}
                                 </div>
                               </div>
                             </div>

@@ -150,11 +150,12 @@ export default function Racing() {
 
   // Add horse to tracked horses mutation
   const addTrackedHorseMutation = useMutation({
-    mutationFn: async (horseData: { horseId: number, horseName: string, trainerName: string }) => {
+    mutationFn: async (horseData: { horseId: number, horseName: string, trainerId: number, trainerName: string }) => {
       return apiRequest("POST", "/api/tracked-horses", {
         userId: currentUserId,
         horseId: horseData.horseId,
-        notes: `Added ${horseData.horseName} (trainer: ${horseData.trainerName}) from racing`
+        trainerId: horseData.trainerId,
+        notes: `Added ${horseData.horseName} from racing`
       });
     },
     onSuccess: () => {
@@ -254,6 +255,7 @@ export default function Racing() {
     addTrackedHorseMutation.mutate({
       horseId: runner.horse.id,
       horseName: runner.horse.name,
+      trainerId: runner.trainer.id,
       trainerName: runner.trainer.name
     });
   };

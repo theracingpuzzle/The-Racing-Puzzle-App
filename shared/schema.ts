@@ -65,6 +65,7 @@ export const trackedHorses = pgTable("tracked_horses", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
   horseId: integer("horse_id").references(() => horses.id).notNull(),
+  trainerId: integer("trainer_id").references(() => trainers.id),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -261,6 +262,7 @@ export type LeagueWithMembers = League & {
 
 export type TrackedHorseWithDetails = TrackedHorse & {
   horse: Horse;
+  trainer?: Trainer;
   notes: HorseNote[];
 };
 
@@ -327,6 +329,10 @@ export const trackedHorsesRelations = relations(trackedHorses, ({ one, many }) =
   horse: one(horses, {
     fields: [trackedHorses.horseId],
     references: [horses.id],
+  }),
+  trainer: one(trainers, {
+    fields: [trackedHorses.trainerId],
+    references: [trainers.id],
   }),
   notes: many(horseNotes),
 }));
