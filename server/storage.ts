@@ -51,9 +51,10 @@ export interface IStorage {
 
   // Bets
   getUserBets(userId: number): Promise<BetWithDetails[]>;
+  getBetById(betId: number): Promise<Bet | undefined>;
   createBet(bet: InsertBet): Promise<Bet>;
   updateBetResult(betId: number, status: string, payout?: number): Promise<void>;
-  updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void>;
+  updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number, statisticalOutcome?: string): Promise<void>;
 
   // Favorites
   getUserFavorites(userId: number): Promise<Favorite[]>;
@@ -890,6 +891,14 @@ export class DatabaseStorage implements IStorage {
         }
       }
     });
+  }
+
+  async getBetById(betId: number): Promise<Bet | undefined> {
+    const [bet] = await db
+      .select()
+      .from(bets)
+      .where(eq(bets.id, betId));
+    return bet;
   }
 
   async createBet(insertBet: InsertBet): Promise<Bet> {

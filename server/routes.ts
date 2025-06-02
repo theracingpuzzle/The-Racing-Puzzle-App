@@ -323,9 +323,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/bets/:betId", async (req, res) => {
     try {
       const { betId } = req.params;
-      const { status, stake, odds, payout } = req.body;
+      const { status, stake, odds, payout, actualHorseResult } = req.body;
       
-      await storage.updateBetOutcome(parseInt(betId), status, stake, odds, payout);
+      // Validate required fields for outcome updates
+      if (status !== "pending" && !odds) {
+        return res.status(400).json({ 
+          message: "Odds are required when updating bet outcome" 
+        });
+      }
+      
+      // Get the current bet to check bet type
+      const currentBet = await storage.getBetById(parseInt(betId));
+      if (!currentBet) {
+        return res.status(404).json({ message: "Bet not found" });
+      }
+      
+      let calculatedPayout = payout;
+      let monetaryStatus = status;
+      let statisticalOutcome = status;
+      
+      // Handle special case: Win bet on a horse that placed
+      if (currentBet.betType === "win" && actualHorseResult === "placed") {
+        monetaryStatus = "lost"; // No payout for win bet
+        statisticalOutcome = "placed"; // But count as placed for statistics
+        calculatedPayout = 0;
+      }
+      
+      // Auto-calculate payout if not provided and outcome is determined
+      if (status !== "pending" && odds && !payout && monetaryStatus !== "lost") {
+        const stakeAmount = stake || currentBet.stake;
+        let decimalOdds = 2.0;
+        
+        // Parse odds (fractional or decimal)
+        if (odds.includes('/')) {
+          const [numerator, denominator] = odds.split('/').map(parseFloat);
+          if (numerator && denominator) {
+            decimalOdds = (numerator / denominator) + 1;
+          }
+        } else {
+          decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+        }
+        
+        // Calculate payout based on monetary outcome
+        if (monetaryStatus === "won") {
+          calculatedPayout = stakeAmount * decimalOdds;
+        } else if (monetaryStatus === "placed") {
+          // Place payout calculation
+          const placeOdds = ((decimalOdds - 1) / 4) + 1; // Standard 1/4 odds for place
+          calculatedPayout = stakeAmount * placeOdds;
+        } else if (monetaryStatus === "lost") {
+          calculatedPayout = 0;
+        }
+      }
+      
+      await storage.updateBetOutcome(parseInt(betId), monetaryStatus, stake, odds, calculatedPayout, statisticalOutcome);
       res.json({ success: true });
     } catch (error) {
       console.error("Bet update error:", error);
