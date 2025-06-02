@@ -384,10 +384,9 @@ export default function Racing() {
 
   return (
     <div className="pb-20">
-      {/* Floating Action Buttons */}
-      <div className="fixed top-20 right-4 z-40 flex flex-col space-y-2">
-        {/* Floating Cart Button */}
-        {selectedHorses.length > 0 && (
+      {/* Floating Shopping Cart Button */}
+      {selectedHorses.length > 0 && (
+        <div className="fixed top-20 right-4 z-40">
           <div className="relative">
             <Button
               onClick={() => setShowSelectionModal(true)}
@@ -400,15 +399,17 @@ export default function Racing() {
               {selectedHorses.length}
             </span>
           </div>
-        )}
-        
-        {/* Manual Bet Entry Button */}
+        </div>
+      )}
+      
+      {/* Manual Bet Entry Button - Bottom Right above nav bar */}
+      <div className="fixed bottom-20 right-4 z-40">
         <Button
           onClick={() => setShowManualBetModal(true)}
           size="sm"
-          className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-10 w-10 p-0 rounded-full shadow-lg"
+          className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-12 w-12 p-0 rounded-full shadow-lg"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-5 w-5" />
         </Button>
       </div>
 
@@ -418,7 +419,7 @@ export default function Racing() {
           <section className="p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                Select Racecourse
+                Today's Racecards
               </h2>
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 {new Date().toLocaleDateString("en-GB", {

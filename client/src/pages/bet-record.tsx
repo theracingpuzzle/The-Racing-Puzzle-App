@@ -79,15 +79,7 @@ export default function BetRecord() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Calendar className="text-gold-accent h-6 w-6" />
-              <h1 className="text-lg font-semibold">Bet Record</h1>
-            </div>
-            <NotificationBell />
-          </div>
-        </header>
+
         <main className="p-4">
           <div className="animate-pulse space-y-4">
             {[...Array(5)].map((_, i) => (
@@ -101,15 +93,7 @@ export default function BetRecord() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
-      <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Calendar className="text-gold-accent h-6 w-6" />
-            <h1 className="text-lg font-semibold">Bet Record</h1>
-          </div>
-          <NotificationBell />
-        </div>
-      </header>
+
 
       <main className="p-4">
         {sortedBets.length === 0 ? (

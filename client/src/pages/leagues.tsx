@@ -196,21 +196,7 @@ export default function Leagues() {
   if (leaguesLoading) {
     return (
       <div className="pb-20">
-        {/* Header */}
-        <header className="bg-racing-blue text-white p-4 sticky top-0 z-50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Trophy className="text-gold-accent h-6 w-6" />
-              <h1 className="text-lg font-semibold">Leagues</h1>
-            </div>
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
-            </div>
-          </div>
-        </header>
+
 
         {/* Loading Skeletons */}
         <div className="p-4 space-y-4">
