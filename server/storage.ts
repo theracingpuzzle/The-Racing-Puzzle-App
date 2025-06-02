@@ -18,6 +18,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: any): Promise<User>;
 
   // Courses
   getAllCourses(): Promise<Course[]>;
@@ -258,6 +259,26 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentId++;
     const user: User = { ...insertUser, id, createdAt: new Date() };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async upsertUser(userData: any): Promise<User> {
+    // Simple implementation for production auth support
+    const existingUser = Array.from(this.users.values()).find(u => u.email === userData.email);
+    if (existingUser) {
+      return existingUser;
+    }
+    
+    const id = this.currentId++;
+    const user: User = {
+      id,
+      username: userData.email?.split('@')[0] || 'user',
+      email: userData.email || '',
+      password: '', // Not used in production auth
+      initials: userData.firstName?.charAt(0) + userData.lastName?.charAt(0) || 'U',
+      createdAt: new Date()
+    };
     this.users.set(id, user);
     return user;
   }

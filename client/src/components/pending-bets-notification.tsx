@@ -14,7 +14,7 @@ export function PendingBetsNotification() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: bets = [] } = useQuery({
-    queryKey: ["/api/bets", user?.id],
+    queryKey: ["/api/bets/1"],
     enabled: !!user?.id,
   });
 

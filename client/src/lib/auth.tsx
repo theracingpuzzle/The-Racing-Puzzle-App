@@ -13,6 +13,9 @@ interface User {
   firstName: string;
   lastName: string;
   profileImageUrl: string;
+  username?: string;
+  initials?: string;
+  createdAt?: Date;
 }
 
 interface AuthContextType {
