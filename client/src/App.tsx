@@ -12,6 +12,7 @@ import Stats from "@/pages/stats";
 import Leagues from "@/pages/leagues";
 import Profile from "@/pages/profile";
 import Subscriptions from "@/pages/subscriptions";
+import BetRecord from "@/pages/bet-record";
 import Auth from "@/pages/auth";
 import NotFound from "@/pages/not-found";
 
@@ -22,6 +23,7 @@ const ProtectedStats = withAuth(Stats);
 const ProtectedLeagues = withAuth(Leagues);
 const ProtectedProfile = withAuth(Profile);
 const ProtectedSubscriptions = withAuth(Subscriptions);
+const ProtectedBetRecord = withAuth(BetRecord);
 
 function Router() {
   const [location] = useLocation();
@@ -41,6 +43,7 @@ function Router() {
         <Route path="/stats" component={ProtectedStats} />
         <Route path="/leagues" component={ProtectedLeagues} />
         <Route path="/subscriptions" component={ProtectedSubscriptions} />
+        <Route path="/bet-record" component={ProtectedBetRecord} />
         <Route path="/profile" component={ProtectedProfile} />
         <Route component={NotFound} />
       </Switch>

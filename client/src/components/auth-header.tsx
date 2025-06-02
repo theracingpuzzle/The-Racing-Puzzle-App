@@ -1,10 +1,13 @@
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, Settings, ToggleLeft, ToggleRight } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { LogOut, Settings, CreditCard, ChevronDown } from "lucide-react";
+import { useLocation } from "wouter";
 
 export function AuthHeader() {
   const { user, logout, authEnabled } = useAuth();
+  const [, setLocation] = useLocation();
 
   if (!authEnabled) {
     return (
@@ -59,14 +62,24 @@ export function AuthHeader() {
           <Badge variant="outline" className="bg-green-100 text-green-800 border-green-300">
             Authenticated
           </Badge>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="text-gray-500 hover:text-gray-700"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
+                <Settings className="h-4 w-4 mr-1" />
+                <ChevronDown className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setLocation("/subscriptions")}>
+                <CreditCard className="h-4 w-4 mr-2" />
+                Premium
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={logout}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Log Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </div>

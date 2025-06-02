@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, Binoculars, BarChart3, Trophy, CreditCard } from "lucide-react";
+import { BookOpen, Binoculars, BarChart3, Trophy, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
@@ -10,7 +10,7 @@ export function BottomNav() {
     { path: "/tracker", icon: Binoculars, label: "Tracker" },
     { path: "/stats", icon: BarChart3, label: "Stats" },
     { path: "/leagues", icon: Trophy, label: "Leagues" },
-    { path: "/subscriptions", icon: CreditCard, label: "Premium" },
+    { path: "/bet-record", icon: Calendar, label: "Bet Record" },
   ];
 
   return (
