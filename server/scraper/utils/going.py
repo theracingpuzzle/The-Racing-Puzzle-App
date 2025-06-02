@@ -1,11 +1,40 @@
+GOING = {
+    'AW': (
+        'Slow',
+        'Standard',
+        'Standard To Fast',
+        'Standard To Slow'
+    ),
+    
+    'DIRT': (
+        'Fast',
+        'Muddy',
+        'Sloppy'
+    ),
+    
+    'TURF': (
+        'Firm',
+        'Good',
+        'Good To Firm',
+        'Good To Soft',
+        'Good To Yielding',
+        'Hard',
+        'Heavy',
+        'Holding',
+        'Soft',
+        'Soft To Heavy',
+        'Very Soft',
+        'Yielding',
+        'Yielding To Soft'
+    )
+}
+
 def get_surface(going):
-    """Determine race surface from going description"""
-    if not going:
+    if going in GOING['AW']:
+        return 'AW'
+    if going in GOING['DIRT']:
+        return 'Dirt'
+    if going in GOING['TURF']:
         return 'Turf'
     
-    going_lower = going.lower()
-    
-    if any(word in going_lower for word in ['polytrack', 'fibresand', 'tapeta', 'dirt', 'synthetic']):
-        return 'All Weather'
-    
-    return 'Turf'
+    return None

@@ -494,7 +494,6 @@ def parse_races(session, race_urls, date):
                 runners[horse_id]['last_run'] = None
 
             runners[horse_id]['form'] = find(horse, 'span', 'RC-cardPage-runnerForm')
-            runners[horse_id]['silk_url'] = get_silks_url(horse)
 
             try:
                 runners[horse_id]['trainer_rtf'] = find(horse, 'span', 'RC-cardPage-runnerTrainer-rtf')
@@ -531,23 +530,6 @@ def parse_races(session, race_urls, date):
 
     return races
 
-def get_silks_url(horse_element):
-    try:
-        # Try the first class pattern we considered
-        silk_img = horse_element.xpath(".//img[contains(@class, 'RC-silkHolder__silk')]")
-        if silk_img and len(silk_img) > 0:
-            return silk_img[0].attrib['src']
-            
-        # Try the new class pattern from your sample
-        silk_img = horse_element.xpath(".//img[contains(@class, 'RC-runnerJacket__image')]")
-        if silk_img and len(silk_img) > 0:
-            return silk_img[0].attrib['src']
-            
-        return None
-    except Exception as e:
-        print(f"Error extracting silk URL: {e}")
-        return None
-
 
 def valid_course(course):
     invalid = ['free to air', 'worldwide stakes', '(arab)']
@@ -580,4 +562,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

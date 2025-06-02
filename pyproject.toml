@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.11"
 dependencies = [
+    "aiohttp>=3.12.7",
     "lxml>=5.4.0",
     "orjson>=3.10.18",
     "requests>=2.32.3",
+    "tomli>=2.2.1",
 ]
