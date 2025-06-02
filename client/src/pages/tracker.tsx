@@ -266,7 +266,7 @@ export default function Tracker() {
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="trainer"
@@ -280,7 +280,7 @@ export default function Tracker() {
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="notes"
@@ -298,7 +298,7 @@ export default function Tracker() {
                       </FormItem>
                     )}
                   />
-                  
+
                   <div className="flex justify-end space-x-2 pt-4">
                     <Button
                       type="button"
@@ -427,7 +427,7 @@ export default function Tracker() {
                             </Button>
                           </td>
                         </tr>
-                        
+
                         {isExpanded && (
                           <tr>
                             <td colSpan={3} className="px-4 py-0">
@@ -454,7 +454,7 @@ export default function Tracker() {
                                     </div>
                                   </div>
                                 )}
-                                
+
                                 {/* Add new note */}
                                 <div>
                                   <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">

@@ -248,6 +248,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, selection, racecourse, jockey, trainer, stake, betType, outcome, odds } = req.body;
       
+      // Validate required fields
+      if (!userId || !selection || !racecourse || !stake || !betType || !outcome) {
+        return res.status(400).json({ 
+          message: "Missing required fields: userId, selection, racecourse, stake, betType, outcome" 
+        });
+      }
+      
+      // Validate stake is positive number
+      const stakeNum = parseFloat(stake);
+      if (isNaN(stakeNum) || stakeNum <= 0) {
+        return res.status(400).json({ message: "Stake must be a positive number" });
+      }
+      
       // Calculate payout for manual entries
       let payout = null;
       if (outcome === "won" && odds && odds !== "N/A") {
@@ -368,20 +381,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/stats/:userId/category", async (req, res) => {
+  app.get("/api/stats/:userId/:category", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      const category = req.query.category as string;
+      const category = req.params.category;
+      
+      // Validate userId
+      if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
       
       // Validate category
       const validCategories = ["course", "ground", "jockey", "trainer", "horse"];
-      if (!validCategories.includes(category)) {
-        return res.status(400).json({ message: "Invalid category. Must be one of: " + validCategories.join(", ") });
+      if (!category || !validCategories.includes(category)) {
+        return res.status(400).json({ 
+          message: "Invalid category. Must be one of: " + validCategories.join(", "),
+          validCategories 
+        });
       }
       
       const stats = await storage.getUserStatsByCategory(userId, category);
       res.json(stats);
     } catch (error) {
+      console.error("Category stats error:", error);
       res.status(500).json({ message: "Failed to fetch category statistics" });
     }
   });
