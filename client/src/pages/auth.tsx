@@ -1,308 +1,215 @@
-
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, User, Mail, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-interface AuthResponse {
-  user: {
-    id: number;
-    username: string;
-    email: string;
-    initials: string;
-  };
-  token: string;
-}
+const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
 
-interface AuthFormData {
-  username: string;
-  email?: string;
-  password: string;
-}
+const registerSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type LoginForm = z.infer<typeof loginSchema>;
+type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function Auth() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginForm, setLoginForm] = useState({ username: "", password: "" });
-  const [registerForm, setRegisterForm] = useState({ username: "", email: "", password: "" });
+  const [activeTab, setActiveTab] = useState("login");
+  const { login, register, isLoginPending, isRegisterPending } = useAuth();
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
 
-  const handleAuthSuccess = (data: AuthResponse) => {
-    // Store token in localStorage
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    
-    toast({
-      title: "Success!",
-      description: `Welcome, ${data.user.username}!`,
-    });
-
-    // Navigate to racing page using wouter
-    setLocation("/");
-  };
-
-  const loginMutation = useMutation({
-    mutationFn: async (data: AuthFormData) => {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Login failed");
-      }
-
-      return response.json();
-    },
-    onSuccess: handleAuthSuccess,
-    onError: (error: Error) => {
-      toast({
-        title: "Login Failed",
-        description: error.message,
-        variant: "destructive",
-      });
+  const loginForm = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
     },
   });
 
-  const registerMutation = useMutation({
-    mutationFn: async (data: AuthFormData) => {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Registration failed");
-      }
-
-      return response.json();
-    },
-    onSuccess: handleAuthSuccess,
-    onError: (error: Error) => {
-      toast({
-        title: "Registration Failed",
-        description: error.message,
-        variant: "destructive",
-      });
+  const registerForm = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      username: "",
+      email: "",
+      password: "",
     },
   });
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginForm.username || !loginForm.password) {
+  const onLogin = async (data: LoginForm) => {
+    try {
+      await login(data);
       toast({
-        title: "Error",
-        description: "Please fill in all fields",
+        title: "Success",
+        description: "You have been logged in successfully",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Login failed",
+        description: error.message || "Invalid username or password",
         variant: "destructive",
       });
-      return;
     }
-    loginMutation.mutate(loginForm);
   };
 
-  const handleRegister = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!registerForm.username || !registerForm.email || !registerForm.password) {
+  const onRegister = async (data: RegisterForm) => {
+    try {
+      await register(data);
       toast({
-        title: "Error",
-        description: "Please fill in all fields",
+        title: "Success",
+        description: "Account created successfully",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Registration failed",
+        description: error.message || "Failed to create account",
         variant: "destructive",
       });
-      return;
     }
-    registerMutation.mutate(registerForm);
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-lg">
-            <div className="text-2xl font-bold text-racing-blue">🏇</div>
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">
-            The Racing Puzzle
-          </h1>
-          <p className="text-white text-lg">
-            Track your racing bets and statistics
-          </p>
+          <h1 className="text-3xl font-bold text-gray-900">RaceTracker Pro</h1>
+          <p className="text-gray-600 mt-2">Your ultimate horse racing companion</p>
         </div>
 
-        <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
-            <TabsTrigger value="login" className="text-white data-[state=active]:text-black data-[state=active]:bg-white">Login</TabsTrigger>
-            <TabsTrigger value="register" className="text-white data-[state=active]:text-black data-[state=active]:bg-white">Register</TabsTrigger>
-          </TabsList>
+        <Card>
+          <CardHeader>
+            <CardTitle>Welcome</CardTitle>
+            <CardDescription>
+              Sign in to your account or create a new one to get started
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="register">Register</TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="login">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-xl border-0">
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl text-gray-800">Welcome Back</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Sign in to your Racing Puzzle account
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
+              <TabsContent value="login" className="space-y-4 mt-6">
+                <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="login-username">Username</Label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="login-username"
-                        type="text"
-                        placeholder="Enter your username"
-                        className="pl-10"
-                        value={loginForm.username}
-                        onChange={(e) =>
-                          setLoginForm({ ...loginForm, username: e.target.value })
-                        }
-                      />
-                    </div>
+                    <Input
+                      id="login-username"
+                      {...loginForm.register("username")}
+                      placeholder="Enter your username"
+                    />
+                    {loginForm.formState.errors.username && (
+                      <p className="text-sm text-red-600">
+                        {loginForm.formState.errors.username.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="login-password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="login-password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
-                        className="pl-10 pr-10"
-                        value={loginForm.password}
-                        onChange={(e) =>
-                          setLoginForm({ ...loginForm, password: e.target.value })
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-gray-400" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-gray-400" />
-                        )}
-                      </Button>
-                    </div>
+                    <Input
+                      id="login-password"
+                      type="password"
+                      {...loginForm.register("password")}
+                      placeholder="Enter your password"
+                    />
+                    {loginForm.formState.errors.password && (
+                      <p className="text-sm text-red-600">
+                        {loginForm.formState.errors.password.message}
+                      </p>
+                    )}
                   </div>
 
-                  <Button
-                    type="submit"
-                    className="w-full bg-racing-blue hover:bg-racing-blue/90 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-200 hover:shadow-xl"
-                    disabled={loginMutation.isPending}
-                  >
-                    {loginMutation.isPending ? "Signing in..." : "Sign In"}
+                  <Button type="submit" className="w-full" disabled={isLoginPending}>
+                    {isLoginPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Signing in...
+                      </>
+                    ) : (
+                      "Sign in"
+                    )}
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
+              </TabsContent>
 
-          <TabsContent value="register">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-xl border-0">
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl text-gray-800">Create Account</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Join The Racing Puzzle today
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleRegister} className="space-y-4">
+              <TabsContent value="register" className="space-y-4 mt-6">
+                <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="register-username">Username</Label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="register-username"
-                        type="text"
-                        placeholder="Choose a username"
-                        className="pl-10"
-                        value={registerForm.username}
-                        onChange={(e) =>
-                          setRegisterForm({ ...registerForm, username: e.target.value })
-                        }
-                      />
-                    </div>
+                    <Input
+                      id="register-username"
+                      {...registerForm.register("username")}
+                      placeholder="Choose a username"
+                    />
+                    {registerForm.formState.errors.username && (
+                      <p className="text-sm text-red-600">
+                        {registerForm.formState.errors.username.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="register-email">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="register-email"
-                        type="email"
-                        placeholder="Enter your email"
-                        className="pl-10"
-                        value={registerForm.email}
-                        onChange={(e) =>
-                          setRegisterForm({ ...registerForm, email: e.target.value })
-                        }
-                      />
-                    </div>
+                    <Input
+                      id="register-email"
+                      type="email"
+                      {...registerForm.register("email")}
+                      placeholder="Enter your email"
+                    />
+                    {registerForm.formState.errors.email && (
+                      <p className="text-sm text-red-600">
+                        {registerForm.formState.errors.email.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="register-password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="register-password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Create a password"
-                        className="pl-10 pr-10"
-                        value={registerForm.password}
-                        onChange={(e) =>
-                          setRegisterForm({ ...registerForm, password: e.target.value })
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-gray-400" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-gray-400" />
-                        )}
-                      </Button>
-                    </div>
+                    <Input
+                      id="register-password"
+                      type="password"
+                      {...registerForm.register("password")}
+                      placeholder="Create a password"
+                    />
+                    {registerForm.formState.errors.password && (
+                      <p className="text-sm text-red-600">
+                        {registerForm.formState.errors.password.message}
+                      </p>
+                    )}
                   </div>
 
-                  <Button
-                    type="submit"
-                    className="w-full bg-racing-blue hover:bg-racing-blue/90 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-200 hover:shadow-xl"
-                    disabled={registerMutation.isPending}
-                  >
-                    {registerMutation.isPending ? "Creating account..." : "Create Account"}
+                  <Button type="submit" className="w-full" disabled={isRegisterPending}>
+                    {isRegisterPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating account...
+                      </>
+                    ) : (
+                      "Create account"
+                    )}
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        <div className="text-center mt-6 text-sm text-gray-600">
+          <p>Track horses • Analyze performance • Join leagues</p>
+        </div>
       </div>
     </div>
   );
