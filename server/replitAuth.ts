@@ -1,5 +1,6 @@
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
+
 import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
@@ -7,10 +8,7 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-// Environment detection - only production when explicitly deployed with Replit domains
-const IS_PRODUCTION = process.env.REPLIT_DOMAINS && process.env.REPL_ID;
-
-if (IS_PRODUCTION && !process.env.REPLIT_DOMAINS) {
+if (!process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
 }
 
@@ -25,21 +23,6 @@ const getOidcConfig = memoize(
 );
 
 export function getSession() {
-  if (!IS_PRODUCTION) {
-    // Development mode - simple session
-    return session({
-      secret: 'dev-secret-key',
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true,
-        secure: false,
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 1 week
-      },
-    });
-  }
-
-  // Production mode - database session with proper security
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
@@ -48,7 +31,6 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
-  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -72,7 +54,9 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
-async function upsertUser(claims: any) {
+async function upsertUser(
+  claims: any,
+) {
   await storage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
@@ -85,25 +69,6 @@ async function upsertUser(claims: any) {
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
-
-  if (!IS_PRODUCTION) {
-    // Development mode - simple redirects, no real auth
-    app.get("/api/login", (req, res) => {
-      res.redirect("/");
-    });
-
-    app.get("/api/logout", (req, res) => {
-      res.redirect("/");
-    });
-
-    app.get("/api/callback", (req, res) => {
-      res.redirect("/");
-    });
-
-    return;
-  }
-
-  // Production mode - full Replit authentication
   app.use(passport.initialize());
   app.use(passport.session());
 
@@ -119,7 +84,8 @@ export async function setupAuth(app: Express) {
     verified(null, user);
   };
 
-  for (const domain of process.env.REPLIT_DOMAINS!.split(",")) {
+  for (const domain of process.env
+    .REPLIT_DOMAINS!.split(",")) {
     const strategy = new Strategy(
       {
         name: `replitauth:${domain}`,
@@ -162,12 +128,6 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
-  if (!IS_PRODUCTION) {
-    // Development mode - always allow access
-    return next();
-  }
-
-  // Production mode - check actual authentication
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {

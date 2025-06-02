@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/bottom-nav";
 import { AuthHeader } from "@/components/auth-header";
-import { AuthProvider, withAuth, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import Racing from "@/pages/racing";
 import Tracker from "@/pages/tracker";
 import Stats from "@/pages/stats";
@@ -13,38 +13,43 @@ import Leagues from "@/pages/leagues";
 import Profile from "@/pages/profile";
 import Subscriptions from "@/pages/subscriptions";
 import BetRecord from "@/pages/bet-record";
-import Auth from "@/pages/auth";
+import Landing from "@/pages/landing";
 import NotFound from "@/pages/not-found";
-
-// Protect routes with authentication
-const ProtectedRacing = withAuth(Racing);
-const ProtectedTracker = withAuth(Tracker);
-const ProtectedStats = withAuth(Stats);
-const ProtectedLeagues = withAuth(Leagues);
-const ProtectedProfile = withAuth(Profile);
-const ProtectedSubscriptions = withAuth(Subscriptions);
-const ProtectedBetRecord = withAuth(BetRecord);
 
 function Router() {
   const [location] = useLocation();
-  const { user, authEnabled } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   
-  // Show bottom nav only when user is logged in and not on auth page
-  const showBottomNav = user && location !== "/auth";
+  // Show loading spinner while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+  
+  // Show bottom nav only when user is logged in
+  const showBottomNav = isAuthenticated;
   
   return (
     <div className="min-h-screen bg-background">
-      <AuthHeader />
+      {isAuthenticated && <AuthHeader />}
       <Switch>
-        <Route path="/auth" component={Auth} />
-        <Route path="/racing" component={ProtectedRacing} />
-        <Route path="/" component={ProtectedRacing} />
-        <Route path="/tracker" component={ProtectedTracker} />
-        <Route path="/stats" component={ProtectedStats} />
-        <Route path="/leagues" component={ProtectedLeagues} />
-        <Route path="/subscriptions" component={ProtectedSubscriptions} />
-        <Route path="/bet-record" component={ProtectedBetRecord} />
-        <Route path="/profile" component={ProtectedProfile} />
+        {isAuthenticated ? (
+          <>
+            <Route path="/" component={Racing} />
+            <Route path="/racing" component={Racing} />
+            <Route path="/tracker" component={Tracker} />
+            <Route path="/stats" component={Stats} />
+            <Route path="/leagues" component={Leagues} />
+            <Route path="/subscriptions" component={Subscriptions} />
+            <Route path="/bet-record" component={BetRecord} />
+            <Route path="/profile" component={Profile} />
+          </>
+        ) : (
+          <Route path="/" component={Landing} />
+        )}
         <Route component={NotFound} />
       </Switch>
       {showBottomNav && <BottomNav />}
@@ -55,12 +60,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }
