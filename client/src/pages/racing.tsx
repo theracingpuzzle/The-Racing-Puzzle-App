@@ -402,187 +402,7 @@ export default function Racing() {
         </div>
       )}
       
-      {/* Manual Bet Entry Button - Bottom Right above nav bar */}
-      <div className="fixed bottom-20 right-4 z-40">
-        <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
-          <DialogTrigger asChild>
-            <Button
-              size="sm"
-              className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-12 w-12 p-0 rounded-full shadow-lg"
-            >
-              <Plus className="h-5 w-5" />
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Add Manual Bet</DialogTitle>
-            </DialogHeader>
-            <Form {...manualBetForm}>
-              <form onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)} className="space-y-4">
-                <FormField
-                  control={manualBetForm.control}
-                  name="selection"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Selection (Horse Name)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Thunder Strike" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={manualBetForm.control}
-                  name="racecourse"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Racecourse</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Cheltenham" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={manualBetForm.control}
-                    name="jockey"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Jockey</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. A. P. McCoy" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={manualBetForm.control}
-                    name="trainer"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Trainer</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. P. F. Nicholls" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={manualBetForm.control}
-                    name="stake"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Stake (£)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            step="0.01"
-                            min="0.01"
-                            placeholder="10.00"
-                            {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={manualBetForm.control}
-                    name="odds"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Odds (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 5/1 or 6.0" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={manualBetForm.control}
-                    name="betType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Bet Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select bet type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="win">Win</SelectItem>
-                            <SelectItem value="place">Place</SelectItem>
-                            <SelectItem value="each-way">Each Way</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={manualBetForm.control}
-                    name="outcome"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Outcome</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select outcome" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="won">Won</SelectItem>
-                            <SelectItem value="lost">Lost</SelectItem>
-                            <SelectItem value="placed">Placed</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="flex justify-end space-x-3">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => setShowManualBetModal(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    className="bg-gold-accent hover:bg-orange-600 text-white"
-                  >
-                    Add Bet
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-      </div>
 
       <main>
         {/* Course Selection View */}
@@ -592,13 +412,191 @@ export default function Racing() {
               <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                 Today's Racecards
               </h2>
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {new Date().toLocaleDateString("en-GB", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
+              <div className="flex items-center space-x-3">
+                <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-gold-accent hover:bg-orange-600 text-white">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Bet
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px]">
+                    <DialogHeader>
+                      <DialogTitle>Add Manual Bet</DialogTitle>
+                    </DialogHeader>
+                    <Form {...manualBetForm}>
+                      <form onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)} className="space-y-4">
+                        <FormField
+                          control={manualBetForm.control}
+                          name="selection"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Selection (Horse Name)</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g. Thunder Strike" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={manualBetForm.control}
+                          name="racecourse"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Racecourse</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g. Cheltenham" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={manualBetForm.control}
+                            name="jockey"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Jockey</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="e.g. A. P. McCoy" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={manualBetForm.control}
+                            name="trainer"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Trainer</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="e.g. P. F. Nicholls" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={manualBetForm.control}
+                            name="stake"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Stake (£)</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    type="number" 
+                                    step="0.01"
+                                    min="0.01"
+                                    placeholder="10.00"
+                                    {...field}
+                                    onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={manualBetForm.control}
+                            name="odds"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Odds (Optional)</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="e.g. 5/1 or 6.0" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={manualBetForm.control}
+                            name="betType"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Bet Type</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select bet type" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="win">Win</SelectItem>
+                                    <SelectItem value="place">Place</SelectItem>
+                                    <SelectItem value="each-way">Each Way</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={manualBetForm.control}
+                            name="outcome"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Outcome</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select outcome" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="pending">Pending</SelectItem>
+                                    <SelectItem value="won">Won</SelectItem>
+                                    <SelectItem value="lost">Lost</SelectItem>
+                                    <SelectItem value="placed">Placed</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className="flex justify-end space-x-3">
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => setShowManualBetModal(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button 
+                            type="submit" 
+                            className="bg-gold-accent hover:bg-orange-600 text-white"
+                          >
+                            Add Bet
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {new Date().toLocaleDateString("en-GB", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
             </div>
 
             <div className="grid gap-4">
