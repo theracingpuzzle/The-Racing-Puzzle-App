@@ -75,7 +75,7 @@ export class RacingDataScheduler {
             
             if (fs.existsSync(dataFile)) {
               try {
-                await importRacingData(dataFile);
+                await importRacingData(`server/racing-data/${today}.json`);
                 console.log('Racing data imported successfully');
                 resolve(true);
               } catch (importError) {
