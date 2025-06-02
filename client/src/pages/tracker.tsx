@@ -346,19 +346,13 @@ export default function Tracker() {
                                     if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
                                       // Look through notes array for trainer information
                                       for (const note of trackedHorse.horseNotes) {
-                                        const trainerMatch = note.note.match(/trainer:\s*([^,\n]+)/i);
+                                        const trainerMatch = note.note.match(/Trainer:\s*([^\n]+)/i);
                                         if (trainerMatch) {
-                                          return `Trainer: ${trainerMatch[1].trim()}`;
+                                          return trainerMatch[1].trim();
                                         }
                                       }
-                                    } else if (typeof trackedHorse.notes === 'string' && trackedHorse.notes) {
-                                      // Handle case where notes is a string
-                                      const trainerMatch = trackedHorse.notes.match(/trainer:\s*([^,\n]+)/i);
-                                      if (trainerMatch) {
-                                        return `Trainer: ${trainerMatch[1].trim()}`;
-                                      }
                                     }
-                                    return 'Trainer: Not specified';
+                                    return 'Not specified';
                                   })()}
                                 </div>
                               </div>

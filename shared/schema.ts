@@ -166,15 +166,6 @@ export const insertHorseNoteSchema = createInsertSchema(horseNotes).omit({
 export const insertBetSchema = createInsertSchema(bets).omit({
   id: true,
   createdAt: true,
-  status: true,
-  payout: true,
-  horseName: true,
-  courseName: true,
-  jockeyName: true,
-  trainerName: true,
-  ground: true,
-  raceTime: true,
-  raceName: true,
 });
 
 export const insertFavoriteSchema = createInsertSchema(favorites).omit({
