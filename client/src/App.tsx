@@ -13,6 +13,7 @@ import Leagues from "@/pages/leagues";
 import Profile from "@/pages/profile";
 import Subscriptions from "@/pages/subscriptions";
 import BetRecord from "@/pages/bet-record";
+import Admin from "@/pages/admin";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import NotFound from "@/pages/not-found";
@@ -47,6 +48,7 @@ function Router() {
             <Route path="/subscriptions" component={Subscriptions} />
             <Route path="/bet-record" component={BetRecord} />
             <Route path="/profile" component={Profile} />
+            <Route path="/admin" component={Admin} />
           </>
         ) : (
           <>
