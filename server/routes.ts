@@ -272,8 +272,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create league
   app.post("/api/leagues", isAuthenticated, async (req: any, res) => {
     try {
-      const leagueData = insertLeagueSchema.parse(req.body);
+      const userId = req.user.id;
+      const leagueData = { ...insertLeagueSchema.parse(req.body), createdBy: userId };
       const league = await storage.createLeague(leagueData);
+      
+      // Automatically add the creator as a member
+      await storage.joinLeague({
+        userId: userId,
+        leagueId: league.id,
+      });
+      
       res.json(league);
     } catch (error) {
       if (error instanceof ZodError) {
