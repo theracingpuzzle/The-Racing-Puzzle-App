@@ -48,6 +48,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/bets/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
+      const authenticatedUserId = req.user.id;
+      
+      // Ensure users can only access their own bets
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const bets = await storage.getUserBets(userId);
       res.json(bets);
     } catch (error) {
@@ -61,7 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const betData = insertBetSchema.parse(req.body);
       const bet = await storage.createBet({
         ...betData,
-        userId: 1, // Use hardcoded user ID in development
+        userId: req.user.id, // Use authenticated user's ID
       });
       res.json(bet);
     } catch (error) {
@@ -108,9 +115,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get pending bets count
-  app.get("/api/bets", async (req, res) => {
+  app.get("/api/bets", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = 1; // Hardcoded for development
+      const userId = req.user.id;
       const bets = await storage.getUserBets(userId);
       const pendingBets = bets.filter(bet => bet.status === "pending");
       res.json(pendingBets.length);
@@ -123,6 +130,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/tracked-horses/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
+      const authenticatedUserId = req.user.id;
+      
+      // Ensure users can only access their own tracked horses
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       const trackedHorses = await storage.getTrackedHorses(userId);
       res.json(trackedHorses);
     } catch (error) {

@@ -34,8 +34,8 @@ export default function BetRecord() {
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
 
   const { data: bets = [], isLoading } = useQuery<Bet[]>({
-    queryKey: ["/api/bets/1"],
-    enabled: !!user,
+    queryKey: ["/api/bets", user?.id],
+    enabled: !!user?.id,
   });
 
   const formatCurrency = (amount: number) => {
