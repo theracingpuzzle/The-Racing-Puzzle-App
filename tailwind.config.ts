@@ -61,6 +61,13 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Custom racing colors
+        "racing-blue": "hsl(var(--racing-blue))",
+        "victory-green": "hsl(var(--victory-green))",
+        "gold-accent": "hsl(var(--gold-accent))",
+        "loss-red": "hsl(var(--loss-red))",
+        "win-green": "hsl(var(--win-green))",
+        "placed-orange": "hsl(var(--placed-orange))",
       },
       keyframes: {
         "accordion-down": {

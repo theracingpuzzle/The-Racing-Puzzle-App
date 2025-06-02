@@ -78,7 +78,7 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
   };
 
   const calculatePayout = () => {
-    if (status === "won" && stake && odds) {
+    if ((status === "won" || status === "placed") && stake && odds) {
       let decimalOdds = 2.0;
       
       // Handle fractional odds (e.g., "2/1", "5/2")
@@ -92,7 +92,25 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
         decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
       }
       
-      const calculatedPayout = parseFloat(stake) * decimalOdds;
+      let calculatedPayout = 0;
+      const stakeAmount = parseFloat(stake);
+      
+      if (status === "won") {
+        // Full payout for win
+        calculatedPayout = stakeAmount * decimalOdds;
+      } else if (status === "placed") {
+        // Each-way calculation: return stake + place portion
+        if (bet?.betType === "each_way") {
+          // Standard each-way: 1/4 odds for place, return stake
+          const placeOdds = ((decimalOdds - 1) / 4) + 1;
+          calculatedPayout = (stakeAmount / 2) * placeOdds + (stakeAmount / 2); // place return + stake back
+        } else {
+          // Simple place bet: 1/4 of win odds typically
+          const placeOdds = ((decimalOdds - 1) / 4) + 1;
+          calculatedPayout = stakeAmount * placeOdds;
+        }
+      }
+      
       setPayout(calculatedPayout.toFixed(2));
     } else if (status === "lost") {
       setPayout("0");

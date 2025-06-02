@@ -34,7 +34,7 @@ const manualBetSchema = z.object({
   trainer: z.string().min(1, "Trainer is required"),
   stake: z.number().min(0.01, "Stake must be at least £0.01"),
   betType: z.string().min(1, "Bet type is required"),
-  outcome: z.enum(["won", "lost", "pending"], { required_error: "Outcome is required" }),
+  outcome: z.enum(["won", "lost", "placed", "pending"], { required_error: "Outcome is required" }),
   odds: z.string().optional(),
 });
 
