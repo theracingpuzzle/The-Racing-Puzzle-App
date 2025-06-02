@@ -5,6 +5,7 @@ import { insertBetSchema, insertTrackedHorseSchema, insertHorseNoteSchema, inser
 import { ZodError } from "zod";
 import { setupAuth, isAuthenticated } from "./auth";
 import { importRacingData } from "./import-racing-data";
+import { getScheduler } from "./scheduler";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication

@@ -1,0 +1,1 @@
+# Utils package for racing data scraper
