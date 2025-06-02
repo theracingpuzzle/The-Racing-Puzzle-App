@@ -441,6 +441,10 @@ export class MemStorage implements IStorage {
     });
   }
 
+  async getBetById(betId: number): Promise<Bet | undefined> {
+    return this.bets.get(betId);
+  }
+
   async createBet(insertBet: InsertBet): Promise<Bet> {
     const id = this.currentId++;
     
@@ -477,17 +481,20 @@ export class MemStorage implements IStorage {
     }
   }
 
-  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void> {
+  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number, statisticalOutcome?: string): Promise<void> {
     const bet = this.bets.get(betId);
     if (bet) {
-      const updatedBet = { ...bet };
-      updatedBet.status = status;
-      if (stake !== undefined) updatedBet.stake = stake;
-      if (odds !== undefined) updatedBet.odds = odds;
-      if (payout !== undefined) updatedBet.payout = payout;
-      this.bets.set(betId, updatedBet);
+      const updateData: any = { ...bet, status };
+      if (stake !== undefined) updateData.stake = stake;
+      if (odds !== undefined) updateData.odds = odds;
+      if (payout !== undefined) updateData.payout = payout;
+      if (statisticalOutcome !== undefined) updateData.statisticalOutcome = statisticalOutcome;
+      
+      this.bets.set(betId, updateData);
     }
   }
+
+
 
   async getUserFavorites(userId: number): Promise<Favorite[]> {
     return Array.from(this.favorites.values())
@@ -955,11 +962,12 @@ export class DatabaseStorage implements IStorage {
       .where(eq(bets.id, betId));
   }
 
-  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number): Promise<void> {
+  async updateBetOutcome(betId: number, status: string, stake?: number, odds?: string, payout?: number, statisticalOutcome?: string): Promise<void> {
     const updateData: any = { status };
     if (stake !== undefined) updateData.stake = stake;
     if (odds !== undefined) updateData.odds = odds;
     if (payout !== undefined) updateData.payout = payout;
+    if (statisticalOutcome !== undefined) updateData.statisticalOutcome = statisticalOutcome;
     
     await db
       .update(bets)

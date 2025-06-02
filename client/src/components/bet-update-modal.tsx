@@ -20,12 +20,13 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
   const [stake, setStake] = useState(bet?.stake?.toString() || "");
   const [odds, setOdds] = useState(bet?.odds || "");
   const [payout, setPayout] = useState(bet?.payout?.toString() || "");
+  const [actualHorseResult, setActualHorseResult] = useState("");
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const updateBetMutation = useMutation({
-    mutationFn: async (data: { status: string; stake?: number; odds?: string; payout?: number }) => {
+    mutationFn: async (data: { status: string; stake?: number; odds?: string; payout?: number; actualHorseResult?: string }) => {
       if (!bet) throw new Error("No bet selected");
       const response = await fetch(`/api/bets/${bet.id}`, {
         method: "PUT",
@@ -35,7 +36,8 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
         body: JSON.stringify(data),
       });
       if (!response.ok) {
-        throw new Error("Failed to update bet");
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update bet");
       }
       return response.json();
     },
@@ -128,7 +130,7 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="status">Outcome</Label>
+            <Label htmlFor="status">Bet Outcome</Label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger>
                 <SelectValue placeholder="Select outcome" />
@@ -141,6 +143,27 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
               </SelectContent>
             </Select>
           </div>
+
+          {bet?.betType === "win" && (
+            <div className="space-y-2">
+              <Label htmlFor="actualResult">Actual Horse Result</Label>
+              <Select value={actualHorseResult} onValueChange={setActualHorseResult}>
+                <SelectTrigger>
+                  <SelectValue placeholder="How did the horse finish?" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="won">Won the race</SelectItem>
+                  <SelectItem value="placed">Placed (2nd/3rd)</SelectItem>
+                  <SelectItem value="lost">Did not place</SelectItem>
+                </SelectContent>
+              </Select>
+              {actualHorseResult === "placed" && (
+                <p className="text-sm text-amber-600">
+                  Win bet on placed horse = Loss monetarily, but counts as "placed" for statistics
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
