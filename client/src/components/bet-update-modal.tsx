@@ -62,6 +62,16 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validation: require odds for outcome updates
+    if (status !== "pending" && !odds) {
+      toast({
+        title: "Odds Required",
+        description: "Please enter odds before updating the bet outcome",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     const updateData: any = { status };
     
     if (stake && stake !== bet?.stake?.toString()) {
@@ -74,6 +84,10 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
     
     if (payout && payout !== bet?.payout?.toString()) {
       updateData.payout = parseFloat(payout);
+    }
+    
+    if (actualHorseResult) {
+      updateData.actualHorseResult = actualHorseResult;
     }
     
     updateBetMutation.mutate(updateData);
