@@ -55,7 +55,7 @@ export default function Stats() {
   const { data: categoryStats, isLoading: categoryLoading } = useQuery<CategoryStats[]>({
     queryKey: ["/api/stats", currentUserId, selectedCategory],
     queryFn: async () => {
-      const response = await fetch(`/api/stats/${currentUserId}/category?category=${selectedCategory}`);
+      const response = await fetch(`/api/stats/${currentUserId}/${selectedCategory}`);
       if (!response.ok) throw new Error('Failed to fetch category stats');
       return response.json();
     },
