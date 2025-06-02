@@ -8,6 +8,7 @@ import { PlusCircle, Edit3, Calendar, TrendingUp, TrendingDown } from "lucide-re
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import { format } from "date-fns";
+import type { BetWithDetails } from "@shared/schema";
 
 interface Bet {
   id: number;
@@ -19,14 +20,15 @@ interface Bet {
   betType: string;
   status: string;
   payout: number | null;
-  createdAt: string;
+  createdAt: Date;
   horseName: string;
   courseName: string;
   jockeyName: string;
   trainerName: string;
   ground: string;
-  raceTime: string;
+  raceTime: Date;
   raceName: string;
+  statisticalOutcome: string;
 }
 
 export default function BetRecord() {
@@ -34,7 +36,7 @@ export default function BetRecord() {
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
 
   const { data: bets = [], isLoading } = useQuery<Bet[]>({
-    queryKey: ["/api/bets", user?.id],
+    queryKey: [`/api/bets/${user?.id}`],
     enabled: !!user?.id,
   });
 
@@ -147,7 +149,7 @@ export default function BetRecord() {
                           {bet.courseName} • {bet.raceName}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {format(new Date(bet.createdAt), "dd MMM yyyy 'at' HH:mm")}
+                          {format(bet.createdAt, "dd MMM yyyy 'at' HH:mm")}
                         </p>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -225,7 +227,7 @@ export default function BetRecord() {
 
       {editingBet && (
         <BetUpdateModal
-          bet={editingBet}
+          bet={editingBet as BetWithDetails}
           isOpen={true}
           onClose={() => setEditingBet(null)}
         />
