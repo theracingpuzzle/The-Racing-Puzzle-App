@@ -178,16 +178,23 @@ export default function Racing() {
   // Manual bet entry mutation
   const manualBetMutation = useMutation({
     mutationFn: async (betData: ManualBetForm) => {
-      return apiRequest("POST", "/api/bets/manual", {
+      return apiRequest("POST", "/api/bets", {
         userId: currentUserId,
-        selection: betData.selection,
-        racecourse: betData.racecourse,
-        jockey: betData.jockey,
-        trainer: betData.trainer,
+        raceEntryId: null,
         stake: betData.stake,
-        betType: betData.betType,
-        outcome: betData.outcome,
         odds: betData.odds || "N/A",
+        oddsDecimal: 1.0,
+        betType: betData.betType,
+        status: betData.outcome,
+        payout: null,
+        ground: "Good",
+        raceTime: new Date(),
+        horseName: betData.selection,
+        courseName: betData.racecourse,
+        jockeyName: betData.jockey,
+        trainerName: betData.trainer,
+        raceName: "Manual Entry",
+        statisticalOutcome: betData.outcome,
       });
     },
     onSuccess: () => {

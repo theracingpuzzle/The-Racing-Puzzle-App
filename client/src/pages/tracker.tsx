@@ -245,6 +245,7 @@ export default function Tracker() {
                             placeholder="Why are you tracking this horse?"
                             className="min-h-[80px]"
                             {...field}
+                            value={field.value || ""}
                           />
                         </FormControl>
                         <FormMessage />
