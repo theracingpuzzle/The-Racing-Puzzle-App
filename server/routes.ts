@@ -251,7 +251,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate payout for manual entries
       let payout = null;
       if (outcome === "won" && odds && odds !== "N/A") {
-        const decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+        let decimalOdds = 2.0;
+        
+        // Handle fractional odds (e.g., "2/1", "5/2")
+        if (odds.includes('/')) {
+          const [numerator, denominator] = odds.split('/').map(parseFloat);
+          if (numerator && denominator) {
+            decimalOdds = (numerator / denominator) + 1; // Convert to decimal odds
+          }
+        } else {
+          // Handle decimal odds (e.g., "3.0")
+          decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+        }
+        
         payout = parseFloat(stake) * decimalOdds;
       }
       

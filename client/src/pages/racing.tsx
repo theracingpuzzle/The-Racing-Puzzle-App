@@ -154,7 +154,7 @@ export default function Racing() {
       return apiRequest("POST", "/api/tracked-horses", {
         userId: currentUserId,
         horseId: horseData.horseId,
-        note: `Added ${horseData.horseName} (trainer: ${horseData.trainerName}) from racing`
+        notes: `Added ${horseData.horseName} (trainer: ${horseData.trainerName}) from racing`
       });
     },
     onSuccess: () => {
@@ -252,7 +252,7 @@ export default function Racing() {
 
   const handleTrackHorse = (runner: any) => {
     addTrackedHorseMutation.mutate({
-      horseId: runner.horseId,
+      horseId: runner.horse.id,
       horseName: runner.horse.name,
       trainerName: runner.trainer.name
     });

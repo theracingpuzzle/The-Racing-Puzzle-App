@@ -79,7 +79,19 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
 
   const calculatePayout = () => {
     if (status === "won" && stake && odds) {
-      const decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+      let decimalOdds = 2.0;
+      
+      // Handle fractional odds (e.g., "2/1", "5/2")
+      if (odds.includes('/')) {
+        const [numerator, denominator] = odds.split('/').map(parseFloat);
+        if (numerator && denominator) {
+          decimalOdds = (numerator / denominator) + 1; // Convert to decimal odds
+        }
+      } else {
+        // Handle decimal odds (e.g., "3.0")
+        decimalOdds = parseFloat(odds.replace(/[^\d.]/g, '')) || 2.0;
+      }
+      
       const calculatedPayout = parseFloat(stake) * decimalOdds;
       setPayout(calculatedPayout.toFixed(2));
     } else if (status === "lost") {
