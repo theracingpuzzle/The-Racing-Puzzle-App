@@ -130,7 +130,7 @@ async function importRacingData(filename: string = "racing-data.json") {
             // Create jockey if not exists
             if (!jockeyMap.has(runner.jockey_id)) {
               const [jockey] = await db.insert(jockeys).values({
-                name: runner.jockey,
+                name: runner.jockey || 'Unknown Jockey',
               }).returning();
               jockeyMap.set(runner.jockey_id, jockey.id);
             }
@@ -138,7 +138,7 @@ async function importRacingData(filename: string = "racing-data.json") {
             // Create trainer if not exists
             if (!trainerMap.has(runner.trainer_id)) {
               const [trainer] = await db.insert(trainers).values({
-                name: runner.trainer,
+                name: runner.trainer || 'Unknown Trainer',
               }).returning();
               trainerMap.set(runner.trainer_id, trainer.id);
             }
