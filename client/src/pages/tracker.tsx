@@ -387,7 +387,13 @@ export default function Tracker() {
                                   {trackedHorse.horse.name}
                                 </div>
                                 <div className="text-xs text-gray-500 dark:text-gray-400">
-                                  Trainer: Unknown
+                                  {trackedHorse.notes ? (
+                                    (() => {
+                                      // Extract trainer info from notes if it exists
+                                      const trainerMatch = trackedHorse.notes.match(/Trainer:\s*([^,\n]+)/i);
+                                      return trainerMatch ? `Trainer: ${trainerMatch[1].trim()}` : 'Trainer: Not specified';
+                                    })()
+                                  ) : 'Trainer: Not specified'}
                                 </div>
                               </div>
                             </div>
@@ -421,7 +427,9 @@ export default function Tracker() {
                                       Notes Timeline
                                     </h4>
                                     <div className="space-y-2">
-                                      {trackedHorse.notes.map((note, index) => (
+                                      {trackedHorse.notes
+                                        .filter(note => !note.note.toLowerCase().includes('trainer:'))
+                                        .map((note, index) => (
                                         <div key={note.id || index} className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
                                           <div className="text-sm text-gray-700 dark:text-gray-300">
                                             {note.note}
