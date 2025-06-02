@@ -373,7 +373,7 @@ export default function Racing() {
               </div>
               <div className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
                 <span className="text-sm font-semibold text-racing-blue">
-                  {user?.username.charAt(0).toUpperCase()}
+                  {user?.firstName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
                 </span>
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function Racing() {
               className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
             >
               <span className="text-sm font-semibold text-racing-blue">
-                {user?.username.charAt(0).toUpperCase()}
+                {user?.firstName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
               </span>
             </button>
           </div>
