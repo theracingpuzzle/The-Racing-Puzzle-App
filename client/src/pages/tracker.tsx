@@ -213,12 +213,7 @@ export default function Tracker() {
             <h1 className="text-lg font-semibold">Horse Tracker</h1>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
-            </div>
+            <NotificationBell />
             <button 
               onClick={() => setLocation("/profile")}
               className="w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"

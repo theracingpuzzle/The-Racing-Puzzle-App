@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { User, Settings, Bell, Moon, Sun, LogOut, Shield, HelpCircle, Info } from "lucide-react";
+import { User, Settings, Bell, Moon, Sun, LogOut, Shield, HelpCircle, Info, CreditCard, Crown, Star } from "lucide-react";
+import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
+import { NotificationBell } from "@/components/notification-bell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -33,6 +35,7 @@ export default function Profile() {
   const [notifications, setNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
   const { user: userProfile, logout } = useAuth();
+  const [, setLocation] = useLocation();
 
   const currentUserId = userProfile?.id || 1;
 
@@ -62,12 +65,7 @@ export default function Profile() {
               <User className="text-gold-accent h-6 w-6" />
               <h1 className="text-lg font-semibold">Profile</h1>
             </div>
-            <div className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-                3
-              </span>
-            </div>
+            <NotificationBell />
           </div>
         </header>
 
@@ -90,12 +88,7 @@ export default function Profile() {
             <User className="text-gold-accent h-6 w-6" />
             <h1 className="text-lg font-semibold">Profile</h1>
           </div>
-          <div className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute -top-1 -right-1 bg-loss-red text-xs rounded-full h-4 w-4 flex items-center justify-center text-white">
-              3
-            </span>
-          </div>
+          <NotificationBell />
         </div>
       </header>
 
@@ -192,6 +185,46 @@ export default function Profile() {
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-700 dark:text-gray-300">Two-Factor Auth</span>
               <Badge variant="outline">Not Set Up</Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Subscription */}
+        <Card className="bg-white dark:bg-gray-800">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Crown className="h-5 w-5 text-gold-accent" />
+              <span>Premium Subscription</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center">
+                  <Star className="h-5 w-5 text-gray-500" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                    Free Plan
+                  </div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                    Basic features included
+                  </div>
+                </div>
+              </div>
+              <Badge variant="outline">Current</Badge>
+            </div>
+            
+            <Button 
+              onClick={() => setLocation("/subscriptions")}
+              className="w-full bg-gold-accent hover:bg-orange-500 text-racing-blue font-semibold"
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              Upgrade to Premium
+            </Button>
+            
+            <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
+              Unlock advanced analytics, custom alerts, and more features
             </div>
           </CardContent>
         </Card>
