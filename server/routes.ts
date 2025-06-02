@@ -342,6 +342,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Racing data scheduler endpoints
+  app.get("/api/racing-data/status", isAuthenticated, async (req: any, res) => {
+    try {
+      const scheduler = getScheduler();
+      if (scheduler) {
+        res.json({
+          status: "active",
+          message: "Daily racing data fetch scheduled for 6:00 AM",
+          nextFetch: new Date(Date.now() + (24 * 60 * 60 * 1000)).toISOString().split('T')[0] + "T06:00:00.000Z"
+        });
+      } else {
+        res.json({
+          status: "inactive",
+          message: "Racing data scheduler is not running"
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check scheduler status" });
+    }
+  });
+
+  app.post("/api/racing-data/fetch", isAuthenticated, async (req: any, res) => {
+    try {
+      const scheduler = getScheduler();
+      if (scheduler) {
+        const success = await scheduler.fetchManually();
+        if (success) {
+          res.json({ 
+            success: true, 
+            message: "Racing data fetched and imported successfully" 
+          });
+        } else {
+          res.json({ 
+            success: false, 
+            message: "Racing data fetch completed but some issues occurred" 
+          });
+        }
+      } else {
+        res.status(500).json({ message: "Scheduler not available" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch racing data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
