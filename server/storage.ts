@@ -618,10 +618,11 @@ export class MemStorage implements IStorage {
 
     const wins = userBets.filter(bet => bet.status === "won").length;
     const losses = userBets.filter(bet => bet.status === "lost").length;
+    const placed = userBets.filter(bet => bet.status === "placed").length;
     const pending = userBets.filter(bet => bet.status === "pending").length;
 
     const totalProfit = userBets.reduce((sum, bet) => {
-      if (bet.status === "won" && bet.payout) {
+      if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
         return sum + (bet.payout - bet.stake);
       } else if (bet.status === "lost") {
         return sum - bet.stake;
@@ -630,12 +631,14 @@ export class MemStorage implements IStorage {
     }, 0);
 
     const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
-    const winRate = userBets.length > 0 ? (wins / (wins + losses)) * 100 : 0;
+    const settledBets = wins + losses + placed;
+    const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
 
     return {
       totalBets: userBets.length,
       wins,
       losses,
+      placed,
       pending,
       totalProfit,
       totalStaked,
@@ -1100,23 +1103,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserStats(userId: number): Promise<any> {
-    // This would require complex SQL queries to calculate user statistics
-    // For now, return basic stats - would need to implement proper statistics calculation
     const userBets = await this.getUserBets(userId);
     const totalBets = userBets.length;
     const wins = userBets.filter(bet => bet.status === "won").length;
     const losses = userBets.filter(bet => bet.status === "lost").length;
+    const placed = userBets.filter(bet => bet.status === "placed").length;
     const pending = userBets.filter(bet => bet.status === "pending").length;
     
     const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
-    const totalPayout = userBets.reduce((sum, bet) => sum + (bet.payout || 0), 0);
-    const totalProfit = totalPayout - totalStaked;
-    const winRate = totalBets > 0 ? (wins / totalBets) * 100 : 0;
+    
+    const totalProfit = userBets.reduce((sum, bet) => {
+      if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
+        return sum + (bet.payout - bet.stake);
+      } else if (bet.status === "lost") {
+        return sum - bet.stake;
+      }
+      return sum;
+    }, 0);
+    
+    const settledBets = wins + losses + placed;
+    const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
 
     return {
       totalBets,
       wins,
       losses,
+      placed,
       pending,
       totalProfit,
       totalStaked,

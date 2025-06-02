@@ -250,6 +250,23 @@ export default function Stats() {
                   className="h-2"
                 />
 
+                {(userStats?.placed || 0) > 0 && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                        Placed
+                      </span>
+                      <span className="text-sm font-bold text-placed-orange">
+                        {userStats?.placed || 0}
+                      </span>
+                    </div>
+                    <Progress 
+                      value={userStats?.totalBets ? (userStats.placed / userStats.totalBets) * 100 : 0} 
+                      className="h-2"
+                    />
+                  </>
+                )}
+
                 {(userStats?.pending || 0) > 0 && (
                   <>
                     <div className="flex items-center justify-between">
