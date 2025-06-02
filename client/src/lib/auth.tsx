@@ -5,6 +5,26 @@ export function useAuth() {
   const { data: user, isLoading, error } = useQuery({
     queryKey: ["/api/user"],
     retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    queryFn: async () => {
+      try {
+        const response = await fetch("/api/user", {
+          credentials: "include",
+        });
+        if (response.status === 401) {
+          return null; // Not authenticated, return null instead of throwing
+        }
+        if (!response.ok) {
+          throw new Error("Failed to fetch user");
+        }
+        return response.json();
+      } catch (error) {
+        return null; // Return null on any error to prevent infinite retries
+      }
+    },
   });
 
   const loginMutation = useMutation({
