@@ -246,6 +246,66 @@ export class MemStorage implements IStorage {
     ];
     
     entries.forEach(entry => this.raceEntries.set(entry.id, entry));
+
+    // Sample Leagues
+    const league1: League = {
+      id: this.currentId++,
+      name: "Champions League",
+      description: "Elite betting competition",
+      createdBy: user1.id,
+      isPrivate: false,
+      inviteCode: "CHAMP2024",
+      createdAt: new Date()
+    };
+
+    const league2: League = {
+      id: this.currentId++,
+      name: "Weekend Warriors",
+      description: "Casual weekend betting league",
+      createdBy: user2.id,
+      isPrivate: true,
+      inviteCode: "WEEKEND123",
+      createdAt: new Date()
+    };
+
+    this.leagues.set(league1.id, league1);
+    this.leagues.set(league2.id, league2);
+
+    // League Memberships
+    const memberships: LeagueMember[] = [
+      {
+        id: this.currentId++,
+        userId: user1.id,
+        leagueId: league1.id,
+        joinedAt: new Date()
+      },
+      {
+        id: this.currentId++,
+        userId: user4.id, // Simba
+        leagueId: league1.id,
+        joinedAt: new Date()
+      },
+      {
+        id: this.currentId++,
+        userId: user2.id,
+        leagueId: league2.id,
+        joinedAt: new Date()
+      },
+      {
+        id: this.currentId++,
+        userId: user4.id, // Simba
+        leagueId: league2.id,
+        joinedAt: new Date()
+      },
+      {
+        id: this.currentId++,
+        userId: user3.id,
+        leagueId: league1.id,
+        joinedAt: new Date()
+      }
+    ];
+
+    memberships.forEach(membership => this.leagueMembers.set(membership.id, membership));
   }
 
   async getUser(id: number): Promise<User | undefined> {
