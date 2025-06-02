@@ -279,6 +279,9 @@ export class MemStorage implements IStorage {
       return raceDay.toDateString() === raceDate.toDateString();
     });
 
+    // Sort races by time
+    racesArray.sort((a, b) => new Date(a.raceTime).getTime() - new Date(b.raceTime).getTime());
+
     return Promise.all(racesArray.map(async race => {
       const course = this.courses.get(race.courseId)!;
       const entries = Array.from(this.raceEntries.values())
