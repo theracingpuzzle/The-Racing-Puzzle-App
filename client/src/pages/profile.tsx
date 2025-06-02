@@ -97,20 +97,20 @@ export default function Profile() {
         <Card className="bg-white dark:bg-gray-800">
           <CardContent className="p-6">
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-racing-blue rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
                 <span className="text-xl font-bold text-white">
-                  {userProfile?.initials || "JD"}
+                  {userProfile?.username ? userProfile.username.charAt(0).toUpperCase() + (userProfile.username.charAt(1) || '').toUpperCase() : "U"}
                 </span>
               </div>
               <div className="flex-1">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                  {userProfile?.username || "John Doe"}
+                  {userProfile?.username || "User"}
                 </h2>
                 <p className="text-gray-500 dark:text-gray-400">
-                  {userProfile?.email || "john@example.com"}
+                  {userProfile?.email || "user@example.com"}
                 </p>
                 <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-                  Member since {userProfile ? formatDate(new Date(userProfile.createdAt)) : "Jan 2024"}
+                  Racing enthusiast
                 </p>
               </div>
               <Button variant="outline" size="sm">
