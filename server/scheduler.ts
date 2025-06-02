@@ -1,7 +1,11 @@
 import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
 import { importRacingData } from './import-racing-data';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export class RacingDataScheduler {
   private scheduleTimeout: NodeJS.Timeout | null = null;
@@ -36,13 +40,17 @@ export class RacingDataScheduler {
     console.log('Starting daily racing data fetch...');
     
     try {
-      const pythonPath = process.env.PYTHONPATH || 'python3';
+      const pythonPath = 'python3';
       const scraperPath = path.join(__dirname, 'scraper', 'racecards.py');
       
       return new Promise<boolean>((resolve, reject) => {
         const pythonProcess = spawn(pythonPath, [scraperPath, 'today'], {
           cwd: path.join(__dirname, 'scraper'),
-          env: { ...process.env, PYTHONPATH: path.join(__dirname, 'scraper') }
+          env: { 
+            ...process.env, 
+            PYTHONPATH: path.join(__dirname, 'scraper'),
+            PATH: `${process.env.PATH}:/nix/store/wqhkxzzlaswkj3gimqign99sshvllcg6-python-wrapped-0.1.0/bin`
+          }
         });
 
         let output = '';
