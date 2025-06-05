@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Bell, Plus, Grid, List, Star, X, ShoppingCart, Trash2 } from "lucide-react";
+import {
+  Bell,
+  Plus,
+  Grid,
+  List,
+  Star,
+  X,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
 import logoImage from "@assets/test.png";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,9 +25,28 @@ import { type RaceWithEntries, type Course } from "@shared/schema";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { RaceCard } from "@/components/race-card";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
 import { useForm } from "react-hook-form";
@@ -34,7 +62,9 @@ const manualBetSchema = z.object({
   trainer: z.string().min(1, "Trainer is required"),
   stake: z.number().min(0.01, "Stake must be at least £0.01"),
   betType: z.string().min(1, "Bet type is required"),
-  outcome: z.enum(["won", "lost", "placed", "pending"], { required_error: "Outcome is required" }),
+  outcome: z.enum(["won", "lost", "placed", "pending"], {
+    required_error: "Outcome is required",
+  }),
   odds: z.string().optional(),
 });
 
@@ -43,15 +73,19 @@ type ManualBetForm = z.infer<typeof manualBetSchema>;
 export default function Racing() {
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
   const [selectedRace, setSelectedRace] = useState<number | null>(null);
-  const [selectedHorses, setSelectedHorses] = useState<{id: number, stake: number}[]>([]);
+  const [selectedHorses, setSelectedHorses] = useState<
+    { id: number; stake: number }[]
+  >([]);
   const [shortlistedHorses, setShortlistedHorses] = useState<number[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
-  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+  const [viewMode, setViewMode] = useState<"table" | "card">("table");
   const [showShortlistOnly, setShowShortlistOnly] = useState(false);
   const [defaultStake, setDefaultStake] = useState(10);
   const [showStakeDialog, setShowStakeDialog] = useState(false);
-  const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<number | null>(null);
+  const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<
+    number | null
+  >(null);
   const [showSelectionModal, setShowSelectionModal] = useState(false);
   const [showManualBetModal, setShowManualBetModal] = useState(false);
   const { toast } = useToast();
@@ -99,7 +133,9 @@ export default function Racing() {
         raceEntryId,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites", currentUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/favorites", currentUserId],
+      });
     },
   });
 
@@ -107,16 +143,18 @@ export default function Racing() {
     mutationFn: (raceEntryId: number) =>
       apiRequest("DELETE", `/api/favorites/${currentUserId}/${raceEntryId}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/favorites", currentUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/favorites", currentUserId],
+      });
     },
   });
 
   const placeBetsMutation = useMutation({
-    mutationFn: async (selections: {id: number, stake: number}[]) => {
+    mutationFn: async (selections: { id: number; stake: number }[]) => {
       const betPromises = selections.map((selection) => {
-        const raceEntry = runners.find(r => r.id === selection.id);
+        const raceEntry = runners.find((r) => r.id === selection.id);
         if (!raceEntry || !selectedRaceData) return Promise.resolve();
-        
+
         return apiRequest("POST", "/api/bets", {
           userId: currentUserId,
           raceEntryId: selection.id,
@@ -137,7 +175,9 @@ export default function Racing() {
       });
       // Invalidate specific user's bets and stats to trigger immediate refresh
       queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats", currentUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/stats", currentUserId],
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     },
     onError: () => {
@@ -151,12 +191,17 @@ export default function Racing() {
 
   // Add horse to tracked horses mutation
   const addTrackedHorseMutation = useMutation({
-    mutationFn: async (horseData: { horseId: number, horseName: string, trainerId: number, trainerName: string }) => {
+    mutationFn: async (horseData: {
+      horseId: number;
+      horseName: string;
+      trainerId: number;
+      trainerName: string;
+    }) => {
       return apiRequest("POST", "/api/tracked-horses", {
         userId: currentUserId,
         horseId: horseData.horseId,
         trainerId: horseData.trainerId,
-        notes: `Added ${horseData.horseName} from racing`
+        notes: `Added ${horseData.horseName} from racing`,
       });
     },
     onSuccess: () => {
@@ -164,7 +209,9 @@ export default function Racing() {
         title: "Horse Tracked",
         description: "Horse added to your tracked horses successfully.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses", currentUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/tracked-horses", currentUserId],
+      });
     },
     onError: () => {
       toast({
@@ -180,9 +227,9 @@ export default function Racing() {
     mutationFn: async (betData: ManualBetForm) => {
       // Convert odds to decimal if needed
       let oddsDecimal = 1.0;
-      if (betData.odds && betData.odds.includes('/')) {
-        const [num, den] = betData.odds.split('/').map(Number);
-        oddsDecimal = (num / den) + 1;
+      if (betData.odds && betData.odds.includes("/")) {
+        const [num, den] = betData.odds.split("/").map(Number);
+        oddsDecimal = num / den + 1;
       } else if (betData.odds && !isNaN(Number(betData.odds))) {
         oddsDecimal = Number(betData.odds);
       }
@@ -212,7 +259,9 @@ export default function Racing() {
       setShowManualBetModal(false);
       manualBetForm.reset();
       queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats", currentUserId] });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/stats", currentUserId],
+      });
     },
     onError: () => {
       toast({
@@ -224,25 +273,32 @@ export default function Racing() {
   });
 
   // Filter races by selected course
-  const filteredRaces = races?.filter(
-    (race) => !selectedCourse || race.course.id === selectedCourse
-  ) || [];
+  const filteredRaces =
+    races?.filter(
+      (race) => !selectedCourse || race.course.id === selectedCourse,
+    ) || [];
 
   // Get grouped races by course for course tabs
-  const racesByCourse = races?.reduce((acc, race) => {
-    const courseName = race.course.name;
-    if (!acc[courseName]) {
-      acc[courseName] = [];
-    }
-    acc[courseName].push(race);
-    return acc;
-  }, {} as Record<string, RaceWithEntries[]>) || {};
+  const racesByCourse =
+    races?.reduce(
+      (acc, race) => {
+        const courseName = race.course.name;
+        if (!acc[courseName]) {
+          acc[courseName] = [];
+        }
+        acc[courseName].push(race);
+        return acc;
+      },
+      {} as Record<string, RaceWithEntries[]>,
+    ) || {};
 
   // Get selected race data
-  const selectedRaceData = selectedRace ? filteredRaces.find(r => r.id === selectedRace) : null;
+  const selectedRaceData = selectedRace
+    ? filteredRaces.find((r) => r.id === selectedRace)
+    : null;
   const allRunners = selectedRaceData?.entries || [];
-  const runners = showShortlistOnly 
-    ? allRunners.filter(runner => shortlistedHorses.includes(runner.id))
+  const runners = showShortlistOnly
+    ? allRunners.filter((runner) => shortlistedHorses.includes(runner.id))
     : allRunners;
   const currentRunner = runners[currentRunnerIndex];
 
@@ -269,12 +325,12 @@ export default function Racing() {
   const handleTrackHorse = (runner: any) => {
     addTrackedHorseMutation.mutate({
       horseId: runner.horse.id,
-      notes: `Trainer: ${runner.trainer.name}`
+      notes: `Trainer: ${runner.trainer.name}`,
     });
   };
 
   const handleSelectHorse = (raceEntryId: number, stake?: number) => {
-    const existingSelection = selectedHorses.find(h => h.id === raceEntryId);
+    const existingSelection = selectedHorses.find((h) => h.id === raceEntryId);
     if (existingSelection) {
       setSelectedHorses(selectedHorses.filter((h) => h.id !== raceEntryId));
     } else {
@@ -288,7 +344,7 @@ export default function Racing() {
     setShowStakeDialog(false);
     setSelectedRunnerForStake(null);
 
-    const runner = runners.find(r => r.id === raceEntryId);
+    const runner = runners.find((r) => r.id === raceEntryId);
     if (runner) {
       toast({
         title: "Selection Added",
@@ -298,7 +354,7 @@ export default function Racing() {
   };
 
   const handleSwipeLeft = () => {
-    // Swipe left = No/Skip
+    // Swipe left = No/Eliminate (write-off)
     if (currentRunnerIndex < runners.length - 1) {
       setCurrentRunnerIndex(currentRunnerIndex + 1);
     } else {
@@ -326,13 +382,13 @@ export default function Racing() {
   const handleRaceSelect = (raceId: number) => {
     setSelectedRace(raceId);
     setCurrentRunnerIndex(0);
-    setViewMode('table');
+    setViewMode("table");
   };
 
   const handleBackToRaces = () => {
     setSelectedRace(null);
     setCurrentRunnerIndex(0);
-    setViewMode('table');
+    setViewMode("table");
   };
 
   const handleManualBetSubmit = (data: ManualBetForm) => {
@@ -355,7 +411,7 @@ export default function Racing() {
       return;
     }
 
-    const invalidStakes = selectedHorses.filter(h => h.stake <= 0);
+    const invalidStakes = selectedHorses.filter((h) => h.stake <= 0);
     if (invalidStakes.length > 0) {
       toast({
         title: "Invalid Stakes",
@@ -371,7 +427,6 @@ export default function Racing() {
   if (racesLoading || coursesLoading) {
     return (
       <div className="pb-20">
-
         {/* Loading Skeletons */}
         <div className="p-4 space-y-4">
           <Skeleton className="h-8 w-48" />
@@ -390,10 +445,10 @@ export default function Racing() {
 
   const selectedRaceEntries = filteredRaces
     .flatMap((race) => race.entries)
-    .filter((entry) => selectedHorses.some(h => h.id === entry.id))
-    .map(entry => ({
+    .filter((entry) => selectedHorses.some((h) => h.id === entry.id))
+    .map((entry) => ({
       ...entry,
-      stake: selectedHorses.find(h => h.id === entry.id)?.stake || 0
+      stake: selectedHorses.find((h) => h.id === entry.id)?.stake || 0,
     }));
 
   return (
@@ -415,8 +470,6 @@ export default function Racing() {
           </div>
         </div>
       )}
-      
-
 
       <main>
         {/* Course Selection View */}
@@ -434,7 +487,10 @@ export default function Racing() {
                     year: "numeric",
                   })}
                 </span>
-                <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
+                <Dialog
+                  open={showManualBetModal}
+                  onOpenChange={setShowManualBetModal}
+                >
                   <DialogTrigger asChild>
                     <Button className="bg-gold-accent hover:bg-orange-600 text-white">
                       <Plus className="h-4 w-4 mr-2" />
@@ -446,7 +502,12 @@ export default function Racing() {
                       <DialogTitle>Add Manual Bet</DialogTitle>
                     </DialogHeader>
                     <Form {...manualBetForm}>
-                      <form onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)} className="space-y-4">
+                      <form
+                        onSubmit={manualBetForm.handleSubmit(
+                          handleManualBetSubmit,
+                        )}
+                        className="space-y-4"
+                      >
                         <FormField
                           control={manualBetForm.control}
                           name="selection"
@@ -454,13 +515,16 @@ export default function Racing() {
                             <FormItem>
                               <FormLabel>Selection (Horse Name)</FormLabel>
                               <FormControl>
-                                <Input placeholder="e.g. Thunder Strike" {...field} />
+                                <Input
+                                  placeholder="e.g. Thunder Strike"
+                                  {...field}
+                                />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={manualBetForm.control}
                           name="racecourse"
@@ -468,7 +532,10 @@ export default function Racing() {
                             <FormItem>
                               <FormLabel>Racecourse</FormLabel>
                               <FormControl>
-                                <Input placeholder="e.g. Cheltenham" {...field} />
+                                <Input
+                                  placeholder="e.g. Cheltenham"
+                                  {...field}
+                                />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -483,7 +550,10 @@ export default function Racing() {
                               <FormItem>
                                 <FormLabel>Jockey</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="e.g. A. P. McCoy" {...field} />
+                                  <Input
+                                    placeholder="e.g. A. P. McCoy"
+                                    {...field}
+                                  />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -497,7 +567,10 @@ export default function Racing() {
                               <FormItem>
                                 <FormLabel>Trainer</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="e.g. P. F. Nicholls" {...field} />
+                                  <Input
+                                    placeholder="e.g. P. F. Nicholls"
+                                    {...field}
+                                  />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -513,13 +586,17 @@ export default function Racing() {
                               <FormItem>
                                 <FormLabel>Stake (£)</FormLabel>
                                 <FormControl>
-                                  <Input 
-                                    type="number" 
+                                  <Input
+                                    type="number"
                                     step="0.01"
                                     min="0.01"
                                     placeholder="10.00"
                                     {...field}
-                                    onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                    onChange={(e) =>
+                                      field.onChange(
+                                        parseFloat(e.target.value) || 0,
+                                      )
+                                    }
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -534,7 +611,10 @@ export default function Racing() {
                               <FormItem>
                                 <FormLabel>Odds (Optional)</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="e.g. 5/1 or 6.0" {...field} />
+                                  <Input
+                                    placeholder="e.g. 5/1 or 6.0"
+                                    {...field}
+                                  />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -549,7 +629,10 @@ export default function Racing() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Bet Type</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select
+                                  onValueChange={field.onChange}
+                                  defaultValue={field.value}
+                                >
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder="Select bet type" />
@@ -558,7 +641,9 @@ export default function Racing() {
                                   <SelectContent>
                                     <SelectItem value="win">Win</SelectItem>
                                     <SelectItem value="place">Place</SelectItem>
-                                    <SelectItem value="each-way">Each Way</SelectItem>
+                                    <SelectItem value="each-way">
+                                      Each Way
+                                    </SelectItem>
                                   </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -572,17 +657,24 @@ export default function Racing() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Outcome</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select
+                                  onValueChange={field.onChange}
+                                  defaultValue={field.value}
+                                >
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder="Select outcome" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    <SelectItem value="pending">Pending</SelectItem>
+                                    <SelectItem value="pending">
+                                      Pending
+                                    </SelectItem>
                                     <SelectItem value="won">Won</SelectItem>
                                     <SelectItem value="lost">Lost</SelectItem>
-                                    <SelectItem value="placed">Placed</SelectItem>
+                                    <SelectItem value="placed">
+                                      Placed
+                                    </SelectItem>
                                   </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -592,15 +684,15 @@ export default function Racing() {
                         </div>
 
                         <div className="flex justify-end space-x-3">
-                          <Button 
-                            type="button" 
-                            variant="outline" 
+                          <Button
+                            type="button"
+                            variant="outline"
                             onClick={() => setShowManualBetModal(false)}
                           >
                             Cancel
                           </Button>
-                          <Button 
-                            type="submit" 
+                          <Button
+                            type="submit"
                             className="bg-gold-accent hover:bg-orange-600 text-white"
                           >
                             Add Bet
@@ -614,31 +706,33 @@ export default function Racing() {
             </div>
 
             <div className="grid gap-4">
-              {Object.entries(racesByCourse).map(([courseName, courseRaces]) => (
-                <Card 
-                  key={courseName}
-                  className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
-                  onClick={() => setSelectedCourse(courseRaces[0]?.course.id)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                          {courseName}
-                        </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {courseRaces[0]?.course.location}
-                        </p>
+              {Object.entries(racesByCourse).map(
+                ([courseName, courseRaces]) => (
+                  <Card
+                    key={courseName}
+                    className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
+                    onClick={() => setSelectedCourse(courseRaces[0]?.course.id)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                            {courseName}
+                          </h3>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {courseRaces[0]?.course.location}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <Badge className="bg-racing-blue text-white">
+                            {courseRaces.length} races
+                          </Badge>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <Badge className="bg-racing-blue text-white">
-                          {courseRaces.length} races
-                        </Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ),
+              )}
             </div>
           </section>
         )}
@@ -721,7 +815,8 @@ export default function Racing() {
                     {selectedRaceData.name}
                   </h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {selectedRaceData.distance} • {selectedRaceData.class} • {selectedRaceData.ground}
+                    {selectedRaceData.distance} • {selectedRaceData.class} •{" "}
+                    {selectedRaceData.ground}
                   </p>
                 </div>
               </div>
@@ -742,17 +837,17 @@ export default function Racing() {
                 {/* View Toggle */}
                 <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
                   <Button
-                    variant={viewMode === 'table' ? 'default' : 'ghost'}
+                    variant={viewMode === "table" ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setViewMode('table')}
+                    onClick={() => setViewMode("table")}
                     className="h-8 px-3"
                   >
                     <List className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant={viewMode === 'card' ? 'default' : 'ghost'}
+                    variant={viewMode === "card" ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setViewMode('card')}
+                    onClick={() => setViewMode("card")}
                     className="h-8 px-3"
                   >
                     <Grid className="h-4 w-4" />
@@ -762,7 +857,7 @@ export default function Racing() {
             </div>
 
             {/* Table View */}
-            {viewMode === 'table' && (
+            {viewMode === "table" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-3 py-2">
                   <div className="col-span-1">No.</div>
@@ -775,7 +870,10 @@ export default function Racing() {
                 </div>
 
                 {runners.map((runner, index) => (
-                  <Card key={runner.id} className="bg-white dark:bg-gray-800 hover:shadow-md transition-shadow">
+                  <Card
+                    key={runner.id}
+                    className="bg-white dark:bg-gray-800 hover:shadow-md transition-shadow"
+                  >
                     <CardContent className="p-3">
                       <div className="grid grid-cols-12 gap-2 items-center">
                         {/* Runner Number */}
@@ -788,20 +886,24 @@ export default function Racing() {
                         {/* Jockey Silks */}
                         <div className="col-span-1">
                           <div className="w-6 h-6 flex items-center justify-center">
-                            <img 
-                              src={runner.silkUrl || `https://www.rp-assets.com/svg/default.svg`}
+                            <img
+                              src={
+                                runner.silkUrl ||
+                                `https://www.rp-assets.com/svg/default.svg`
+                              }
                               alt={`${runner.jockey.name} silks`}
                               className="w-6 h-6 object-contain"
                               onError={(e) => {
                                 // Fallback to colored circle if silk image fails
-                                e.currentTarget.style.display = 'none';
-                                e.currentTarget.nextElementSibling.style.display = 'block';
+                                e.currentTarget.style.display = "none";
+                                e.currentTarget.nextElementSibling.style.display =
+                                  "block";
                               }}
                             />
-                            <div 
+                            <div
                               className="w-6 h-6 rounded-full border-2 border-gray-300 hidden"
-                              style={{ 
-                                backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)` 
+                              style={{
+                                backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)`,
                               }}
                             />
                           </div>
@@ -813,7 +915,8 @@ export default function Racing() {
                             {runner.horse.name}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {runner.horse.age}yo • {runner.horse.weight} • Form: {runner.horse.form}
+                            {runner.horse.age}yo • {runner.horse.weight} • Form:{" "}
+                            {runner.horse.form}
                           </div>
                         </div>
 
@@ -847,17 +950,21 @@ export default function Racing() {
                             className="h-8 w-8 p-0"
                             disabled={addTrackedHorseMutation.isPending}
                           >
-                            <Star 
-                              className="h-4 w-4 text-gold-accent hover:fill-gold-accent"
-                            />
+                            <Star className="h-4 w-4 text-gold-accent hover:fill-gold-accent" />
                           </Button>
                           <Button
-                            variant={selectedHorses.some(h => h.id === runner.id) ? "default" : "outline"}
+                            variant={
+                              selectedHorses.some((h) => h.id === runner.id)
+                                ? "default"
+                                : "outline"
+                            }
                             size="sm"
                             onClick={() => handleSelectHorse(runner.id)}
                             className="h-8 px-2 text-xs"
                           >
-                            {selectedHorses.some(h => h.id === runner.id) ? "✓" : "+"}
+                            {selectedHorses.some((h) => h.id === runner.id)
+                              ? "✓"
+                              : "+"}
                           </Button>
                         </div>
                       </div>
@@ -868,7 +975,7 @@ export default function Racing() {
             )}
 
             {/* Card View */}
-            {viewMode === 'card' && currentRunner && (
+            {viewMode === "card" && currentRunner && (
               <div className="h-full flex flex-col">
                 <div className="mb-4">
                   <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -897,13 +1004,13 @@ export default function Racing() {
 
                 {/* Swipe Instructions */}
                 <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
-                  Swipe left to skip, swipe right to shortlist
+                  Swipe left to eliminate, swipe right to shortlist
                 </div>
               </div>
             )}
 
             {/* End of Card View - Show Selections */}
-            {viewMode === 'card' && !currentRunner && runners.length > 0 && (
+            {viewMode === "card" && !currentRunner && runners.length > 0 && (
               <div className="text-center mb-6">
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                   Race Complete!
@@ -914,7 +1021,7 @@ export default function Racing() {
                 <div className="flex space-x-3">
                   <Button
                     onClick={() => {
-                      setViewMode('table');
+                      setViewMode("table");
                       setCurrentRunnerIndex(0);
                     }}
                     variant="outline"
@@ -942,14 +1049,19 @@ export default function Racing() {
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 My Selections
               </h3>
-              <Badge variant="secondary" className="bg-victory-green text-white">
+              <Badge
+                variant="secondary"
+                className="bg-victory-green text-white"
+              >
                 {selectedHorses.length} horses
               </Badge>
             </div>
 
             <div className="space-y-3 mb-4">
               {selectedRaceEntries.map((entry) => {
-                const race = races?.find((r) => r.entries.some(e => e.id === entry.id));
+                const race = races?.find((r) =>
+                  r.entries.some((e) => e.id === entry.id),
+                );
                 return (
                   <div
                     key={entry.id}
@@ -964,7 +1076,8 @@ export default function Racing() {
                           {entry.horse.name}
                         </div>
                         <div className="text-sm text-gray-500 dark:text-gray-400">
-                          R{race?.raceNumber} {race?.course.name} • £{entry.stake} stake
+                          R{race?.raceNumber} {race?.course.name} • £
+                          {entry.stake} stake
                         </div>
                       </div>
                     </div>
@@ -973,7 +1086,8 @@ export default function Racing() {
                         {entry.odds}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400">
-                        Potential: £{(entry.stake * entry.oddsDecimal).toFixed(2)}
+                        Potential: £
+                        {(entry.stake * entry.oddsDecimal).toFixed(2)}
                       </div>
                       <button
                         className="text-xs text-loss-red hover:underline"
@@ -996,15 +1110,16 @@ export default function Racing() {
                 "Placing Bets..."
               ) : (
                 <>
-                  Place Bets ({selectedHorses.length}) - {formatCurrency(selectedHorses.reduce((sum, h) => sum + h.stake, 0))}
+                  Place Bets ({selectedHorses.length}) -{" "}
+                  {formatCurrency(
+                    selectedHorses.reduce((sum, h) => sum + h.stake, 0),
+                  )}
                 </>
               )}
             </Button>
           </section>
         )}
       </main>
-
-      
 
       {/* Stake Selection Dialog */}
       <Dialog open={showStakeDialog} onOpenChange={setShowStakeDialog}>
@@ -1033,7 +1148,13 @@ export default function Racing() {
                 Cancel
               </Button>
               <Button
-                onClick={() => selectedRunnerForStake && handleAddSelectionWithStake(selectedRunnerForStake, defaultStake)}
+                onClick={() =>
+                  selectedRunnerForStake &&
+                  handleAddSelectionWithStake(
+                    selectedRunnerForStake,
+                    defaultStake,
+                  )
+                }
                 className="flex-1 bg-gold-accent hover:bg-orange-600"
               >
                 Add Selection
@@ -1061,17 +1182,26 @@ export default function Racing() {
           </DialogHeader>
           <div className="space-y-4">
             {selectedHorses.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">No selections yet</p>
+              <p className="text-gray-500 text-center py-4">
+                No selections yet
+              </p>
             ) : (
               <>
                 <div className="space-y-3 max-h-60 overflow-y-auto">
                   {selectedHorses.map((selection) => {
-                    const raceEntry = runners.find(r => r.id === selection.id);
-                    const race = races?.find(r => r.entries.some(e => e.id === selection.id));
+                    const raceEntry = runners.find(
+                      (r) => r.id === selection.id,
+                    );
+                    const race = races?.find((r) =>
+                      r.entries.some((e) => e.id === selection.id),
+                    );
                     if (!raceEntry || !race) return null;
-                    
+
                     return (
-                      <div key={selection.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div
+                        key={selection.id}
+                        className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                      >
                         <div className="flex items-center space-x-3">
                           <div className="w-8 h-8 bg-racing-blue rounded-lg flex items-center justify-center text-white font-bold text-xs">
                             {raceEntry.runnerNumber}
@@ -1106,7 +1236,9 @@ export default function Racing() {
                   <div className="flex justify-between items-center mb-3">
                     <span className="font-semibold">Total Stake:</span>
                     <span className="font-bold text-racing-blue">
-                      {formatCurrency(selectedHorses.reduce((sum, h) => sum + h.stake, 0))}
+                      {formatCurrency(
+                        selectedHorses.reduce((sum, h) => sum + h.stake, 0),
+                      )}
                     </span>
                   </div>
                   <Button
@@ -1117,7 +1249,9 @@ export default function Racing() {
                     disabled={placeBetsMutation.isPending}
                     className="w-full bg-gold-accent hover:bg-orange-600 text-racing-blue font-semibold"
                   >
-                    {placeBetsMutation.isPending ? "Placing Bets..." : "Place All Bets"}
+                    {placeBetsMutation.isPending
+                      ? "Placing Bets..."
+                      : "Place All Bets"}
                   </Button>
                 </div>
               </>
@@ -1133,7 +1267,10 @@ export default function Racing() {
             <DialogTitle>Add Manual Bet</DialogTitle>
           </DialogHeader>
           <Form {...manualBetForm}>
-            <form onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)} className="space-y-4">
+            <form
+              onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)}
+              className="space-y-4"
+            >
               <FormField
                 control={manualBetForm.control}
                 name="selection"
@@ -1147,7 +1284,7 @@ export default function Racing() {
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={manualBetForm.control}
                 name="racecourse"
@@ -1176,7 +1313,7 @@ export default function Racing() {
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={manualBetForm.control}
                   name="trainer"
@@ -1200,20 +1337,22 @@ export default function Racing() {
                     <FormItem>
                       <FormLabel>Stake (£)</FormLabel>
                       <FormControl>
-                        <Input 
-                          type="number" 
-                          step="0.01" 
+                        <Input
+                          type="number"
+                          step="0.01"
                           min="0.01"
                           placeholder="10.00"
                           {...field}
-                          onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                          onChange={(e) =>
+                            field.onChange(parseFloat(e.target.value) || 0)
+                          }
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={manualBetForm.control}
                   name="odds"
@@ -1236,7 +1375,10 @@ export default function Racing() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Bet Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select bet type" />
@@ -1254,14 +1396,17 @@ export default function Racing() {
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={manualBetForm.control}
                   name="outcome"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Outcome</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select outcome" />

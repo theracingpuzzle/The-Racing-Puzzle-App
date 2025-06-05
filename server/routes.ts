@@ -11,12 +11,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   setupAuth(app);
 
-  // Today's races - show races from the data file (2025-05-15)
+  // Today's races - automatically use today's date
   app.get("/api/races/today", async (req, res) => {
     try {
-      const racesWithEntries = await storage.getRacesByDate("2025-05-15");
-      res.json(racesWithEntries);
+      // Get today's date in YYYY-MM-DD format
+      const today = new Date().toISOString().split('T')[0];
+      console.log(`🏇 Fetching races for: ${today}`);
+
+      let racesWithEntries = await storage.getRacesByDate(today);
+
+      // If no races found for today, try to import data first
+      if (!racesWithEntries || racesWithEntries.length === 0) {
+        console.log("📊 No races found for today, attempting import...");
+
+        try {
+          const importResult = await importRacingData(); // This will now look for today's file
+          console.log("✅ Import completed:", importResult);
+
+          // Try again after import
+          racesWithEntries = await storage.getRacesByDate(today);
+        } catch (importError) {
+          console.error("❌ Import failed:", importError);
+          // Still return empty array instead of error so frontend doesn't break
+          return res.json([]);
+        }
+      }
+
+      res.json(racesWithEntries || []);
     } catch (error) {
+      console.error("Error fetching races:", error);
       res.status(500).json({ message: "Failed to fetch races" });
     }
   });

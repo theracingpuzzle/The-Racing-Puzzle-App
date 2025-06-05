@@ -45,18 +45,46 @@ interface RacingDataStructure {
   };
 }
 
-async function importRacingData(filename: string = "racing-data.json") {
+async function importRacingData(filename?: string) {
   try {
     console.log("🏇 Starting racing data import...");
 
+    // Determine file path
+    let filePath: string;
+
+    if (filename) {
+      // If filename provided, use it as-is
+      filePath = path.join(process.cwd(), filename);
+    } else {
+      // If no filename, use today's date: racing-data/YYYY-MM-DD.json
+      const today = new Date().toISOString().split('T')[0]; // Gets YYYY-MM-DD
+      filePath = path.join(process.cwd(), "racing-data", `${today}.json`);
+      console.log(`📅 Looking for today's file: racing-data/${today}.json`);
+    }
+
+    // Check if file exists
+    if (!fs.existsSync(filePath)) {
+      console.error(`❌ File not found: ${filePath}`);
+
+      // Show available files to help debug
+      const racingDataDir = path.join(process.cwd(), "racing-data");
+      if (fs.existsSync(racingDataDir)) {
+        const files = fs.readdirSync(racingDataDir).filter(f => f.endsWith('.json'));
+        console.log("📁 Available files in racing-data folder:", files);
+      }
+
+      throw new Error(`Racing data file not found: ${filePath}`);
+    }
+
     // Read the JSON file
-    const filePath = path.join(process.cwd(), filename);
+    console.log(`📖 Reading: ${filePath}`);
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
     // Only clear if no courses exist yet to avoid re-importing
     const existingCourses = await db.select().from(courses);
     if (existingCourses.length <= 1) {
+      console.log("🗑️  Clearing existing racing data...");
       // Clear existing race data (keep users and tracked horses)
       await db.delete(bets);
       await db.delete(favorites);
@@ -67,8 +95,6 @@ async function importRacingData(filename: string = "racing-data.json") {
       await db.delete(trainers);
       await db.delete(courses);
     }
-
-    console.log("🗑️  Cleared existing racing data");
 
     const courseMap = new Map<string, number>();
     const horseMap = new Map<number, number>();
@@ -91,28 +117,50 @@ async function importRacingData(filename: string = "racing-data.json") {
           console.log(`✅ Created course: ${courseName}`);
         }
 
-        // Process each race
-        for (const [time, raceData] of Object.entries(courseData)) {
+        // Sort races by time to get proper race numbers
+        const sortedRaces = Object.entries(courseData).sort(([timeA, raceA], [timeB, raceB]) => {
+          const timeToMinutes = (time: string) => {
+            const [hours, minutes] = time.split(':');
+            let hour24 = parseInt(hours);
+            if (hour24 >= 1 && hour24 <= 11) {
+              hour24 += 12; // Convert PM times to 24-hour
+            }
+            return hour24 * 60 + parseInt(minutes);
+          };
+          return timeToMinutes(raceA.off_time) - timeToMinutes(raceB.off_time);
+        });
+
+        // Process each race with proper sequential numbering
+        for (let index = 0; index < sortedRaces.length; index++) {
+          const [time, raceData] = sortedRaces[index];
           const courseId = courseMap.get(courseName)!;
-          
-          // Parse race time - handle format like "2025-05-15" and "3:45"
+          const raceNumber = index + 1; // Sequential race numbering
+
+          // Parse race time - convert to 24-hour format for afternoon races
           const [hours, minutes] = raceData.off_time.split(':');
+          let hour24 = parseInt(hours);
+
+          // Convert to 24-hour format (racing typically happens 12:00 PM - 6:00 PM)
+          if (hour24 >= 1 && hour24 <= 11) {
+            hour24 += 12; // Convert PM times to 24-hour
+          }
+
           const raceDateTime = new Date(raceData.date);
-          raceDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-          
+          raceDateTime.setHours(hour24, parseInt(minutes), 0, 0);
+
           // Create race
           const [race] = await db.insert(races).values({
             courseId,
-            raceNumber: 1, // Could extract from race name if needed
+            raceNumber: raceNumber,
             name: raceData.race_name,
             distance: raceData.distance,
             class: raceData.race_class,
             ground: raceData.going,
             raceTime: raceDateTime,
-            status: "upcoming",
+            status: raceDateTime > new Date() ? "upcoming" : "completed",
           }).returning();
 
-          console.log(`🏁 Created race: ${raceData.race_name}`);
+          console.log(`🏁 Created race ${raceNumber}: ${raceData.race_name} (${raceData.runners.length} runners)`);
 
           // Process runners
           for (const runner of raceData.runners) {
@@ -162,7 +210,7 @@ async function importRacingData(filename: string = "racing-data.json") {
     }
 
     console.log("🎉 Racing data import completed successfully!");
-    
+
     // Return summary
     const totalCourses = await db.select().from(courses);
     const totalRaces = await db.select().from(races);
@@ -174,6 +222,7 @@ async function importRacingData(filename: string = "racing-data.json") {
       races: totalRaces.length,
       horses: totalHorses.length,
       entries: totalEntries.length,
+      importedFrom: filePath
     };
 
   } catch (error) {
