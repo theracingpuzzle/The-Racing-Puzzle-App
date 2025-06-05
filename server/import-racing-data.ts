@@ -82,8 +82,8 @@ async function importRacingData(filename?: string) {
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
     // Only clear if no courses exist yet to avoid re-importing
-    const existingCourses = await db.select().from(courses);
-    if (existingCourses.length <= 1) {
+    const currentCourses = await db.select().from(courses);
+    if (currentCourses.length <= 1) {
       console.log("🗑️  Clearing existing racing data...");
       // Clear existing race data (keep users and tracked horses)
       await db.delete(bets);
@@ -100,6 +100,12 @@ async function importRacingData(filename?: string) {
     const horseMap = new Map<number, number>();
     const jockeyMap = new Map<number, number>();
     const trainerMap = new Map<number, number>();
+
+    // Pre-populate existing courses to avoid duplicates
+    const allCourses = await db.select().from(courses);
+    allCourses.forEach(course => {
+      courseMap.set(course.name, course.id);
+    });
 
     // Process each region
     for (const [region, regionData] of Object.entries(racingData)) {

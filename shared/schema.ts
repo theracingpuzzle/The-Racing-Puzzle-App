@@ -58,6 +58,7 @@ export const raceEntries = pgTable("race_entries", {
   odds: text("odds").notNull(), // e.g., "5/1", "9/2"
   oddsDecimal: real("odds_decimal").notNull(),
   silkUrl: text("silk_url"), // URL to jockey silk image
+  comments: text("comments"), // Racing Post comments/analysis for this horse
   position: integer("position"), // finishing position, null if not finished
 });
 
