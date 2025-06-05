@@ -80,7 +80,7 @@ export const horseNotes = pgTable("horse_notes", {
 export const bets = pgTable("bets", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
-  raceEntryId: integer("race_entry_id").references(() => raceEntries.id),
+  raceEntryId: integer("race_entry_id").references(() => raceEntries.id), // nullable for manual bets
   stake: real("stake").notNull(),
   odds: text("odds").notNull(),
   oddsDecimal: real("odds_decimal").notNull(),

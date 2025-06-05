@@ -235,6 +235,7 @@ export default function Racing() {
       }
 
       return apiRequest("POST", "/api/bets", {
+        raceEntryId: null, // Manual bets don't have race entries
         stake: betData.stake,
         odds: betData.odds || "1/1",
         oddsDecimal: oddsDecimal,

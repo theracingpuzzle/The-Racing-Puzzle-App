@@ -81,31 +81,22 @@ async function importRacingData(filename?: string) {
     const rawData = fs.readFileSync(filePath, "utf8");
     const racingData: RacingDataStructure = JSON.parse(rawData);
 
-    // Only clear if no courses exist yet to avoid re-importing
-    const currentCourses = await db.select().from(courses);
-    if (currentCourses.length <= 1) {
-      console.log("🗑️  Clearing existing racing data...");
-      // Clear existing race data (keep users and tracked horses)
-      await db.delete(bets);
-      await db.delete(favorites);
-      await db.delete(raceEntries);
-      await db.delete(races);
-      // Skip deleting horses to preserve tracked horses
-      await db.delete(jockeys);
-      await db.delete(trainers);
-      await db.delete(courses);
-    }
+    // Always clear racing data to prevent duplicates and get fresh data
+    console.log("🗑️  Clearing existing racing data...");
+    // Clear existing race data (keep users and tracked horses)
+    await db.delete(bets);
+    await db.delete(favorites);
+    await db.delete(raceEntries);
+    await db.delete(races);
+    // Skip deleting horses to preserve tracked horses
+    await db.delete(jockeys);
+    await db.delete(trainers);
+    await db.delete(courses);
 
     const courseMap = new Map<string, number>();
     const horseMap = new Map<number, number>();
     const jockeyMap = new Map<number, number>();
     const trainerMap = new Map<number, number>();
-
-    // Pre-populate existing courses to avoid duplicates
-    const allCourses = await db.select().from(courses);
-    allCourses.forEach(course => {
-      courseMap.set(course.name, course.id);
-    });
 
     // Process each region
     for (const [region, regionData] of Object.entries(racingData)) {
@@ -207,7 +198,7 @@ async function importRacingData(filename?: string) {
               odds: "TBC", // Could calculate from data if available
               oddsDecimal: 0, // Could calculate from data if available
               silkUrl: runner.silk_url || null, // Include authentic silk URL from racing data
-              comments: runner.comment || runner.spotlight || null, // Include Racing Post comments
+              comments: (runner as any).comment || (runner as any).spotlight || null, // Include Racing Post comments
             });
           }
 
