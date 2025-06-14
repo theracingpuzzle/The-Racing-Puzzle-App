@@ -1,1450 +1,1307 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import {
-  Bell,
+import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
+import { 
+  ArrowLeft,
+  Star,
+  Clock,
+  Users,
   Plus,
+  ShoppingCart,
+  X,
+  Heart,
+  Flag,
   Grid,
   List,
-  Star,
-  X,
-  ShoppingCart,
-  Trash2,
+  Upload,
+  FileText,
+  Filter,
+  ChevronDown
 } from "lucide-react";
-import logoImage from "@assets/test.png";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { formatCurrency, formatOdds } from "@/lib/utils";
-import { SwipeContainer } from "@/components/swipe-container";
-import { NotificationBell } from "@/components/notification-bell";
-import { apiRequest } from "@/lib/queryClient";
-import { type RaceWithEntries, type Course } from "@shared/schema";
-import { useAuth } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { RaceCard } from "@/components/race-card";
-import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { cn } from "@/lib/utils";
 
-// Manual bet entry schema
-const manualBetSchema = z.object({
-  selection: z.string().min(1, "Selection is required"),
-  racecourse: z.string().min(1, "Racecourse is required"),
-  jockey: z.string().min(1, "Jockey is required"),
-  trainer: z.string().min(1, "Trainer is required"),
-  stake: z.number().min(0.01, "Stake must be at least £0.01"),
-  betType: z.string().min(1, "Bet type is required"),
-  outcome: z.enum(["won", "lost", "placed", "pending"], {
-    required_error: "Outcome is required",
-  }),
-  odds: z.string().optional(),
-});
+// Country configuration with flags
+const countries = [
+  { code: "ALL", name: "All Countries", flag: "🌍" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "IRE", name: "Ireland", flag: "🇮🇪" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
+  { code: "AUS", name: "Australia", flag: "🇦🇺" },
+  { code: "NZ", name: "New Zealand", flag: "🇳🇿" },
+  { code: "CAN", name: "Canada", flag: "🇨🇦" },
+  { code: "SAF", name: "South Africa", flag: "🇿🇦"},
+  { code: "ITY", name: "Italy", flag: "🇮🇹" },  
+  { code: "GER", name: "Germany", flag: "🇩🇪" },
+  { code: "HK", name: "Hong Kong", flag: "🇭🇰" },  
+  { code: "JPN", name: "Japan", flag: "🇯🇵" },
+  { code: "USA", name: "USA", flag: "🇺🇸" }
+];
 
-type ManualBetForm = z.infer<typeof manualBetSchema>;
+// Mock data for fallback
+const mockMeetings = [
+  {
+    id: 1,
+    name: "Cheltenham",
+    country: "GB",
+    surface: "Turf",
+    going: "Good to Soft",
+    totalRaces: 7,
+    nextRaceTime: "14:50",
+    races: [
+      { id: 3, time: "14:50", name: "Champion Hurdle", runners: 6, featured: true }
+    ]
+  },
+  {
+    id: 2,
+    name: "Leopardstown",
+    country: "IE",
+    surface: "Turf",
+    going: "Good",
+    totalRaces: 5,
+    nextRaceTime: "15:20",
+    races: [
+      { id: 4, time: "15:20", name: "Irish Champion Stakes", runners: 8, featured: true }
+    ]
+  },
+  {
+    id: 3,
+    name: "Longchamp",
+    country: "FR",
+    surface: "Turf",
+    going: "Soft",
+    totalRaces: 6,
+    nextRaceTime: "16:00",
+    races: [
+      { id: 5, time: "16:00", name: "Prix de l'Arc de Triomphe", runners: 12, featured: true }
+    ]
+  }
+];
 
-export default function Racing() {
-  const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
-  const [selectedRace, setSelectedRace] = useState<number | null>(null);
-  const [selectedHorses, setSelectedHorses] = useState<
-    { id: number; stake: number }[]
-  >([]);
-  const [shortlistedHorses, setShortlistedHorses] = useState<number[]>([]);
-  const [favorites, setFavorites] = useState<number[]>([]);
-  const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
-  const [viewMode, setViewMode] = useState<"table" | "card">("table");
-  const [showShortlistOnly, setShowShortlistOnly] = useState(false);
-  const [defaultStake, setDefaultStake] = useState(10);
-  const [showStakeDialog, setShowStakeDialog] = useState(false);
-  const [selectedRunnerForStake, setSelectedRunnerForStake] = useState<
-    number | null
-  >(null);
-  const [showSelectionModal, setShowSelectionModal] = useState(false);
-  const [showManualBetModal, setShowManualBetModal] = useState(false);
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const [, setLocation] = useLocation();
+const mockRunners = {
+  3: [
+    {
+      id: 1,
+      number: 1,
+      name: "Constitution Hill",
+      jockey: "N. de Boinville",
+      trainer: "J. Henderson", 
+      age: 7,
+      weight: "11-10",
+      form: "111111",
+      odds: "4/6",
+      oddsDecimal: 1.67,
+      silkColor: "#2563eb"
+    }
+  ]
+};
 
-  // Manual bet form
-  const manualBetForm = useForm<ManualBetForm>({
-    resolver: zodResolver(manualBetSchema),
-    defaultValues: {
-      selection: "",
-      racecourse: "",
-      jockey: "",
-      trainer: "",
-      stake: 10,
-      betType: "win",
-      outcome: "pending",
-      odds: "",
-    },
-  });
 
-  const currentUserId = user?.id || 1;
+const availableLeagues = [
+  { id: 1, name: 'Premier League Champions' },
+  { id: 2, name: 'Weekend Warriors' },
+  { id: 3, name: 'Racing Experts' },
+  { id: 4, name: 'Cheltenham Club' },
+  { id: 5, name: 'Daily Punters' }
+];
 
-  // Fetch today's races
-  const { data: races, isLoading: racesLoading } = useQuery<RaceWithEntries[]>({
-    queryKey: ["/api/races/today"],
-  });
+const generateSilkColor = (number) => {
+  const colors = ["#2563eb", "#dc2626", "#059669", "#7c3aed", "#ea580c", "#0891b2", "#be185d", "#059669"];
+  return colors[(number - 1) % colors.length];
+};
 
-  // Fetch courses
-  const { data: courses, isLoading: coursesLoading } = useQuery<Course[]>({
-    queryKey: ["/api/courses"],
-  });
+const transformRacingDataToMeetings = (racingData) => {
+  if (!racingData) return mockMeetings;
 
-  // Fetch user favorites
-  const { data: userFavorites } = useQuery({
-    queryKey: ["/api/favorites", currentUserId],
-  });
+  const courseMap = new Map();
 
-  // Mutations
-  const addFavoriteMutation = useMutation({
-    mutationFn: (raceEntryId: number) =>
-      apiRequest("POST", "/api/favorites", {
-        userId: currentUserId,
-        raceEntryId,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["/api/favorites", currentUserId],
-      });
-    },
-  });
-
-  const removeFavoriteMutation = useMutation({
-    mutationFn: (raceEntryId: number) =>
-      apiRequest("DELETE", `/api/favorites/${currentUserId}/${raceEntryId}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["/api/favorites", currentUserId],
-      });
-    },
-  });
-
-  const placeBetsMutation = useMutation({
-    mutationFn: async (selections: { id: number; stake: number }[]) => {
-      const betPromises = selections.map((selection) => {
-        const raceEntry = runners.find((r) => r.id === selection.id);
-        if (!raceEntry || !selectedRaceData) return Promise.resolve();
-
-        return apiRequest("POST", "/api/bets", {
-          userId: currentUserId,
-          raceEntryId: selection.id,
-          stake: selection.stake,
-          odds: raceEntry.odds || "5/1",
-          oddsDecimal: raceEntry.oddsDecimal || 6.0,
-          betType: "win",
+  Object.entries(racingData).forEach(([region, regionData]) => {
+    Object.entries(regionData).forEach(([courseName, courseData]) => {
+      if (!courseMap.has(courseName)) {
+        const sampleRace = Object.values(courseData)[0];
+        courseMap.set(courseName, {
+          id: courseName.toLowerCase().replace(/\s+/g, '-'),
+          name: courseName,
+          country: region,
+          surface: "Turf",
+          going: sampleRace?.going || "Good",
+          totalRaces: 0,
+          nextRaceTime: "",
+          races: []
         });
-      });
-      await Promise.all(betPromises.filter(Boolean));
-    },
-    onSuccess: () => {
-      const totalStake = selectedHorses.reduce((sum, h) => sum + h.stake, 0);
-      setSelectedHorses([]);
-      toast({
-        title: "Bets Placed Successfully",
-        description: `${selectedHorses.length} bets placed. Total stake: £${totalStake}`,
-      });
-      // Invalidate specific user's bets and stats to trigger immediate refresh
-      queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
-      queryClient.invalidateQueries({
-        queryKey: ["/api/stats", currentUserId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to place bets. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Add horse to tracked horses mutation
-  const addTrackedHorseMutation = useMutation({
-    mutationFn: async (horseData: {
-      horseId: number;
-      horseName: string;
-      trainerId: number;
-      trainerName: string;
-    }) => {
-      return apiRequest("POST", "/api/tracked-horses", {
-        userId: currentUserId,
-        horseId: horseData.horseId,
-        trainerId: horseData.trainerId,
-        notes: `Added ${horseData.horseName} from racing`,
-      });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Horse Tracked",
-        description: "Horse added to your tracked horses successfully.",
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["/api/tracked-horses", currentUserId],
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add horse to tracked horses.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Manual bet entry mutation
-  const manualBetMutation = useMutation({
-    mutationFn: async (betData: ManualBetForm) => {
-      // Convert odds to decimal if needed
-      let oddsDecimal = 1.0;
-      if (betData.odds && betData.odds.includes("/")) {
-        const [num, den] = betData.odds.split("/").map(Number);
-        oddsDecimal = num / den + 1;
-      } else if (betData.odds && !isNaN(Number(betData.odds))) {
-        oddsDecimal = Number(betData.odds);
       }
 
-      return apiRequest("POST", "/api/bets", {
-        raceEntryId: null, // Manual bets don't have race entries
-        stake: betData.stake,
-        odds: betData.odds || "1/1",
-        oddsDecimal: oddsDecimal,
-        betType: betData.betType,
-        status: betData.outcome,
-        payout: null,
-        horseName: betData.selection,
-        courseName: betData.racecourse,
-        jockeyName: betData.jockey,
-        trainerName: betData.trainer,
-        ground: "Good",
-        raceTime: new Date().toISOString(),
-        raceName: "Manual Entry",
-        statisticalOutcome: betData.outcome,
+      const courseEntry = courseMap.get(courseName);
+      const sortedRaces = Object.entries(courseData).sort(([timeA, raceA], [timeB, raceB]) => {
+        return raceA.off_time.localeCompare(raceB.off_time);
       });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Bet Added",
-        description: "Manual bet entry added successfully.",
+
+      sortedRaces.forEach(([time, raceData]) => {
+        courseEntry.races.push({
+          id: raceData.race_id,
+          time: raceData.off_time,
+          name: raceData.race_name,
+          runners: raceData.field_size || raceData.runners?.length || 0,
+          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern
+        });
+        courseEntry.totalRaces++;
+
+        if (!courseEntry.nextRaceTime || raceData.off_time < courseEntry.nextRaceTime) {
+          courseEntry.nextRaceTime = raceData.off_time;
+        }
       });
-      setShowManualBetModal(false);
-      manualBetForm.reset();
-      queryClient.invalidateQueries({ queryKey: ["/api/bets", currentUserId] });
-      queryClient.invalidateQueries({
-        queryKey: ["/api/stats", currentUserId],
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add manual bet entry.",
-        variant: "destructive",
-      });
-    },
+    });
   });
 
-  // Filter races by selected course
-  const filteredRaces =
-    races?.filter(
-      (race) => !selectedCourse || race.course.id === selectedCourse,
-    ) || [];
+  return Array.from(courseMap.values()).filter(course => course.races.length > 0);
+};
 
-  // Get grouped races by course for course tabs
-  const racesByCourse =
-    races?.reduce(
-      (acc, race) => {
-        const courseName = race.course.name;
-        if (!acc[courseName]) {
-          acc[courseName] = [];
-        }
-        acc[courseName].push(race);
-        return acc;
-      },
-      {} as Record<string, RaceWithEntries[]>,
-    ) || {};
+const transformRacingDataToRunners = (racingData) => {
+  if (!racingData) return mockRunners;
 
-  // Get selected race data
-  const selectedRaceData = selectedRace
-    ? filteredRaces.find((r) => r.id === selectedRace)
-    : null;
-  const allRunners = selectedRaceData?.entries || [];
-  const runners = showShortlistOnly
-    ? allRunners.filter((runner) => shortlistedHorses.includes(runner.id))
-    : allRunners;
-  const currentRunner = runners[currentRunnerIndex];
+  const runnersMap = {};
 
-  const handleToggleFavorite = (raceEntryId: number) => {
-    if (favorites.includes(raceEntryId)) {
-      setFavorites(favorites.filter((id) => id !== raceEntryId));
-      removeFavoriteMutation.mutate(raceEntryId);
-    } else {
-      setFavorites([...favorites, raceEntryId]);
-      addFavoriteMutation.mutate(raceEntryId);
-    }
-  };
+  Object.entries(racingData).forEach(([region, regionData]) => {
+    Object.entries(regionData).forEach(([courseName, courseData]) => {
+      Object.entries(courseData).forEach(([time, raceData]) => {
+        const runners = raceData.runners?.map(runner => ({
+          id: runner.horse_id,
+          number: runner.number,
+          name: runner.name,
+          jockey: runner.jockey,
+          trainer: runner.trainer,
+          age: runner.age,
+          weight: `${Math.floor(runner.lbs / 14)}-${runner.lbs % 14}`,
+          form: runner.form || "",
+          odds: "",
+          oddsDecimal: 5.0,
+          silkUrl: runner.silk_url,
+          silkColor: generateSilkColor(runner.number),
+          rpr: runner.rpr,
+          ts: runner.ts,
+          ofr: runner.ofr,
+          lastRun: runner.last_run,
+          draw: runner.draw,
+          headgear: runner.headgear,
+          owner: runner.owner,
+          comment: runner.comment,
+          spotlight: runner.spotlight,
+          sire: runner.sire,
+          dam: runner.dam,
+          damsire: runner.damsire,
+          jockeyStats: runner.stats?.jockey,
+          trainerStats: runner.stats?.trainer,
+          courseStats: runner.stats?.course,
+          distanceStats: runner.stats?.distance,
+          goingStats: runner.stats?.going,
+          trainer14Days: runner.trainer_14_days,
+          trainerRtf: runner.trainer_rtf,
+          fullData: runner
+        })) || [];
 
-  const handleShortlistHorse = (raceEntryId: number) => {
-    if (!shortlistedHorses.includes(raceEntryId)) {
-      setShortlistedHorses([...shortlistedHorses, raceEntryId]);
-      toast({
-        title: "Horse Shortlisted",
-        description: "Horse added to your shortlist for this race.",
+        runnersMap[raceData.race_id] = runners;
       });
-    }
-  };
-
-  const handleTrackHorse = (runner: any) => {
-    addTrackedHorseMutation.mutate({
-      horseId: runner.horse.id,
-      notes: `Trainer: ${runner.trainer.name}`,
     });
-  };
+  });
 
-  const handleSelectHorse = (raceEntryId: number, stake?: number) => {
-    const existingSelection = selectedHorses.find((h) => h.id === raceEntryId);
-    if (existingSelection) {
-      setSelectedHorses(selectedHorses.filter((h) => h.id !== raceEntryId));
-    } else {
-      setSelectedRunnerForStake(raceEntryId);
-      setShowStakeDialog(true);
-    }
-  };
+  return runnersMap;
+};
 
-  const handleAddSelectionWithStake = (raceEntryId: number, stake: number) => {
-    setSelectedHorses([...selectedHorses, { id: raceEntryId, stake }]);
-    setShowStakeDialog(false);
-    setSelectedRunnerForStake(null);
-
-    const runner = runners.find((r) => r.id === raceEntryId);
-    if (runner) {
-      toast({
-        title: "Selection Added",
-        description: `${runner.horse.name} added with £${stake} stake.`,
-      });
-    }
-  };
-
-  const handleSwipeLeft = () => {
-    // Swipe left = No/Eliminate (write-off)
-    if (currentRunnerIndex < runners.length - 1) {
-      setCurrentRunnerIndex(currentRunnerIndex + 1);
-    } else {
-      // End of runners, go back to race selection
-      setSelectedRace(null);
-      setCurrentRunnerIndex(0);
-    }
-  };
-
-  const handleSwipeRight = () => {
-    // Swipe right = Shortlist (no stake, just narrow down)
-    if (currentRunner) {
-      handleShortlistHorse(currentRunner.id);
-    }
-
-    if (currentRunnerIndex < runners.length - 1) {
-      setCurrentRunnerIndex(currentRunnerIndex + 1);
-    } else {
-      // End of runners, go back to race selection
-      setSelectedRace(null);
-      setCurrentRunnerIndex(0);
-    }
-  };
-
-  const handleRaceSelect = (raceId: number) => {
-    setSelectedRace(raceId);
-    setCurrentRunnerIndex(0);
-    setViewMode("table");
-  };
-
-  const handleBackToRaces = () => {
-    setSelectedRace(null);
-    setCurrentRunnerIndex(0);
-    setViewMode("table");
-  };
-
-  const handleManualBetSubmit = (data: ManualBetForm) => {
-    manualBetMutation.mutate(data);
-  };
-
-  const handleBackToCourses = () => {
-    setSelectedCourse(null);
-    setSelectedRace(null);
-    setCurrentRunnerIndex(0);
-  };
-
-  const handlePlaceBets = () => {
-    if (selectedHorses.length === 0) {
-      toast({
-        title: "No Selections",
-        description: "Please select at least one horse to place bets.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const invalidStakes = selectedHorses.filter((h) => h.stake <= 0);
-    if (invalidStakes.length > 0) {
-      toast({
-        title: "Invalid Stakes",
-        description: "All stakes must be greater than £0.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    placeBetsMutation.mutate(selectedHorses);
-  };
-
-  if (racesLoading || coursesLoading) {
-    return (
-      <div className="pb-20">
-        {/* Loading Skeletons */}
-        <div className="p-4 space-y-4">
-          <Skeleton className="h-8 w-48" />
-          <div className="flex space-x-3 overflow-x-auto pb-3">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-16 w-24 flex-shrink-0" />
-            ))}
-          </div>
-          {[1, 2].map((i) => (
-            <Skeleton key={i} className="h-64 w-full" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const selectedRaceEntries = filteredRaces
-    .flatMap((race) => race.entries)
-    .filter((entry) => selectedHorses.some((h) => h.id === entry.id))
-    .map((entry) => ({
-      ...entry,
-      stake: selectedHorses.find((h) => h.id === entry.id)?.stake || 0,
-    }));
+const CountryFilter = ({ selectedCountry, onCountryChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="pb-20">
-      {/* Floating Shopping Cart Button */}
-      {selectedHorses.length > 0 && (
-        <div className="fixed top-20 right-4 z-40">
-          <div className="relative">
-            <Button
-              onClick={() => setShowSelectionModal(true)}
-              size="sm"
-              className="bg-gold-accent hover:bg-orange-600 text-racing-blue h-10 w-10 p-0 rounded-full shadow-lg"
-            >
-              <ShoppingCart className="h-4 w-4" />
-            </Button>
-            <span className="absolute -top-1 -right-1 bg-racing-blue text-xs rounded-full h-5 w-5 flex items-center justify-center text-white">
-              {selectedHorses.length}
-            </span>
+    <div className="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={`flex items-center space-x-2 px-4 py-2 rounded-lg border transition-all ${
+          selectedCountry !== "ALL"
+            ? "bg-blue-50 border-blue-200 text-blue-700"
+            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+        }`}
+      >
+        <Filter className="h-4 w-4" />
+        <span className="text-lg">
+          {countries.find(c => c.code === selectedCountry)?.flag}
+        </span>
+        <span className="text-sm font-medium">
+          {selectedCountry === "ALL" ? "All" : countries.find(c => c.code === selectedCountry)?.name}
+        </span>
+        <span className={`transform transition-transform text-xs ${isOpen ? "rotate-180" : ""}`}>
+          ▼
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full left-0 mt-2 w-64 bg-white border border-slate-200 rounded-lg shadow-lg z-50">
+          <div className="p-2">
+            {countries.map((country) => (
+              <button
+                key={country.code}
+                onClick={() => {
+                  onCountryChange(country.code);
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-left transition-colors ${
+                  selectedCountry === country.code
+                    ? "bg-blue-100 text-blue-700"
+                    : "hover:bg-slate-100 text-slate-700"
+                }`}
+              >
+                <span className="text-lg">{country.flag}</span>
+                <span className="text-sm font-medium">{country.name}</span>
+                {selectedCountry === country.code && (
+                  <span className="ml-auto text-blue-600">✓</span>
+                )}
+              </button>
+            ))}
           </div>
         </div>
       )}
+    </div>
+  );
+};
 
-      <main>
-        {/* Course Selection View */}
-        {!selectedCourse && (
-          <section className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                Today's Racecards
-              </h2>
-              <div className="flex items-center space-x-3">
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  {new Date().toLocaleDateString("en-GB", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </span>
-                <Dialog
-                  open={showManualBetModal}
-                  onOpenChange={setShowManualBetModal}
-                >
-                  <DialogTrigger asChild>
-                    <Button className="bg-gold-accent hover:bg-orange-600 text-white">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Bet
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[500px]">
-                    <DialogHeader>
-                      <DialogTitle>Add Manual Bet</DialogTitle>
-                    </DialogHeader>
-                    <Form {...manualBetForm}>
-                      <form
-                        onSubmit={manualBetForm.handleSubmit(
-                          handleManualBetSubmit,
-                        )}
-                        className="space-y-4"
-                      >
-                        <FormField
-                          control={manualBetForm.control}
-                          name="selection"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Selection (Horse Name)</FormLabel>
-                              <FormControl>
-                                <Input
-                                  placeholder="e.g. Thunder Strike"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+const FileLoader = ({ onDataLoaded, currentDataSource }) => {
+  const [dragActive, setDragActive] = useState(false);
 
-                        <FormField
-                          control={manualBetForm.control}
-                          name="racecourse"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Racecourse</FormLabel>
-                              <FormControl>
-                                <Input
-                                  placeholder="e.g. Cheltenham"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+  const handleFile = (file) => {
+    if (file && file.type === "application/json") {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const jsonData = JSON.parse(e.target.result);
+          onDataLoaded(jsonData, file.name);
+        } catch (error) {
+          alert("Error parsing JSON file. Please check the file format.");
+        }
+      };
+      reader.readAsText(file);
+    } else {
+      alert("Please upload a JSON file");
+    }
+  };
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <FormField
-                            control={manualBetForm.control}
-                            name="jockey"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Jockey</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="e.g. A. P. McCoy"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
 
-                          <FormField
-                            control={manualBetForm.control}
-                            name="trainer"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Trainer</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="e.g. P. F. Nicholls"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+    const files = e.dataTransfer.files;
+    if (files && files[0]) {
+      handleFile(files[0]);
+    }
+  };
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <FormField
-                            control={manualBetForm.control}
-                            name="stake"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Stake (£)</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="number"
-                                    step="0.01"
-                                    min="0.01"
-                                    placeholder="10.00"
-                                    {...field}
-                                    onChange={(e) =>
-                                      field.onChange(
-                                        parseFloat(e.target.value) || 0,
-                                      )
-                                    }
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(true);
+  };
 
-                          <FormField
-                            control={manualBetForm.control}
-                            name="odds"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Odds (Optional)</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="e.g. 5/1 or 6.0"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+  };
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <FormField
-                            control={manualBetForm.control}
-                            name="betType"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Bet Type</FormLabel>
-                                <Select
-                                  onValueChange={field.onChange}
-                                  defaultValue={field.value}
-                                >
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select bet type" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="win">Win</SelectItem>
-                                    <SelectItem value="place">Place</SelectItem>
-                                    <SelectItem value="each-way">
-                                      Each Way
-                                    </SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+  return (
+    <div className="mb-4 p-4 border-2 border-dashed border-slate-300 rounded-lg bg-slate-50">
+      <div className="text-center">
+        <div className="flex items-center justify-center mb-2">
+          <FileText className="h-6 w-6 text-slate-400 mr-2" />
+          <span className="text-sm font-medium text-slate-700">
+            Current: {currentDataSource}
+          </span>
+        </div>
 
-                          <FormField
-                            control={manualBetForm.control}
-                            name="outcome"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Outcome</FormLabel>
-                                <Select
-                                  onValueChange={field.onChange}
-                                  defaultValue={field.value}
-                                >
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select outcome" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="pending">
-                                      Pending
-                                    </SelectItem>
-                                    <SelectItem value="won">Won</SelectItem>
-                                    <SelectItem value="lost">Lost</SelectItem>
-                                    <SelectItem value="placed">
-                                      Placed
-                                    </SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+        <div
+          className={`border-2 border-dashed rounded-lg p-4 transition-colors ${
+            dragActive 
+              ? "border-blue-400 bg-blue-50" 
+              : "border-slate-300 hover:border-slate-400"
+          }`}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+        >
+          <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+          <p className="text-sm text-slate-600 mb-2">
+            Drop your Racing Post JSON file here or click to browse
+          </p>
+          <input
+            type="file"
+            accept=".json"
+            onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+            className="hidden"
+            id="file-upload"
+          />
+          <label
+            htmlFor="file-upload"
+            className="inline-flex items-center px-3 py-1.5 border border-slate-300 shadow-sm text-xs font-medium rounded text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
+          >
+            Choose File
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-                        <div className="flex justify-end space-x-3">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setShowManualBetModal(false)}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            type="submit"
-                            className="bg-gold-accent hover:bg-orange-600 text-white"
-                          >
-                            Add Bet
-                          </Button>
-                        </div>
-                      </form>
-                    </Form>
-                  </DialogContent>
-                </Dialog>
+
+        const ManualBetModal = ({ isOpen, onClose, onSubmit }) => {
+        const [formData, setFormData] = useState({
+        selection: "",
+        racecourse: "",
+        stake: 10,
+        odds: "",
+        });
+
+        const handleSubmit = (e) => {
+        e.preventDefault();
+        onSubmit(formData);
+        onClose();
+        };
+
+        if (!isOpen) return null;
+
+        return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
+        <div className="p-6 border-b border-slate-200">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-bold text-slate-900">Add Manual Bet</h3>
+            <button onClick={onClose} className="p-2 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Horse Name</label>
+            <input
+              type="text"
+              value={formData.selection}
+              onChange={(e) => setFormData({ ...formData, selection: e.target.value })}
+              placeholder="e.g. Constitution Hill"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Racecourse</label>
+            <input
+              type="text"
+              value={formData.racecourse}
+              onChange={(e) => setFormData({ ...formData, racecourse: e.target.value })}
+              placeholder="e.g. Cheltenham"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Stake (£)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={formData.stake}
+                onChange={(e) => setFormData({ ...formData, stake: parseFloat(e.target.value) || 0 })}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Odds</label>
+              <input
+                type="text"
+                value={formData.odds}
+                onChange={(e) => setFormData({ ...formData, odds: e.target.value })}
+                placeholder="e.g. 4/6"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-3 pt-4">
+            <button type="button" onClick={onClose} className="px-6 py-3 bg-slate-100 text-slate-700 rounded-xl">
+              Cancel
+            </button>
+            <button type="submit" className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+              Add Bet
+            </button>
+          </div>
+        </form>
+        </div>
+        </div>
+        );
+        };
+
+        export default function RacingWithFileLoader() {
+        const [currentView, setCurrentView] = useState("meetings");
+        const [selectedMeeting, setSelectedMeeting] = useState(null);
+        const [selectedRace, setSelectedRace] = useState(null);
+        const [selectedCountry, setSelectedCountry] = useState("ALL");
+        const [selections, setSelections] = useState([]);
+        const [trackedHorses, setTrackedHorses] = useState([]);
+        const [shortlistedHorses, setShortlistedHorses] = useState([]);
+        const [showBetslip, setShowBetslip] = useState(false);
+        const [showManualBetModal, setShowManualBetModal] = useState(false);
+        const [viewMode, setViewMode] = useState("table");
+        const [showShortlistOnly, setShowShortlistOnly] = useState(false);
+        const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
+        const [racingData, setRacingData] = useState(null);
+        const [dataSource, setDataSource] = useState("Mock Data");
+        const [expandedComments, setExpandedComments] = useState(new Set());
+        const [cardMode, setCardMode] = useState("selection"); // "selection", "transition", "shortlist"
+
+        const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;
+        const meetings = selectedCountry === "ALL" 
+        ? allMeetings 
+        : allMeetings.filter(meeting => meeting.country === selectedCountry);
+
+        const runnersData = racingData ? transformRacingDataToRunners(racingData) : mockRunners;
+
+        const handleDataLoaded = (data, filename) => {
+        setRacingData(data);
+        setDataSource(filename);
+        setCurrentView("meetings");
+        setSelectedMeeting(null);
+        setSelectedRace(null);
+        };
+
+        const handleCountryChange = (countryCode) => {
+        setSelectedCountry(countryCode);
+        };
+
+        const handleMeetingSelect = (meeting) => {
+        setSelectedMeeting(meeting);
+        setCurrentView("races");
+        };
+
+        const handleRaceSelect = (race) => {
+        setSelectedRace(race);
+        setCurrentView("runners");
+        };
+
+        const handleRaceTimeSelect = (meeting, race) => {
+        setSelectedMeeting(meeting);
+        setSelectedRace(race);
+        setCurrentView("runners");
+        setCurrentRunnerIndex(0);
+        setViewMode("table");
+        };
+
+        const handleBack = () => {
+        if (currentView === "runners") {
+        setCurrentView("races");
+        setSelectedRace(null);
+        } else if (currentView === "races") {
+        setCurrentView("meetings");
+        setSelectedMeeting(null);
+        }
+        };
+
+          const addSelection = (runner, stake = 10) => {
+            const existing = selections.find(s => s.runnerId === runner.id);
+            if (existing) {
+              setSelections(selections.filter(s => s.runnerId !== runner.id));
+            } else {
+              setSelections([...selections, {
+                runnerId: runner.id,
+                runnerName: runner.name,
+                raceName: selectedRace?.name || "",
+                meetingName: selectedMeeting?.name || "",
+                raceTime: selectedRace?.time || "",
+                odds: runner.odds,
+                oddsDecimal: runner.oddsDecimal,
+                stake: stake,
+                betType: 'win',
+                currencyType: 'real',
+                excludeFromStats: false,
+                selectedLeagues: []
+              }]);
+            }
+          };
+
+        const addToTracker = (runner) => {
+        const existing = trackedHorses.find(t => t.id === runner.id);
+        if (existing) {
+        setTrackedHorses(trackedHorses.filter(t => t.id !== runner.id));
+        } else {
+        setTrackedHorses([...trackedHorses, runner]);
+        console.log("Added to tracker:", runner.name);
+        }
+        };
+
+        const addToShortlist = (runnerId) => {
+        if (shortlistedHorses.includes(runnerId)) {
+        setShortlistedHorses(shortlistedHorses.filter(id => id !== runnerId));
+        } else {
+        setShortlistedHorses([...shortlistedHorses, runnerId]);
+        }
+        };
+
+        const toggleCommentExpansion = (runnerId) => {
+        const newExpanded = new Set(expandedComments);
+        if (newExpanded.has(runnerId)) {
+        newExpanded.delete(runnerId);
+        } else {
+        newExpanded.add(runnerId);
+        }
+        setExpandedComments(newExpanded);
+        };
+
+        const handleManualBetSubmit = (data) => {
+        console.log("Manual bet submitted:", data);
+        };
+
+
+            const handleLeagueToggle = (league, selectionIndex) => {
+            const newSelections = [...selections];
+            const currentLeagues = newSelections[selectionIndex].selectedLeagues || [];
+
+            if (currentLeagues.find(l => l.id === league.id)) {
+              newSelections[selectionIndex].selectedLeagues = currentLeagues.filter(l => l.id !== league.id);
+            } else {
+              newSelections[selectionIndex].selectedLeagues = [...currentLeagues, league];
+            }
+
+            setSelections(newSelections);
+          };
+
+          const calculateReturn = (selection) => {
+            const { stake, odds, betType } = selection;
+
+            // Convert fractional odds to decimal
+            let oddsDecimal = 1.0;
+            if (odds && odds.includes('/')) {
+              const [numerator, denominator] = odds.split('/').map(Number);
+              if (denominator && !isNaN(numerator) && !isNaN(denominator)) {
+                oddsDecimal = (numerator / denominator) + 1;
+              }
+            } else if (odds && !isNaN(parseFloat(odds))) {
+              oddsDecimal = parseFloat(odds);
+            }
+
+            if (betType === 'win') {
+              return stake * oddsDecimal;
+            } else if (betType === 'eachway') {
+              const winReturn = (stake / 2) * oddsDecimal;
+              const placeReturn = (stake / 2) * (1 + ((oddsDecimal - 1) / 4));
+              return winReturn + placeReturn;
+            } else if (betType === 'place') {
+              return stake * oddsDecimal;
+            }
+            return 0;
+          };
+
+          const updateSelection = (index, field, value) => {
+            const newSelections = [...selections];
+            newSelections[index][field] = value;
+            setSelections(newSelections);
+          };
+
+        const isSelected = (runnerId) => selections.some(s => s.runnerId === runnerId);
+        const isTracked = (runnerId) => trackedHorses.some(t => t.id === runnerId);
+
+        const runners = (selectedRace && runnersData[selectedRace.id]) ? runnersData[selectedRace.id] : [];
+
+        const displayedRunners = showShortlistOnly 
+        ? runners.filter(runner => shortlistedHorses.includes(runner.id))
+        : runners;
+
+        const currentRunner = displayedRunners[currentRunnerIndex];
+        const totalStake = selections.reduce((sum, s) => sum + s.stake, 0);
+        const potentialReturn = selections.reduce((sum, s) => sum + calculateReturn(s), 0);
+
+        return (
+        <div className="min-h-screen bg-slate-50 pb-16 sm:pb-0">
+        {/* Header */}
+        <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div className="px-3 sm:px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
+              {currentView !== "meetings" && (
+                <button onClick={handleBack} className="p-2 hover:bg-slate-100 rounded-lg transition-colors flex-shrink-0">
+                  <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
+                </button>
+              )}
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                  {currentView === "meetings" && "Today's Racing"}
+                  {currentView === "races" && selectedMeeting?.name}
+                  {currentView === "runners" && selectedRace?.name}
+                </h1>
+                {currentView === "runners" && (
+                  <p className="text-xs sm:text-sm text-slate-500">
+                    {selectedRace?.time} • {runners.length} runners
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="grid gap-4">
-              {Object.entries(racesByCourse).map(
-                ([courseName, courseRaces]) => (
-                  <Card
-                    key={courseName}
-                    className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
-                    onClick={() => setSelectedCourse(courseRaces[0]?.course.id)}
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                            {courseName}
-                          </h3>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {courseRaces[0]?.course.location}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <Badge className="bg-racing-blue text-white">
-                            {courseRaces.length} races
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ),
+            <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+              <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+              </button>
+
+              {selections.length > 0 && (
+                <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
+                  <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">Betslip</span>
+                  <span className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-red-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">
+                    {selections.length}
+                  </span>
+                </button>
               )}
             </div>
-          </section>
+          </div>
+        </div>
+        </div>
+
+        {/* File Loader */}
+        {currentView === "meetings" && (
+        <div className="p-4">
+          <FileLoader onDataLoaded={handleDataLoaded} currentDataSource={dataSource} />
+        </div>
         )}
 
-        {/* Race Selection View */}
-        {selectedCourse && !selectedRace && (
-          <section className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleBackToCourses}
-                  className="text-gray-500 hover:text-gray-700"
-                >
-                  ← Back
-                </Button>
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                  {filteredRaces[0]?.course.name} Races
-                </h2>
-              </div>
+        {/* Country Filter */}
+        {currentView === "meetings" && (
+        <div className="px-4 pb-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-900">Race Meetings</h2>
+            <CountryFilter 
+              selectedCountry={selectedCountry} 
+              onCountryChange={handleCountryChange} 
+            />
+          </div>
+          {selectedCountry !== "ALL" && (
+            <div className="mt-2 text-sm text-slate-600">
+              Showing {meetings.length} meeting{meetings.length !== 1 ? 's' : ''} from {countries.find(c => c.code === selectedCountry)?.name}
             </div>
-
-            <div className="space-y-3">
-              {filteredRaces.map((race) => (
-                <Card
-                  key={race.id}
-                  className="cursor-pointer hover:shadow-md transition-shadow bg-white dark:bg-gray-800"
-                  onClick={() => handleRaceSelect(race.id)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="bg-racing-blue text-white rounded-lg px-2 py-1 text-sm font-semibold">
-                          R{race.raceNumber}
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                            {race.name}
-                          </h3>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">
-                            {race.distance} • {race.class} • {race.ground}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                          {new Date(race.raceTime).toLocaleTimeString("en-GB", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </div>
-                        <Badge variant="secondary">
-                          {race.entries.length} runners
-                        </Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </section>
+          )}
+        </div>
         )}
 
-        {/* Race Details View */}
-        {selectedRace && selectedRaceData && (
-          <section className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleBackToRaces}
-                  className="text-gray-500 hover:text-gray-700"
-                >
-                  ← Back
-                </Button>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {selectedRaceData.name}
-                  </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {selectedRaceData.distance} • {selectedRaceData.class} •{" "}
-                    {selectedRaceData.ground}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                {/* Shortlist Filter */}
-                {shortlistedHorses.length > 0 && (
-                  <Button
-                    variant={showShortlistOnly ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setShowShortlistOnly(!showShortlistOnly)}
-                    className="h-8"
-                  >
-                    Shortlist ({shortlistedHorses.length})
-                  </Button>
-                )}
-
-                {/* View Toggle */}
-                <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                  <Button
-                    variant={viewMode === "table" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("table")}
-                    className="h-8 px-3"
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "card" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("card")}
-                    className="h-8 px-3"
-                  >
-                    <Grid className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Table View */}
-            {viewMode === "table" && (
-              <div className="space-y-2">
-                <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-3 py-2">
-                  <div className="col-span-1">No.</div>
-                  <div className="col-span-1">Silk</div>
-                  <div className="col-span-4">Horse</div>
-                  <div className="col-span-2">Jockey</div>
-                  <div className="col-span-2">Trainer</div>
-                  <div className="col-span-1">Odds</div>
-                  <div className="col-span-1"></div>
-                </div>
-
-                {runners.map((runner, index) => (
-                  <Card
-                    key={runner.id}
-                    className="bg-white dark:bg-gray-800 hover:shadow-md transition-shadow"
-                  >
-                    <CardContent className="p-3">
-                      <div className="grid grid-cols-12 gap-2 items-center">
-                        {/* Runner Number */}
-                        <div className="col-span-1">
-                          <div className="w-8 h-8 bg-racing-blue rounded-full flex items-center justify-center text-white font-bold text-sm">
-                            {runner.runnerNumber}
-                          </div>
-                        </div>
-
-                        {/* Jockey Silks */}
-                        <div className="col-span-1">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <img
-                              src={
-                                runner.silkUrl ||
-                                `https://www.rp-assets.com/svg/default.svg`
-                              }
-                              alt={`${runner.jockey.name} silks`}
-                              className="w-6 h-6 object-contain"
-                              onError={(e) => {
-                                // Fallback to colored circle if silk image fails
-                                e.currentTarget.style.display = "none";
-                                e.currentTarget.nextElementSibling.style.display =
-                                  "block";
-                              }}
-                            />
-                            <div
-                              className="w-6 h-6 rounded-full border-2 border-gray-300 hidden"
-                              style={{
-                                backgroundColor: `hsl(${(runner.runnerNumber * 137.5) % 360}, 70%, 60%)`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Horse Details */}
-                        <div className="col-span-4">
-                          <div className="font-semibold text-gray-900 dark:text-gray-100">
-                            {runner.horse.name}
-                          </div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {runner.horse.age}yo • {runner.horse.weight} • Form:{" "}
-                            {runner.horse.form}
-                          </div>
-                        </div>
-
-                        {/* Jockey */}
-                        <div className="col-span-2">
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                            {runner.jockey.name}
-                          </div>
-                        </div>
-
-                        {/* Trainer */}
-                        <div className="col-span-2">
-                          <div className="text-sm text-gray-600 dark:text-gray-300">
-                            {runner.trainer.name}
-                          </div>
-                        </div>
-
-                        {/* Odds */}
-                        <div className="col-span-1">
-                          <div className="text-sm font-bold text-racing-blue dark:text-blue-400">
-                            {runner.odds}
-                          </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="col-span-1 flex items-center justify-end space-x-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleTrackHorse(runner)}
-                            className="h-8 w-8 p-0"
-                            disabled={addTrackedHorseMutation.isPending}
-                          >
-                            <Star className="h-4 w-4 text-gold-accent hover:fill-gold-accent" />
-                          </Button>
-                          <Button
-                            variant={
-                              selectedHorses.some((h) => h.id === runner.id)
-                                ? "default"
-                                : "outline"
-                            }
-                            size="sm"
-                            onClick={() => handleSelectHorse(runner.id)}
-                            className="h-8 px-2 text-xs"
-                          >
-                            {selectedHorses.some((h) => h.id === runner.id)
-                              ? "✓"
-                              : "+"}
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-
-            {/* Card View */}
-            {viewMode === "card" && currentRunner && (
-              <div className="h-full flex flex-col">
-                <div className="mb-4">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Runner {currentRunnerIndex + 1} of {runners.length}
-                  </p>
-                </div>
-
-                {/* Progress Bar */}
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
-                  <div
-                    className="bg-racing-blue h-2 rounded-full transition-all duration-300"
-                    style={{
-                      width: `${((currentRunnerIndex + 1) / runners.length) * 100}%`,
-                    }}
-                  />
-                </div>
-
-                {/* Current Runner Card */}
-                <div className="flex-1 flex items-center justify-center">
-                  <SwipeableRunnerCard
-                    runner={currentRunner}
-                    onSwipeLeft={handleSwipeLeft}
-                    onSwipeRight={handleSwipeRight}
-                  />
-                </div>
-
-                {/* Swipe Instructions */}
-                <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
-                  Swipe left to eliminate, swipe right to shortlist
-                </div>
-              </div>
-            )}
-
-            {/* End of Card View - Show Selections */}
-            {viewMode === "card" && !currentRunner && runners.length > 0 && (
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  Race Complete!
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-4">
-                  You've reviewed all runners in {selectedRaceData.name}
-                </p>
-                <div className="flex space-x-3">
-                  <Button
-                    onClick={() => {
-                      setViewMode("table");
-                      setCurrentRunnerIndex(0);
-                    }}
-                    variant="outline"
-                    className="flex-1"
-                  >
-                    View All Runners
-                  </Button>
-                  <Button
-                    onClick={handleBackToRaces}
-                    variant="outline"
-                    className="flex-1"
-                  >
-                    Select Another Race
-                  </Button>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* My Selections Section - Always visible if selections exist */}
-        {selectedHorses.length > 0 && (
-          <section className="p-4 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                My Selections
-              </h3>
-              <Badge
-                variant="secondary"
-                className="bg-victory-green text-white"
-              >
-                {selectedHorses.length} horses
-              </Badge>
-            </div>
-
-            <div className="space-y-3 mb-4">
-              {selectedRaceEntries.map((entry) => {
-                const race = races?.find((r) =>
-                  r.entries.some((e) => e.id === entry.id),
-                );
-                return (
-                  <div
-                    key={entry.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-racing-blue rounded-lg flex items-center justify-center text-white font-bold text-sm">
-                        {entry.runnerNumber}
+        {/* Meetings View */}
+        {currentView === "meetings" && (
+        <div className="px-4 space-y-4">
+          {meetings.length > 0 ? (
+            meetings.map((meeting) => (
+              <div key={meeting.id} className="bg-white rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center space-x-3 cursor-pointer hover:text-blue-600 transition-colors" onClick={() => handleMeetingSelect(meeting)}>
+                      <div className="w-8 h-6 bg-slate-100 rounded flex items-center justify-center">
+                        <span className="text-lg">
+                          {countries.find(c => c.code === meeting.country)?.flag || "🏁"}
+                        </span>
                       </div>
                       <div>
-                        <div className="font-semibold text-gray-900 dark:text-gray-100">
-                          {entry.horse.name}
-                        </div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
-                          R{race?.raceNumber} {race?.course.name} • £
-                          {entry.stake} stake
+                        <h3 className="font-semibold text-slate-900">{meeting.name}</h3>
+                        <div className="flex items-center space-x-3 text-sm text-slate-500">
+                          <span>{meeting.surface}</span>
+                          <span>•</span>
+                          <span>{meeting.going}</span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold text-racing-blue dark:text-blue-400">
-                        {entry.odds}
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        Potential: £
-                        {(entry.stake * entry.oddsDecimal).toFixed(2)}
-                      </div>
-                      <button
-                        className="text-xs text-loss-red hover:underline"
-                        onClick={() => handleSelectHorse(entry.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      <div className="text-sm font-medium text-slate-900">Next: {meeting.nextRaceTime}</div>
+                      <div className="text-xs text-slate-500">{meeting.totalRaces} races</div>
+                                          </div>
+                                        </div>
 
-            <Button
-              onClick={handlePlaceBets}
-              disabled={placeBetsMutation.isPending}
-              className="w-full bg-gold-accent hover:bg-orange-600 text-white font-semibold py-3"
-            >
-              {placeBetsMutation.isPending ? (
-                "Placing Bets..."
-              ) : (
-                <>
-                  Place Bets ({selectedHorses.length}) -{" "}
-                  {formatCurrency(
-                    selectedHorses.reduce((sum, h) => sum + h.stake, 0),
-                  )}
-                </>
-              )}
-            </Button>
-          </section>
-        )}
-      </main>
+                                        <div className="grid grid-cols-6 gap-2">
+                                          {meeting.races.map((race) => (
+                                            <button key={race.id} onClick={() => handleRaceTimeSelect(meeting, race)} className={`text-center py-2 px-1 rounded text-sm font-medium transition-colors hover:shadow-md ${race.featured ? "bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`}>
+                                              <div>{race.time}</div>
+                                            </button>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <div className="text-center py-8">
+                                    <div className="text-4xl mb-4">🏁</div>
+                                    <p className="text-slate-500 text-lg font-medium">No meetings found</p>
+                                    <p className="text-slate-400 text-sm mt-1">
+                                      {selectedCountry === "ALL" 
+                                        ? "No race meetings available today" 
+                                        : `No meetings found for ${countries.find(c => c.code === selectedCountry)?.name}`
+                                      }
+                                    </p>
+                                    {selectedCountry !== "ALL" && (
+                                      <button 
+                                        onClick={() => setSelectedCountry("ALL")} 
+                                        className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium"
+                                      >
+                                        Show all countries
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
 
-      {/* Stake Selection Dialog */}
-      <Dialog open={showStakeDialog} onOpenChange={setShowStakeDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Set Stake Amount</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-medium">Stake Amount (£)</label>
-              <Input
-                type="number"
-                value={defaultStake}
-                onChange={(e) => setDefaultStake(Number(e.target.value))}
-                min="1"
-                step="1"
-                className="mt-1"
-              />
-            </div>
-            <div className="flex space-x-3">
-              <Button
-                variant="outline"
-                onClick={() => setShowStakeDialog(false)}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() =>
-                  selectedRunnerForStake &&
-                  handleAddSelectionWithStake(
-                    selectedRunnerForStake,
-                    defaultStake,
-                  )
-                }
-                className="flex-1 bg-gold-accent hover:bg-orange-600"
-              >
-                Add Selection
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+                            {/* Races View */}
+                            {currentView === "races" && selectedMeeting && (
+                              <div className="p-4 space-y-3">
+                                {selectedMeeting.races.map((race, index) => (
+                                  <div key={race.id} onClick={() => handleRaceSelect(race)} className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center space-x-4">
+                                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${race.featured ? "bg-gradient-to-br from-blue-600 to-blue-700" : "bg-slate-400"}`}>
+                                          R{index + 1}
+                                        </div>
+                                        <div>
+                                          <h3 className="font-semibold text-slate-900">{race.name}</h3>
+                                          <div className="flex items-center space-x-3 text-sm text-slate-500">
+                                            <span className="flex items-center space-x-1">
+                                              <Clock className="h-4 w-4" />
+                                              <span>{race.time}</span>
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="text-right">
+                                        <div className="text-2xl font-bold text-slate-900">{race.time}</div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
 
-      {/* Selection Modal */}
-      <Dialog open={showSelectionModal} onOpenChange={setShowSelectionModal}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
-              <span>Your Selections</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowSelectionModal(false)}
-                className="h-6 w-6 p-0"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            {selectedHorses.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">
-                No selections yet
-              </p>
-            ) : (
-              <>
-                <div className="space-y-3 max-h-60 overflow-y-auto">
-                  {selectedHorses.map((selection) => {
-                    const raceEntry = runners.find(
-                      (r) => r.id === selection.id,
-                    );
-                    const race = races?.find((r) =>
-                      r.entries.some((e) => e.id === selection.id),
-                    );
-                    if (!raceEntry || !race) return null;
+                            {/* Runners View */}
+                            {currentView === "runners" && selectedRace && (
+                              <div>
+                                {/* View Controls */}
+                                <div className="bg-white border-b border-slate-200 px-4 py-3">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-3">
+                                      {shortlistedHorses.length > 0 && (
+                                        <button
+                                          onClick={() => setShowShortlistOnly(!showShortlistOnly)}
+                                          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                            showShortlistOnly
+                                              ? "bg-pink-100 text-pink-700 border border-pink-200"
+                                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                          }`}
+                                        >
+                                          <Heart className="h-4 w-4 mr-2 inline" />
+                                          {showShortlistOnly ? `Viewing Shortlist (${shortlistedHorses.length})` : `Show Shortlist (${shortlistedHorses.length})`}
+                                        </button>
+                                      )}
+                                    </div>
 
-                    return (
-                      <div
-                        key={selection.id}
-                        className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
-                      >
-                        <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 bg-racing-blue rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                            {raceEntry.runnerNumber}
+                                    <div className="flex bg-slate-100 rounded-lg p-1">
+                                      <button
+                                        onClick={() => setViewMode("table")}
+                                        className={`p-2 rounded-md transition-all ${
+                                          viewMode === "table"
+                                            ? "bg-white shadow-sm text-blue-600"
+                                            : "text-slate-500 hover:text-slate-700"
+                                        }`}
+                                      >
+                                        <List className="h-4 w-4" />
+                                      </button>
+                                      <button
+                                        onClick={() => setViewMode("card")}
+                                        className={`p-2 rounded-md transition-all ${
+                                          viewMode === "card"
+                                            ? "bg-white shadow-sm text-blue-600"
+                                            : "text-slate-500 hover:text-slate-700"
+                                        }`}
+                                      >
+                                        <Grid className="h-4 w-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Table View */}
+                                {viewMode === "table" && (
+                                  <div className="p-4 space-y-3">
+                                    {displayedRunners.length > 0 ? (
+                                      displayedRunners.map((runner) => (
+                                        <div key={runner.id} className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+                                          <div className="p-3 sm:p-4">
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex items-center space-x-3 sm:space-x-4 flex-1 min-w-0">
+                                                <div className="flex items-center space-x-3 sm:space-x-4 flex-shrink-0">
+                                                  {/* Large Prominent Silk - Square/Rectangular */}
+                                                  <div className="w-16 h-16 sm:w-20 sm:h-20 relative">
+                                                    {runner.silkUrl ? (
+                                                      <div className="relative w-full h-full">
+                                                        <img 
+                                                          src={runner.silkUrl} 
+                                                          alt={`${runner.jockey || 'Jockey'} silks`}
+                                                          className="w-full h-full object-contain border-4 border-white shadow-lg bg-white rounded-lg"
+                                                          onError={(e) => {
+                                                            e.target.style.display = 'none';
+                                                            e.target.parentElement.nextElementSibling.style.display = 'block';
+                                                          }}
+                                                        />
+                                                        {/* Number overlay for real silks */}
+                                                        <div className="absolute -bottom-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 bg-slate-900 rounded-full flex items-center justify-center border-2 border-white shadow-md">
+                                                          <span className="text-white font-bold text-xs sm:text-sm">{runner.number}</span>
+                                                        </div>
+                                                      </div>
+                                                    ) : null}
+
+                                                    {/* Fallback colored silk */}
+                                                    <div 
+                                                      className="w-full h-full border-4 border-white shadow-lg rounded-lg relative"
+                                                      style={{ 
+                                                        backgroundColor: runner.silkColor || '#ccc',
+                                                        display: runner.silkUrl ? 'none' : 'flex'
+                                                      }}
+                                                    >
+                                                      <div className="absolute inset-0 flex items-center justify-center">
+                                                        <span className="text-white font-bold text-sm sm:text-base drop-shadow">{runner.number}</span>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </div>
+
+
+                                                <div className="flex-1 min-w-0">
+                                                  <h4 className="font-semibold text-slate-900 text-base sm:text-lg truncate">{runner.name}</h4>
+                                                  <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-slate-500 mt-1">
+                                                    <span>{runner.age}yo</span>
+                                                    <span>{runner.weight}</span>
+                                                    {runner.rpr && <span className="font-semibold text-blue-600">RPR {runner.rpr}</span>}
+                                                    {runner.ts && <span className="text-purple-600">TS {runner.ts}</span>}
+                                                    <span className="hidden sm:inline">Form: {runner.form}</span>
+                                                  </div>
+                                                  <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-slate-600 mt-1">
+                                                    <span className="font-medium truncate">{runner.jockey}</span>
+                                                    {runner.jockeyStats?.last_14_wins_pct && (
+                                                      <span className="hidden sm:inline text-green-600 font-medium">
+                                                        {runner.jockeyStats.last_14_wins_pct}
+                                                      </span>
+                                                    )}
+                                                    <span className="hidden sm:inline">•</span>
+                                                    <span className="hidden sm:inline truncate">{runner.trainer}</span>
+                                                    {runner.trainer14Days?.percent && (
+                                                      <span className="hidden sm:inline text-orange-600 font-medium">
+                                                        {runner.trainer14Days.percent}%
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                  {(runner.spotlight || runner.comment) && (
+                                                    <div className="mt-2">
+                                                      <button
+                                                        onClick={() => toggleCommentExpansion(runner.id)}
+                                                        className="flex items-center space-x-1 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                                                      >
+                                                        <span>{runner.spotlight ? "Spotlight" : "Comment"}</span>
+                                                        <span className={`transform transition-transform ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
+                                                      </button>
+                                                      {expandedComments.has(runner.id) && (
+                                                        <div className="mt-1 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-slate-700 leading-relaxed">
+                                                          <span className="font-medium text-yellow-700">{runner.spotlight ? "Spotlight: " : "Comment: "}</span>
+                                                          {runner.spotlight || runner.comment}
+                                                        </div>
+                                                      )}
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              </div>
+
+                                              <div className="flex items-center space-x-4">
+                                                <div className="text-right">
+                                                  <div className="text-xl sm:text-2xl font-bold text-slate-900">{runner.odds}</div>
+                                                </div>
+
+                                                <div className="flex items-center space-x-1 sm:space-x-2">
+                                                  <button onClick={() => addToTracker(runner)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${isTracked(runner.id) ? "bg-yellow-100 text-yellow-600 hover:bg-yellow-200" : "hover:bg-slate-100 text-slate-400 hover:text-yellow-500"}`}>
+                                                    <Star className={`h-3 w-3 sm:h-4 sm:w-4 ${isTracked(runner.id) ? "fill-current" : ""}`} />
+                                                  </button>
+
+                                                  <button onClick={() => addToShortlist(runner.id)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${shortlistedHorses.includes(runner.id) ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "hover:bg-slate-100 text-slate-400 hover:text-pink-500"}`}>
+                                                    <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${shortlistedHorses.includes(runner.id) ? "fill-current" : ""}`} />
+                                                  </button>
+
+                                                  <button onClick={() => addSelection(runner)} className={`px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${isSelected(runner.id) ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
+                                                    {isSelected(runner.id) ? "✓" : "Add"}
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      ))
+                                    ) : showShortlistOnly ? (
+                                      <div className="text-center py-8">
+                                        <Heart className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                                        <p className="text-slate-500">No horses in your shortlist yet</p>
+                                        <button onClick={() => setShowShortlistOnly(false)} className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                          View all runners
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <div className="text-center py-8">
+                                        <p className="text-slate-500">No runners available for this race</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Card View */}
+                                {viewMode === "card" && (
+                                  <div className="p-4">
+                                    {displayedRunners.length > 0 && currentRunner ? (
+                                      <div>
+                                        <div className="mb-4">
+                                          <p className="text-sm text-slate-500">
+                                            Runner {currentRunnerIndex + 1} of {displayedRunners.length}
+                                          </p>
+                                        </div>
+
+                                        <div className="w-full bg-slate-200 rounded-full h-2 mb-6">
+                                          <div
+                                            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                                            style={{
+                                              width: `${((currentRunnerIndex + 1) / displayedRunners.length) * 100}%`,
+                                            }}
+                                          />
+                                        </div>
+
+                                        <div className="flex justify-center mb-6">
+                                          <SwipeableRunnerCard 
+                                            runner={currentRunner}
+                                            mode={cardMode}
+                                            onSwipeLeft={() => {
+                                              if (cardMode === "shortlist") {
+                                                // Remove from shortlist
+                                                setShortlistedHorses(prev => prev.filter(id => id !== currentRunner.id));
+
+                                                const remainingShortlist = shortlistedHorses.filter(id => id !== currentRunner.id);
+                                                if (remainingShortlist.length === 0) {
+                                                  setCardMode("selection");
+                                                  setCurrentRunnerIndex(0);
+                                                  setShowShortlistOnly(false);
+                                                } else if (currentRunnerIndex >= remainingShortlist.length) {
+                                                  setCurrentRunnerIndex(remainingShortlist.length - 1);
+                                                }
+                                              } else {
+                                                // Skip runner in selection mode
+                                                if (currentRunnerIndex < displayedRunners.length - 1) {
+                                                  setCurrentRunnerIndex(prev => prev + 1);
+                                                } else {
+                                                  if (shortlistedHorses.length > 0) {
+                                                    setCardMode("transition");
+                                                  } else {
+                                                    setCurrentRunnerIndex(0);
+                                                  }
+                                                }
+                                              }
+                                            }}
+                                            onSwipeRight={() => {
+                                              if (cardMode === "shortlist") {
+                                                // Keep in shortlist - move to next
+                                                if (currentRunnerIndex < displayedRunners.length - 1) {
+                                                  setCurrentRunnerIndex(prev => prev + 1);
+                                                } else {
+                                                  setCurrentRunnerIndex(0);
+                                                }
+                                              } else {
+                                                // Add to shortlist in selection mode
+                                                addToShortlist(currentRunner.id);
+
+                                                if (currentRunnerIndex < displayedRunners.length - 1) {
+                                                  setCurrentRunnerIndex(prev => prev + 1);
+                                                } else {
+                                                  setCardMode("transition");
+                                                }
+                                              }
+                                            }}
+                                          />
+                                        </div>
+
+                                        <div className="flex justify-center space-x-3">
+                                          <button
+                                            onClick={() => setCurrentRunnerIndex(prev => Math.min(prev + 1, displayedRunners.length - 1))}
+                                            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors"
+                                          >
+                                            <X className="h-4 w-4 mr-2 inline" />
+                                            Skip
+                                          </button>
+                                          <button
+                                            onClick={() => addSelection(currentRunner)}
+                                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                                          >
+                                            <Plus className="h-4 w-4 mr-2 inline" />
+                                            Add
+                                          </button>
+                                          <button
+                                            onClick={() => addToShortlist(currentRunner.id)}
+                                            className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                                          >
+                                            <Heart className="h-4 w-4 mr-2 inline" />
+                                            Shortlist
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className="text-center py-8">
+                                        <p className="text-slate-500">No runners available</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Betslip Modal */}
+                            {showBetslip && (
+                              <div className="fixed inset-0 bg-black/50 z-[9999] flex items-end sm:items-center justify-center">
+                                <div className="bg-white w-full sm:max-w-lg sm:rounded-t-2xl rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-hidden shadow-2xl">
+
+                                  {/* Header */}
+                                  <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+                                    <h3 className="text-lg font-semibold text-slate-900">Betslip</h3>
+                                    <button 
+                                      onClick={() => setShowBetslip(false)} 
+                                      className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                    >
+                                      <X className="h-5 w-5 text-slate-500" />
+                                    </button>
+                                  </div>
+
+                                  <div className="overflow-y-auto max-h-[calc(90vh-200px)]">
+                                    {/* Selections */}
+                                    <div className="p-4">
+                                      {selections.length === 0 ? (
+                                        <div className="text-center py-8">
+                                          <ShoppingCart className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                                          <p className="text-slate-500">No selections yet</p>
+                                        </div>
+                                      ) : (
+                                        <div className="space-y-3">
+                                          {selections.map((selection, index) => (
+                                            <div key={index} className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                                              {/* Horse and Race Info + Odds */}
+                                              <div className="flex items-center justify-between mb-3">
+                                                <div>
+                                                  <div className="font-medium text-slate-900">{selection.runnerName}</div>
+                                                  <div className="text-sm text-slate-500">{selection.raceName} • {selection.raceTime}</div>
+                                                </div>
+                                                <div className="text-right flex items-center space-x-2">
+                                                  <div>
+                                                    <div className="text-xs text-slate-500 mb-1">Odds</div>
+                                                    <input
+                                                      type="text"
+                                                      value={selection.odds}
+                                                      onChange={(e) => updateSelection(index, 'odds', e.target.value)}
+                                                      className="w-16 px-2 py-1 border border-slate-300 rounded text-sm text-center font-bold text-blue-600"
+                                                      placeholder="4/6"
+                                                    />
+                                                  </div>
+                                                  <button 
+                                                    onClick={() => setSelections(selections.filter((_, i) => i !== index))}
+                                                    className="text-xs text-red-500 hover:text-red-700 p-1"
+                                                  >
+                                                    Remove
+                                                  </button>
+                                                </div>
+                                              </div>
+
+                                              {/* Bet Type */}
+                                              <div className="mb-3">
+                                                <div className="text-xs text-slate-600 mb-1">Bet Type</div>
+                                                <div className="flex gap-3">
+                                                  {['win', 'eachway', 'place'].map(type => (
+                                                    <label key={type} className="flex items-center space-x-1 cursor-pointer">
+                                                      <input
+                                                        type="radio"
+                                                        name={`betType-${index}`}
+                                                        value={type}
+                                                        checked={selection.betType === type}
+                                                        onChange={(e) => updateSelection(index, 'betType', e.target.value)}
+                                                        className="w-3 h-3 text-blue-600"
+                                                      />
+                                                      <span className="text-xs capitalize">{type === 'eachway' ? 'Each Way' : type}</span>
+                                                    </label>
+                                                  ))}
+                                                </div>
+                                              </div>
+
+                                              {/* Currency Type */}
+                                              <div className="mb-3">
+                                                <div className="text-xs text-slate-600 mb-1">Currency</div>
+                                                <div className="flex gap-3">
+                                                  <label className="flex items-center space-x-1 cursor-pointer">
+                                                    <input
+                                                      type="radio"
+                                                      name={`currencyType-${index}`}
+                                                      value="puzzle"
+                                                      checked={selection.currencyType === 'puzzle'}
+                                                      onChange={(e) => updateSelection(index, 'currencyType', e.target.value)}
+                                                      className="w-3 h-3 text-blue-600"
+                                                    />
+                                                    <span className="text-xs">🪙 Coins</span>
+                                                  </label>
+                                                  <label className="flex items-center space-x-1 cursor-pointer">
+                                                    <input
+                                                      type="radio"
+                                                      name={`currencyType-${index}`}
+                                                      value="real"
+                                                      checked={selection.currencyType === 'real'}
+                                                      onChange={(e) => updateSelection(index, 'currencyType', e.target.value)}
+                                                      className="w-3 h-3 text-blue-600"
+                                                    />
+                                                    <span className="text-xs">💷 Money</span>
+                                                  </label>
+                                                </div>
+                                              </div>
+
+                                              {/* Exclude from Stats */}
+                                              <div className="mb-3">
+                                                <div className="flex items-center space-x-2">
+                                                  <input
+                                                    type="checkbox"
+                                                    id={`excludeStats-${index}`}
+                                                    checked={selection.excludeFromStats || false}
+                                                    onChange={(e) => updateSelection(index, 'excludeFromStats', e.target.checked)}
+                                                    className="w-3 h-3 text-blue-600 rounded"
+                                                  />
+                                                  <label htmlFor={`excludeStats-${index}`} className="text-xs cursor-pointer">
+                                                    Exclude from Stats
+                                                  </label>
+                                                </div>
+                                              </div>
+
+                                              {/* Leagues Dropdown */}
+                                              <div className="mb-3">
+                                                <div className="text-xs text-slate-600 mb-1">Leagues</div>
+                                                <div className="relative">
+                                                  <button
+                                                    onClick={() => updateSelection(index, 'leaguesDropdownOpen', !selection.leaguesDropdownOpen)}
+                                                    className="w-full flex items-center justify-between p-2 border border-slate-300 rounded-lg bg-white hover:bg-gray-50 text-xs"
+                                                  >
+                                                    <span className="text-slate-700">
+                                                      {!selection.selectedLeagues || selection.selectedLeagues.length === 0 
+                                                        ? 'Select leagues...' 
+                                                        : `${selection.selectedLeagues.length} league${selection.selectedLeagues.length > 1 ? 's' : ''} selected`
+                                                      }
+                                                    </span>
+                                                    <ChevronDown 
+                                                      size={12} 
+                                                      className={`transform transition-transform ${selection.leaguesDropdownOpen ? 'rotate-180' : ''}`}
+                                                    />
+                                                  </button>
+
+                                                  {selection.leaguesDropdownOpen && (
+                                                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-300 rounded-lg shadow-lg z-10 max-h-24 overflow-y-auto">
+                                                      {availableLeagues.map(league => (
+                                                        <label
+                                                          key={league.id}
+                                                          className="flex items-center space-x-2 p-2 hover:bg-gray-50 cursor-pointer"
+                                                        >
+                                                          <input
+                                                            type="checkbox"
+                                                            checked={(selection.selectedLeagues || []).find(l => l.id === league.id) !== undefined}
+                                                            onChange={() => handleLeagueToggle(league, index)}
+                                                            className="w-3 h-3 text-blue-600 rounded"
+                                                          />
+                                                          <span className="text-xs">{league.name}</span>
+                                                        </label>
+                                                      ))}
+                                                    </div>
+                                                  )}
+                                                </div>
+
+                                                {/* Selected leagues display */}
+                                                {selection.selectedLeagues && selection.selectedLeagues.length > 0 && (
+                                                  <div className="flex flex-wrap gap-1 mt-1">
+                                                    {selection.selectedLeagues.map(league => (
+                                                      <span
+                                                        key={league.id}
+                                                        className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full"
+                                                      >
+                                                        {league.name}
+                                                        <button
+                                                          onClick={() => handleLeagueToggle(league, index)}
+                                                          className="ml-1 hover:bg-blue-200 rounded-full p-0.5"
+                                                        >
+                                                          <X size={8} />
+                                                        </button>
+                                                      </span>
+                                                    ))}
+                                                  </div>
+                                                )}
+                                              </div>
+
+                                              {/* Stake */}
+                                              <div className="flex items-center space-x-2">
+                                                <span className="text-sm text-slate-600">Stake:</span>
+                                                <input 
+                                                  type="number" 
+                                                  value={selection.stake} 
+                                                  onChange={(e) => updateSelection(index, 'stake', Number(e.target.value) || 0)} 
+                                                  className="w-20 px-2 py-1 border border-slate-300 rounded text-sm" 
+                                                  min="0" 
+                                                  step="0.01" 
+                                                />
+                                                <span className="text-sm text-slate-600">
+                                                  → {selection.currencyType === 'puzzle' ? '🪙' : '£'}{calculateReturn(selection).toFixed(2)}
+                                                </span>
+                                              </div>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {/* Footer */}
+                                  {selections.length > 0 && (
+                                    <div className="p-4 bg-slate-50 border-t border-slate-200">
+                                      {/* Summary */}
+                                      <div className="flex justify-between items-center mb-3">
+                                        <div>
+                                          <div className="text-sm text-slate-600">Total Stake</div>
+                                          <div className="font-bold text-slate-900">£{totalStake.toFixed(2)}</div>
+                                        </div>
+                                        <div className="text-right">
+                                          <div className="text-sm text-slate-600">Potential Return</div>
+                                          <div className="font-bold text-green-600">£{potentialReturn.toFixed(2)}</div>
+                                        </div>
+                                      </div>
+
+                                      <button 
+                                        onClick={() => {
+                                          console.log('Placing bets:', {
+                                            selections,
+                                            totalStake,
+                                            potentialReturn
+                                          });
+                                          setShowBetslip(false);
+                                        }}
+                                        className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition-colors"
+                                      >
+                                        Place Bets ({selections.length})
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+
+                            {/* Manual Bet Modal */}
+                            <ManualBetModal
+                              isOpen={showManualBetModal}
+                              onClose={() => setShowManualBetModal(false)}
+                              onSubmit={handleManualBetSubmit}
+                            />
                           </div>
-                          <div>
-                            <div className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-                              {raceEntry.horse.name}
-                            </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
-                              {race.course.name} • £{selection.stake}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <div className="text-xs font-bold text-racing-blue dark:text-blue-400">
-                            {raceEntry.odds}
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleSelectHorse(selection.id)}
-                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="border-t pt-4">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="font-semibold">Total Stake:</span>
-                    <span className="font-bold text-racing-blue">
-                      {formatCurrency(
-                        selectedHorses.reduce((sum, h) => sum + h.stake, 0),
-                      )}
-                    </span>
-                  </div>
-                  <Button
-                    onClick={() => {
-                      handlePlaceBets();
-                      setShowSelectionModal(false);
-                    }}
-                    disabled={placeBetsMutation.isPending}
-                    className="w-full bg-gold-accent hover:bg-orange-600 text-racing-blue font-semibold"
-                  >
-                    {placeBetsMutation.isPending
-                      ? "Placing Bets..."
-                      : "Place All Bets"}
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Manual Bet Entry Modal */}
-      <Dialog open={showManualBetModal} onOpenChange={setShowManualBetModal}>
-        <DialogContent className="sm:max-w-[500px] z-50">
-          <DialogHeader>
-            <DialogTitle>Add Manual Bet</DialogTitle>
-          </DialogHeader>
-          <Form {...manualBetForm}>
-            <form
-              onSubmit={manualBetForm.handleSubmit(handleManualBetSubmit)}
-              className="space-y-4"
-            >
-              <FormField
-                control={manualBetForm.control}
-                name="selection"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Selection (Horse Name)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Thunder Strike" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={manualBetForm.control}
-                name="racecourse"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Racecourse</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Cheltenham" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={manualBetForm.control}
-                  name="jockey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Jockey</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. R. Walsh" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={manualBetForm.control}
-                  name="trainer"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Trainer</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. W. Mullins" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={manualBetForm.control}
-                  name="stake"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Stake (£)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0.01"
-                          placeholder="10.00"
-                          {...field}
-                          onChange={(e) =>
-                            field.onChange(parseFloat(e.target.value) || 0)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={manualBetForm.control}
-                  name="odds"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Odds (Optional)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. 5/1, 3.50" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={manualBetForm.control}
-                  name="betType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bet Type</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select bet type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="win">Win</SelectItem>
-                          <SelectItem value="place">Place</SelectItem>
-                          <SelectItem value="each-way">Each Way</SelectItem>
-                          <SelectItem value="forecast">Forecast</SelectItem>
-                          <SelectItem value="tricast">Tricast</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={manualBetForm.control}
-                  name="outcome"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Outcome</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select outcome" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="won">Won</SelectItem>
-                          <SelectItem value="lost">Lost</SelectItem>
-                          <SelectItem value="pending">Pending</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="flex justify-end space-x-2 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowManualBetModal(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={manualBetMutation.isPending}
-                  className="bg-racing-blue hover:bg-blue-700 text-white"
-                >
-                  {manualBetMutation.isPending ? "Adding..." : "Add Bet"}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
+                        );
+                      }

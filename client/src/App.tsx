@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/bottom-nav";
 import { AuthHeader } from "@/components/auth-header";
 import { useAuth } from "@/lib/auth";
+import SupportAgent from "@/components/support-agent"; // ADD THIS IMPORT
 import Racing from "@/pages/racing";
 import Tracker from "@/pages/tracker";
 import Stats from "@/pages/stats";
@@ -21,7 +22,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const [location] = useLocation();
   const { user, isAuthenticated, isLoading } = useAuth();
-  
+
   // Show loading spinner while checking authentication
   if (isLoading) {
     return (
@@ -30,10 +31,10 @@ function Router() {
       </div>
     );
   }
-  
+
   // Show bottom nav only when user is logged in
   const showBottomNav = isAuthenticated;
-  
+
   return (
     <div className="min-h-screen bg-background">
       {isAuthenticated && <AuthHeader />}
@@ -60,6 +61,9 @@ function Router() {
         <Route component={NotFound} />
       </Switch>
       {showBottomNav && <BottomNav />}
+
+      {/* ADD SUPPORT AGENT HERE - only show when authenticated */}
+      {isAuthenticated && <SupportAgent />}
     </div>
   );
 }

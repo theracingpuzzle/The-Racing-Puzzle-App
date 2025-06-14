@@ -297,6 +297,24 @@ def get_runners(session, profile_urls):
     return runners
 
 
+def get_silks_url(horse_element):
+    try:
+        # Try the first class pattern
+        silk_img = horse_element.xpath(".//img[contains(@class, 'RC-silkHolder__silk')]")
+        if silk_img and len(silk_img) > 0:
+            return silk_img[0].attrib['src']
+
+        # Try the new class pattern
+        silk_img = horse_element.xpath(".//img[contains(@class, 'RC-runnerJacket__image')]")
+        if silk_img and len(silk_img) > 0:
+            return silk_img[0].attrib['src']
+
+        return None
+    except Exception as e:
+        print(f"Error extracting silk URL: {e}")
+        return None
+
+
 def parse_going(going_info):
     going = going_info
     rail_movements = ''
@@ -495,6 +513,9 @@ def parse_races(session, race_urls, date):
 
             runners[horse_id]['form'] = find(horse, 'span', 'RC-cardPage-runnerForm')
 
+            # Add silk URL extraction
+            runners[horse_id]['silk_url'] = get_silks_url(horse)
+
             try:
                 runners[horse_id]['trainer_rtf'] = find(horse, 'span', 'RC-cardPage-runnerTrainer-rtf')
             except TypeError:
@@ -561,7 +582,7 @@ def main():
     output_file = f'{output_dir}/{date}.json'
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write(dumps(races, option=OPT_NON_STR_KEYS).decode('utf-8'))
-    
+
     print(f"Racing data saved to {os.path.abspath(output_file)}")
 
 

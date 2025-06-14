@@ -62,18 +62,23 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
+        console.log("Login attempt:", { username, password }); // Add this
         const user = await storage.getUserByUsername(username);
-        if (!user || !(await comparePasswords(password, user.password))) {
+        console.log("Found user:", user); // Add this
+
+        if (!user || password !== user.password) {
+          console.log("Login failed - wrong credentials"); // Add this
           return done(null, false);
         } else {
+          console.log("Login successful"); // Add this
           return done(null, user);
         }
       } catch (error) {
+        console.log("Login error:", error); // Add this
         return done(error);
       }
     }),
   );
-
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: number, done) => {
     try {
@@ -118,7 +123,10 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", passport.authenticate("local"), (req, res) => {
+  app.post("/api/login", (req, res, next) => {
+    console.log("Login request body:", req.body); // Add this line
+    passport.authenticate("local")(req, res, next);
+  }, (req, res) => {
     const user = req.user as SelectUser;
     res.status(200).json({
       id: user.id,
@@ -153,3 +161,4 @@ export function isAuthenticated(req: any, res: any, next: any) {
   }
   res.status(401).json({ message: "Unauthorized" });
 }
+

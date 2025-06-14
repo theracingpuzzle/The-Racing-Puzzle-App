@@ -118,10 +118,10 @@ export class MemStorage implements IStorage {
     // Users
     const user1: User = {
       id: this.currentId++,
-      username: "johndoe",
-      email: "john@example.com",
-      password: "hashedpassword",
-      initials: "JD",
+      username: "test",
+      email: "test@example.com", 
+      password: "test123",
+      initials: "TE",
       createdAt: new Date(),
     };
     this.users.set(user1.id, user1);
@@ -1238,4 +1238,4 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();

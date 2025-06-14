@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Crown, Star, Zap } from "lucide-react";
+import { Check, Crown, Star, Zap, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 const plans = [
@@ -24,6 +24,7 @@ const plans = [
     current: true,
     cta: "Current Plan",
     icon: Star,
+    priceId: null, // No Stripe price ID for free plan
   },
   {
     name: "Pro",
@@ -42,6 +43,7 @@ const plans = [
     popular: true,
     cta: "Upgrade to Pro",
     icon: Crown,
+    priceId: "price_pro_monthly", // Replace with your actual Stripe price ID
   },
   {
     name: "Elite",
@@ -59,17 +61,62 @@ const plans = [
     ],
     cta: "Go Elite",
     icon: Zap,
+    priceId: "price_elite_monthly", // Replace with your actual Stripe price ID
   },
 ];
 
 export default function Subscriptions() {
   const { user } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleUpgrade = (planName: string) => {
+  const handleUpgrade = async (planName: string, priceId: string | null) => {
+    if (!priceId) return; // Free plan or no price ID
+
     setSelectedPlan(planName);
-    // TODO: Integrate with payment processor (Stripe, etc.)
-    console.log(`Upgrading to ${planName} plan`);
+    setLoading(true);
+
+    try {
+      // Call your API to create Stripe checkout session
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}` // Your auth token
+        },
+        body: JSON.stringify({ 
+          priceId,
+          planName,
+          userId: user?.id 
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create checkout session');
+      }
+
+      const { sessionId } = await response.json();
+
+      // Redirect to Stripe Checkout
+      // Note: In a real implementation, you'd import Stripe here
+      // const stripe = await loadStripe(process.env.REACT_APP_STRIPE_PUBLIC_KEY);
+      // const { error } = await stripe.redirectToCheckout({ sessionId });
+
+      // For now, we'll just redirect to a payment URL
+      window.location.href = `/payment?session=${sessionId}&plan=${planName}`;
+
+    } catch (error) {
+      console.error('Error creating checkout session:', error);
+      alert('Sorry, there was an error processing your request. Please try again.');
+    } finally {
+      setLoading(false);
+      setSelectedPlan(null);
+    }
+  };
+
+  const handleManageBilling = () => {
+    // Redirect to Stripe customer portal
+    window.open('/api/customer-portal', '_blank');
   };
 
   return (
@@ -83,12 +130,32 @@ export default function Subscriptions() {
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
             Unlock advanced analytics, unlimited tracking, and professional insights to maximize your betting success
           </p>
+
+          {/* Current subscription status */}
+          {user?.isPremium && (
+            <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg inline-block">
+              <p className="text-green-700 dark:text-green-300 font-medium">
+                ✅ You have an active premium subscription
+              </p>
+              <Button 
+                onClick={handleManageBilling}
+                variant="outline" 
+                size="sm" 
+                className="mt-2"
+              >
+                Manage Billing
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-3 gap-8 mb-12">
           {plans.map((plan) => {
             const Icon = plan.icon;
+            const isCurrentUserPlan = plan.current || (user?.subscriptionType === plan.name.toLowerCase());
+            const isUpgrading = selectedPlan === plan.name && loading;
+
             return (
               <Card
                 key={plan.name}
@@ -96,7 +163,7 @@ export default function Subscriptions() {
                   plan.popular
                     ? "border-2 border-racing-blue shadow-xl scale-105"
                     : "border border-gray-200 dark:border-gray-700"
-                } ${plan.current ? "bg-gray-50 dark:bg-gray-800" : "bg-white dark:bg-gray-800"}`}
+                } ${isCurrentUserPlan ? "bg-gray-50 dark:bg-gray-800" : "bg-white dark:bg-gray-800"}`}
               >
                 {plan.popular && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -110,11 +177,11 @@ export default function Subscriptions() {
                   <div className="mx-auto w-12 h-12 bg-racing-blue/10 rounded-full flex items-center justify-center mb-4">
                     <Icon className="h-6 w-6 text-racing-blue" />
                   </div>
-                  
+
                   <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                     {plan.name}
                   </CardTitle>
-                  
+
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="text-4xl font-bold text-gray-900 dark:text-gray-100">
                       {plan.price}
@@ -125,7 +192,7 @@ export default function Subscriptions() {
                       </span>
                     )}
                   </div>
-                  
+
                   <CardDescription className="text-gray-600 dark:text-gray-400">
                     {plan.description}
                   </CardDescription>
@@ -159,17 +226,26 @@ export default function Subscriptions() {
                   )}
 
                   <Button
-                    onClick={() => handleUpgrade(plan.name)}
-                    disabled={plan.current}
+                    onClick={() => handleUpgrade(plan.name, plan.priceId)}
+                    disabled={isCurrentUserPlan || loading}
                     className={`w-full mt-6 ${
                       plan.popular
                         ? "bg-racing-blue hover:bg-racing-blue/90"
-                        : plan.current
+                        : isCurrentUserPlan
                         ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                         : "bg-gray-800 hover:bg-gray-700 text-white"
                     }`}
                   >
-                    {plan.current ? "Current Plan" : plan.cta}
+                    {isUpgrading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Processing...
+                      </>
+                    ) : isCurrentUserPlan ? (
+                      "Current Plan"
+                    ) : (
+                      plan.cta
+                    )}
                   </Button>
                 </CardContent>
               </Card>
@@ -197,7 +273,7 @@ export default function Subscriptions() {
                   Get detailed insights into your betting patterns, success rates, and profitability trends
                 </p>
               </div>
-              
+
               <div>
                 <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Crown className="h-8 w-8 text-green-600" />
@@ -209,7 +285,7 @@ export default function Subscriptions() {
                   Track as many horses as you want with detailed notes and performance history
                 </p>
               </div>
-              
+
               <div>
                 <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Zap className="h-8 w-8 text-purple-600" />
@@ -224,6 +300,13 @@ export default function Subscriptions() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Security Notice */}
+        <div className="mt-8 text-center">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            🔒 Payments are securely processed by Stripe. Your payment information is never stored on our servers.
+          </p>
+        </div>
       </div>
     </div>
   );

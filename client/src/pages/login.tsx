@@ -5,7 +5,13 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Target, Eye, EyeOff } from "lucide-react";
@@ -57,25 +63,43 @@ export default function Login() {
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-6">
               <div className="w-16 h-16 bg-slate-900 rounded-2xl p-4 shadow-lg">
-                <img src={logoImage} alt="Logo" className="w-full h-full object-contain filter brightness-0 invert" />
+                <img
+                  src={logoImage}
+                  alt="Logo"
+                  className="w-full h-full object-contain filter brightness-0 invert"
+                />
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">The Racing Puzzle</h1>
-            <p className="text-slate-600">Professional Racing Analytics Platform</p>
+            <h1 className="text-3xl font-bold text-slate-900 mb-2">
+              The Racing Puzzle
+            </h1>
+            <p className="text-slate-600">
+              Professional Racing Analytics Platform
+            </p>
           </div>
 
           {/* Login Card */}
           <Card className="border-0 shadow-xl">
             <CardHeader className="pb-6">
-              <CardTitle className="text-2xl font-bold text-slate-900">Welcome Back</CardTitle>
+              <CardTitle className="text-2xl font-bold text-slate-900">
+                Welcome Back
+              </CardTitle>
               <CardDescription className="text-slate-600">
                 Sign in to access your racing analytics dashboard
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-slate-700 font-medium">Username</Label>
+                  <Label
+                    htmlFor="username"
+                    className="text-slate-700 font-medium"
+                  >
+                    Username
+                  </Label>
                   <Input
                     id="username"
                     {...form.register("username")}
@@ -90,7 +114,12 @@ export default function Login() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
+                  <Label
+                    htmlFor="password"
+                    className="text-slate-700 font-medium"
+                  >
+                    Password
+                  </Label>
                   <div className="relative">
                     <Input
                       id="password"
@@ -104,7 +133,11 @@ export default function Login() {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700"
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                   {form.formState.errors.password && (
@@ -116,17 +149,23 @@ export default function Login() {
 
                 <div className="flex items-center justify-between text-sm">
                   <label className="flex items-center space-x-2 cursor-pointer">
-                    <input type="checkbox" className="rounded border-slate-300 text-slate-600 focus:ring-slate-500" />
+                    <input
+                      type="checkbox"
+                      className="rounded border-slate-300 text-slate-600 focus:ring-slate-500"
+                    />
                     <span className="text-slate-600">Remember me</span>
                   </label>
-                  <Link href="/forgot-password" className="text-slate-600 hover:text-slate-900 hover:underline">
+                  <Link
+                    href="/forgot-password"
+                    className="text-slate-600 hover:text-slate-900 hover:underline"
+                  >
                     Forgot password?
                   </Link>
                 </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white font-medium" 
+                <Button
+                  type="submit"
+                  className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white font-medium"
                   disabled={isLoginPending}
                 >
                   {isLoginPending ? (
@@ -146,7 +185,10 @@ export default function Login() {
               <div className="mt-8 text-center">
                 <p className="text-slate-600">
                   Don't have an account?{" "}
-                  <Link href="/register" className="text-slate-900 font-medium hover:underline">
+                  <Link
+                    href="/register"
+                    className="text-slate-900 font-medium hover:underline"
+                  >
                     Create one here
                   </Link>
                 </p>
@@ -154,10 +196,22 @@ export default function Login() {
 
               {/* Demo credentials */}
               <div className="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <p className="text-xs text-slate-600 mb-2 font-medium">Demo Credentials:</p>
+                <p className="text-xs text-slate-600 mb-2 font-medium">
+                  Demo Credentials:
+                </p>
                 <div className="text-xs text-slate-500 space-y-1">
-                  <p>Username: <span className="font-mono bg-white px-1 rounded">demo</span></p>
-                  <p>Password: <span className="font-mono bg-white px-1 rounded">password</span></p>
+                  <p>
+                    Username:{" "}
+                    <span className="font-mono bg-white px-1 rounded">
+                      test
+                    </span>
+                  </p>
+                  <p>
+                    Password:{" "}
+                    <span className="font-mono bg-white px-1 rounded">
+                      test123
+                    </span>
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -168,11 +222,11 @@ export default function Login() {
       {/* Right side - Racing themed visual */}
       <div className="hidden lg:flex flex-1 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
         {/* Subtle puzzle pattern background */}
-        <div 
+        <div
           className="absolute inset-0 opacity-10"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.3'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='50' cy='50' r='3'/%3E%3Ccircle cx='10' cy='50' r='2'/%3E%3Ccircle cx='50' cy='10' r='3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-            backgroundSize: '60px 60px'
+            backgroundSize: "60px 60px",
           }}
         />
 
@@ -185,22 +239,29 @@ export default function Login() {
               <span className="text-slate-400">Analytics</span>
             </h2>
             <p className="text-xl text-slate-300 mb-8 leading-relaxed">
-              Access professional-grade racing data, advanced analytics, and predictive insights to stay ahead of the competition.
+              Access professional-grade racing data, advanced analytics, and
+              predictive insights to stay ahead of the competition.
             </p>
 
             {/* Feature highlights */}
             <div className="space-y-4">
               <div className="flex items-center space-x-3">
                 <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                <span className="text-slate-300">Real-time race data and statistics</span>
+                <span className="text-slate-300">
+                  Real-time race data and statistics
+                </span>
               </div>
               <div className="flex items-center space-x-3">
                 <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                <span className="text-slate-300">Advanced predictive modeling</span>
+                <span className="text-slate-300">
+                  Advanced predictive modeling
+                </span>
               </div>
               <div className="flex items-center space-x-3">
                 <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                <span className="text-slate-300">Professional analytics dashboard</span>
+                <span className="text-slate-300">
+                  Professional analytics dashboard
+                </span>
               </div>
             </div>
           </div>
