@@ -1,0 +1,110 @@
+# Horse Racing Tracker Application
+
+## Overview
+
+This is a full-stack horse racing tracking and betting application built with React, Express, TypeScript, and PostgreSQL. The application allows users to track horses, place bets, view race cards, participate in leagues, and analyze their betting performance with detailed statistics.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Bundler**: Vite for development and production builds
+- **Routing**: Wouter for client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **UI Components**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Forms**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js 20 with TypeScript
+- **Framework**: Express.js
+- **Database ORM**: Drizzle ORM with PostgreSQL
+- **Authentication**: Passport.js with local strategy and session management
+- **Password Hashing**: Scrypt for secure password storage
+- **Session Storage**: PostgreSQL session store
+
+### Data Flow
+1. **Authentication Flow**: Users authenticate via username/password, sessions stored in PostgreSQL
+2. **Racing Data Flow**: External racing data scraped via Python scripts, stored in database, served via REST API
+3. **Real-time Updates**: Scheduled data fetching at 6:00 AM daily via background scheduler
+4. **Betting Flow**: Users place bets on race entries, track outcomes, analyze performance
+
+## Key Components
+
+### Database Schema
+- **Users**: User accounts with authentication credentials
+- **Courses**: Racing venues and locations
+- **Races**: Individual race events with timing and conditions
+- **Horses**: Horse information including age, weight, and form
+- **Jockeys/Trainers**: Professional connections and statistics
+- **Race Entries**: Horse participation in specific races
+- **Bets**: User betting records with outcomes and statistics
+- **Tracked Horses**: User's watched horses with notes
+- **Leagues**: Private betting competitions between users
+
+### Authentication System
+- Local username/password authentication
+- Session-based authentication with PostgreSQL storage
+- Password security using Node.js crypto scrypt
+- Protected routes and middleware
+
+### Racing Data Management
+- Python-based web scraping system for race data
+- Daily automated data fetching scheduler
+- JSON-based data exchange format
+- Import system for historical and current race data
+
+### User Features
+- **Racing Cards**: View today's races with runner details
+- **Horse Tracking**: Monitor favorite horses with personal notes
+- **Bet Recording**: Track betting history with profit/loss analysis
+- **Statistics**: Comprehensive performance analytics
+- **Leagues**: Private competitions with leaderboards
+
+## External Dependencies
+
+### Core Dependencies
+- **Database**: Neon PostgreSQL (serverless)
+- **UI Library**: Radix UI components
+- **Form Validation**: Zod schema validation
+- **Date Handling**: date-fns for date manipulation
+- **HTTP Client**: TanStack Query for API requests
+
+### Development Tools
+- **Build System**: Vite with React plugin
+- **Type Checking**: TypeScript with strict configuration
+- **Database Migrations**: Drizzle Kit for schema management
+- **CSS Framework**: Tailwind CSS with PostCSS
+
+### Python Dependencies
+- **Web Scraping**: lxml, aiohttp, requests
+- **Data Processing**: orjson for JSON handling
+- **Configuration**: tomli for TOML settings
+
+## Deployment Strategy
+
+### Replit Configuration
+- **Runtime**: Node.js 20, PostgreSQL 16, Python 3.11
+- **Build Command**: `npm run build` (Vite + esbuild)
+- **Start Command**: `npm run start` (production server)
+- **Development**: `npm run dev` (Vite dev server with HMR)
+
+### Environment Configuration
+- **Authentication**: JWT secrets and session configuration
+- **Database**: PostgreSQL connection via DATABASE_URL
+- **Feature Flags**: VITE_AUTH_ENABLED for preview mode
+- **Future Integrations**: Stripe payment processing prepared
+
+### Production Considerations
+- Autoscale deployment target configured
+- Static file serving from dist/public
+- PostgreSQL connection pooling
+- Session management with TTL
+- Error logging and monitoring
+
+## Changelog
+- June 24, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
