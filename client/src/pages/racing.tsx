@@ -645,7 +645,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
               </div>
             </div>
 
-{/* Only show header controls for non-runners views */}
+            {/* Only show header controls for non-runners views */}
             {currentView !== "runners" && (
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
                 <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
