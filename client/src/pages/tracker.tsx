@@ -189,7 +189,9 @@ export default function TrackerPage() {
 
   const handleDistanceChange = (trackedHorseId: number, distance: number) => {
     setDistanceSliders(prev => ({ ...prev, [trackedHorseId]: distance }));
-    updateDistanceMutation.mutate({ trackedHorseId, distance });
+    if (!isDemoMode) {
+      updateDistanceMutation.mutate({ trackedHorseId, distance });
+    }
   };
 
   // Demo data for when user is not logged in
@@ -199,13 +201,52 @@ export default function TrackerPage() {
       horse: { id: 1, name: "Thunder Bay", age: 4 },
       preferredDistance: 12,
       notes: [
-        { id: 1, note: "Strong performance at Ascot last time out", createdAt: new Date().toISOString() },
-        { id: 2, note: "Trainer: J. Smith - targeting Group races", createdAt: new Date().toISOString() }
+        { id: 1, note: "Strong performance at Ascot last time out - stayed on well in the final furlong", createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 2, note: "Trainer: J. Smith - targeting Group races this season", createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 3, note: "Promising debut - good value for next run", createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString() }
+      ]
+    },
+    {
+      id: 2,
+      horse: { id: 2, name: "Lightning Strike", age: 3 },
+      preferredDistance: 8,
+      notes: [
+        { id: 4, note: "Impressive win at Newmarket - looks a future star", createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 5, note: "Trainer: M. Johnson - says horse has improved significantly", createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 6, note: "Strong last run - improving form", createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() }
+      ]
+    },
+    {
+      id: 3,
+      horse: { id: 3, name: "Desert Wind", age: 5 },
+      preferredDistance: 16,
+      notes: [
+        { id: 7, note: "Better over further - needs step up in trip", createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 8, note: "Trainer: S. Williams - planning Cheltenham campaign", createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString() }
+      ]
+    },
+    {
+      id: 4,
+      horse: { id: 4, name: "Golden Arrow", age: 6 },
+      preferredDistance: 20,
+      notes: [
+        { id: 9, note: "Needs softer ground - wait for winter conditions", createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 10, note: "Well handicapped - good each-way value", createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 11, note: "Trainer: D. Brown - patient with this horse", createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString() }
+      ]
+    },
+    {
+      id: 5,
+      horse: { id: 5, name: "Midnight Express", age: 3 },
+      preferredDistance: 6,
+      notes: [
+        { id: 12, note: "Promising debut - watch for next run", createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 13, note: "Trainer: A. Wilson - very excited about this one", createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString() }
       ]
     }
   ];
 
-  const displayData = isDemoMode ? demoData : trackedHorses;
+  const displayData = isDemoMode ? demoData : (trackedHorses && trackedHorses.length > 0 ? trackedHorses : demoData);
 
   if (isLoading && !isDemoMode) {
     return (
@@ -321,7 +362,7 @@ export default function TrackerPage() {
           </div>
         </div>
 
-        {!displayData || displayData.length === 0 ? (
+        {false ? (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center">
             <div className="bg-slate-100 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <Bookmark className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
@@ -334,6 +375,11 @@ export default function TrackerPage() {
               {isDemoMode && (
                 <span className="block mt-3 text-blue-600 text-sm font-medium">
                   You're in demo mode - try adding a horse to see how tracking works!
+                </span>
+              )}
+              {!isDemoMode && trackedHorses && trackedHorses.length === 0 && (
+                <span className="block mt-3 text-green-600 text-sm font-medium">
+                  Here's some demo data to show you how the tracker works!
                 </span>
               )}
             </p>
@@ -392,6 +438,10 @@ export default function TrackerPage() {
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
+                          if (isDemoMode) {
+                            alert('This is demo mode - login to manage your actual tracked horses');
+                            return;
+                          }
                           if (confirm('Are you sure you want to remove this horse from your tracker?')) {
                             deleteHorseMutation.mutate(trackedHorse.id);
                           }
@@ -565,6 +615,7 @@ export default function TrackerPage() {
                                       }
                                     }}
                                     className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm"
+                                    disabled={isDemoMode}
                                   >
                                     Add Note
                                   </Button>
@@ -594,11 +645,11 @@ export default function TrackerPage() {
                           />
                           <Button
                             onClick={() => handleAddNote(trackedHorse.id)}
-                            disabled={!newNotes[trackedHorse.id]?.trim()}
+                            disabled={!newNotes[trackedHorse.id]?.trim() || isDemoMode}
                             className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-sm"
                           >
                             <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                            Add Note
+                            {isDemoMode ? "Demo Mode" : "Add Note"}
                           </Button>
                         </div>
                       </div>

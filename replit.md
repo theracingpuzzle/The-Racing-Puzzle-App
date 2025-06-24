@@ -103,7 +103,9 @@ This is a full-stack horse racing tracking and betting application built with Re
 - Error logging and monitoring
 
 ## Changelog
-- June 24, 2025. Initial setup
+- June 24, 2025: Initial setup
+- June 24, 2025: Fixed JSX syntax errors in tracker page and implemented full horse tracking functionality with mobile-responsive design
+- June 24, 2025: Added comprehensive demo data with 5 sample horses showcasing optimal distance tools, notes history, and quick comments
 
 ## User Preferences
 
