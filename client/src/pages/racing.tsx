@@ -909,8 +909,8 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                         {runner.jockeyStats.last_14_wins_pct}
                                                       </span>
                                                     )}
-                                                    <span className="hidden sm:inline">•</span>
-                                                    <span className="hidden sm:inline truncate">{runner.trainer}</span>
+                                                    <span>•</span>
+                                                    <span className="font-medium truncate">{runner.trainer}</span>
                                                     {runner.trainer14Days?.percent && (
                                                       <span className="hidden sm:inline text-orange-600 font-medium">
                                                         {runner.trainer14Days.percent}%
