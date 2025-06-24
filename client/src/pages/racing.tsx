@@ -536,10 +536,19 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         };
 
         const addToShortlist = (runnerId) => {
+        console.log("Shortlist action for runner:", runnerId, "Current shortlist:", shortlistedHorses);
         if (shortlistedHorses.includes(runnerId)) {
-        setShortlistedHorses(shortlistedHorses.filter(id => id !== runnerId));
+        setShortlistedHorses(prev => {
+          const updated = prev.filter(id => id !== runnerId);
+          console.log("Removed from shortlist, new list:", updated);
+          return updated;
+        });
         } else {
-        setShortlistedHorses([...shortlistedHorses, runnerId]);
+        setShortlistedHorses(prev => {
+          const updated = [...prev, runnerId];
+          console.log("Added to shortlist, new list:", updated);
+          return updated;
+        });
         }
         };
 
@@ -609,8 +618,21 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         const runners = (selectedRace && runnersData[selectedRace.id]) ? runnersData[selectedRace.id] : [];
 
         const displayedRunners = showShortlistOnly 
-        ? runners.filter(runner => shortlistedHorses.includes(runner.id))
+        ? runners.filter(runner => {
+            const isShortlisted = shortlistedHorses.includes(runner.id);
+            if (isShortlisted) {
+              console.log("Shortlisted runner found:", runner.name, runner.id);
+            }
+            return isShortlisted;
+          })
         : runners;
+        
+        console.log("Display state:", {
+          showShortlistOnly,
+          totalRunners: runners.length,
+          shortlistedIds: shortlistedHorses,
+          displayedCount: displayedRunners.length
+        });
 
         const currentRunner = displayedRunners[currentRunnerIndex];
         const totalStake = selections.reduce((sum, s) => sum + s.stake, 0);
@@ -808,7 +830,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                         
                                         {/* Race Title */}
                                         <div className="flex-1 min-w-0">
-                                          <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
+                                          <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
                                             {selectedRace?.name}
                                           </h1>
                                           <div className="flex items-center flex-wrap gap-2 text-xs text-slate-500 mt-1">
