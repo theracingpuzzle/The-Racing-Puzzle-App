@@ -514,7 +514,28 @@ export default function Leagues() {
   }
 
   return (
-    <div className="pb-20">
+    <div className="pb-20 relative">
+      {/* Coming Soon Overlay */}
+      <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div className="text-center p-8 max-w-md mx-auto">
+          <div className="mb-6">
+            <Trophy className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
+            <h2 className="text-3xl font-bold text-slate-900 mb-2">Coming Soon</h2>
+            <p className="text-lg text-slate-600 mb-4">
+              Leagues feature is being perfected
+            </p>
+            <p className="text-sm text-slate-500">
+              Create private competitions with friends, track performance, and compete for bragging rights. This feature will be available in the next update.
+            </p>
+          </div>
+          <div className="bg-slate-100 rounded-lg p-4">
+            <p className="text-xs text-slate-500 font-medium">
+              Stay tuned for the full leagues experience!
+            </p>
+          </div>
+        </div>
+      </div>
+      
       <main className="p-4">
         {/* Action Buttons */}
         <div className="flex space-x-3 mb-6">

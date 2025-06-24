@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
 import { 
   ArrowLeft,
+  ArrowRight,
   Star,
   Clock,
   Users,
