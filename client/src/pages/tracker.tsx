@@ -879,24 +879,9 @@ export default function Tracker() {
                           </div>
 
                           {/* Distance markers positioned to match slider */}
-<div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 px-2 relative h-4">
-                            {/* Comprehensive racing distances */}
-                            {[
-                              { value: 5, label: "5f" },
-                              { value: 6, label: "6f" },
-                              { value: 7, label: "7f" },
-                              { value: 8, label: "1m" },
-                              { value: 10, label: "1m2f" },
-                              { value: 12, label: "1m4f" },
-                              { value: 14, label: "1m6f" },
-                              { value: 16, label: "2m" },
-                              { value: 18, label: "2m2f" },
-                              { value: 20, label: "2m4f" },
-                              { value: 22, label: "2m6f" },
-                              { value: 24, label: "3m" },
-                              { value: 28, label: "3m+" }
-                            ].map(distance => (
-                              <span 
+                          <div className="relative text-xs text-slate-500 h-6">
+                            {DISTANCE_RANGES.filter((_, index) => index % 2 === 0).map((distance) => (
+                              <span
                                 key={distance.value}
                                 className="absolute transform -translate-x-1/2 text-xs whitespace-nowrap"
                                 style={{
