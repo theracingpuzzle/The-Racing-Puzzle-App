@@ -638,12 +638,28 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-              <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
-                <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-              </button>
+{/* Only show header controls for non-runners views */}
+            {currentView !== "runners" && (
+              <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+                <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
+                  <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+                </button>
 
-              {selections.length > 0 && (
+                {selections.length > 0 && (
+                  <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
+                    <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Betslip</span>
+                    <span className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-red-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">
+                      {selections.length}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+            
+            {/* Show only betslip for runners view */}
+            {currentView === "runners" && selections.length > 0 && (
+              <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
                 <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
                   <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
                   <span className="hidden sm:inline">Betslip</span>
@@ -651,8 +667,8 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                     {selections.length}
                   </span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
         </div>
@@ -779,44 +795,66 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                 {/* Race Title and Controls */}
                                 <div className="bg-white border-b border-slate-200 px-4 py-3">
                                   <div className="space-y-3">
-                                    {/* Race Title Row */}
+                                    {/* Main Control Row */}
                                     <div className="flex items-center justify-between">
-                                      <div className="flex-1 min-w-0">
-                                        <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                                          {selectedRace?.name}
-                                        </h1>
-                                        <div className="flex items-center flex-wrap gap-1 text-xs text-slate-500 mt-1">
-                                          <span className="font-medium">{selectedRace?.time}</span>
-                                          <span>•</span>
-                                          <span>{selectedRace?.distance}</span>
-                                          <span>•</span>
-                                          <span>{selectedRace?.raceClass}</span>
-                                          <span>•</span>
-                                          <span>{selectedRace?.ground}</span>
+                                      <div className="flex items-center space-x-3">
+                                        {/* Back Button */}
+                                        <button
+                                          onClick={() => setCurrentView("races")}
+                                          className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                        >
+                                          <ArrowLeft className="h-4 w-4 text-slate-600" />
+                                        </button>
+                                        
+                                        {/* Race Title */}
+                                        <div className="flex-1 min-w-0">
+                                          <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                                            {selectedRace?.name}
+                                          </h1>
+                                          <div className="flex items-center flex-wrap gap-1 text-xs text-slate-500 mt-1">
+                                            <span className="font-medium">{selectedRace?.time}</span>
+                                            <span>•</span>
+                                            <span>{selectedRace?.distance}</span>
+                                            <span>•</span>
+                                            <span>{selectedRace?.raceClass}</span>
+                                            <span>•</span>
+                                            <span>{selectedRace?.ground}</span>
+                                          </div>
                                         </div>
                                       </div>
                                       
-                                      <div className="flex bg-slate-100 rounded-lg p-1 ml-4">
-                                        <button
-                                          onClick={() => setViewMode("table")}
-                                          className={`p-2 rounded-md transition-all ${
-                                            viewMode === "table"
-                                              ? "bg-white shadow-sm text-blue-600"
-                                              : "text-slate-500 hover:text-slate-700"
-                                          }`}
+                                      <div className="flex items-center space-x-2">
+                                        {/* Add Button */}
+                                        <button 
+                                          onClick={() => setShowManualBetModal(true)} 
+                                          className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
                                         >
-                                          <List className="h-4 w-4" />
+                                          <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
                                         </button>
-                                        <button
-                                          onClick={() => setViewMode("card")}
-                                          className={`p-2 rounded-md transition-all ${
-                                            viewMode === "card"
-                                              ? "bg-white shadow-sm text-blue-600"
-                                              : "text-slate-500 hover:text-slate-700"
-                                          }`}
-                                        >
-                                          <Grid className="h-4 w-4" />
-                                        </button>
+                                        
+                                        {/* View Toggle */}
+                                        <div className="flex bg-slate-100 rounded-lg p-1">
+                                          <button
+                                            onClick={() => setViewMode("table")}
+                                            className={`p-2 rounded-md transition-all ${
+                                              viewMode === "table"
+                                                ? "bg-white shadow-sm text-blue-600"
+                                                : "text-slate-500 hover:text-slate-700"
+                                            }`}
+                                          >
+                                            <List className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => setViewMode("card")}
+                                            className={`p-2 rounded-md transition-all ${
+                                              viewMode === "card"
+                                                ? "bg-white shadow-sm text-blue-600"
+                                                : "text-slate-500 hover:text-slate-700"
+                                            }`}
+                                          >
+                                            <Grid className="h-4 w-4" />
+                                          </button>
+                                        </div>
                                       </div>
                                     </div>
 
