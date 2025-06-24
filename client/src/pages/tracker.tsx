@@ -688,31 +688,33 @@ export default function Tracker() {
                         <div className="text-xl font-bold text-slate-900 mb-1">
                           {trackedHorse.horse.name}
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-600">
-                          <div className="flex items-center space-x-2">
-                            <span className="font-medium text-slate-500">Trainer:</span>
-                            <span className="text-slate-700 font-medium">
-                              {(() => {
-                                if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
-                                  for (const note of trackedHorse.horseNotes) {
-                                    const trainerMatch = note.note.match(/Trainer:\s*([^\n]+)/i);
-                                    if (trainerMatch) {
-                                      return trainerMatch[1].trim();
+                        <div className="space-y-2 text-sm text-slate-600">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-1 sm:space-y-0">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-medium text-slate-500">Trainer:</span>
+                              <span className="text-slate-700 font-medium">
+                                {(() => {
+                                  if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
+                                    for (const note of trackedHorse.horseNotes) {
+                                      const trainerMatch = note.note.match(/Trainer:\s*([^\n]+)/i);
+                                      if (trainerMatch) {
+                                        return trainerMatch[1].trim();
+                                      }
                                     }
                                   }
-                                }
-                                return 'Not specified';
-                              })()}
-                            </span>
-                          </div>
-                          {trackedHorse.preferredDistance && (
-                            <div className="flex items-center space-x-2">
-                              <span className="font-medium text-slate-500">Distance:</span>
-                              <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-md text-xs font-semibold">
-                                {getDistanceLabel(trackedHorse.preferredDistance).label}
+                                  return 'Not specified';
+                                })()}
                               </span>
                             </div>
-                          )}
+                            {trackedHorse.preferredDistance && (
+                              <div className="flex items-center space-x-2">
+                                <span className="font-medium text-slate-500">Distance:</span>
+                                <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-md text-xs font-semibold">
+                                  {getDistanceLabel(trackedHorse.preferredDistance).label}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                           <div className="flex items-center space-x-2">
                             <span className="font-medium text-slate-500">Tracked:</span>
                             <span className="text-slate-700">
@@ -740,11 +742,11 @@ export default function Tracker() {
 
                   {/* Expanded Content */}
                   {isExpanded && (
-                    <div className="border-t border-slate-200 bg-slate-50 p-6 space-y-6 rounded-b-xl">
+                    <div className="border-t border-slate-200 bg-slate-50 p-4 sm:p-6 space-y-4 sm:space-y-6 rounded-b-xl">
 
                       {/* Distance Preference Slider */}
-                      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
-                        <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                      <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                        <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center">
                           🎯 Optimal Distance
                         </h4>
 
@@ -833,16 +835,16 @@ export default function Tracker() {
 
                       {/* Notes Timeline */}
                       {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
-                        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
-                          <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                          <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
                             📝 Notes Timeline
                           </h4>
-                          <div className="space-y-3">
+                          <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-80 overflow-y-auto">
                             {trackedHorse.notes
                               .filter(note => !note.note.toLowerCase().includes('trainer:'))
                               .map((note, index) => (
-                              <div key={note.id || index} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                                <div className="text-sm text-slate-700 mb-2">
+                              <div key={note.id || index} className="bg-slate-50 rounded-lg p-3 sm:p-4 border border-slate-200">
+                                <div className="text-sm text-slate-700 mb-2 leading-relaxed">
                                   {note.note}
                                 </div>
                                 <div className="text-xs text-slate-500">
@@ -855,15 +857,15 @@ export default function Tracker() {
                       )}
 
                       {/* Add Note Section */}
-                      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
-                        <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
-                          <MessageSquare className="h-5 w-5 mr-2 text-blue-600" />
+                      <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                        <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
+                          <MessageSquare className="h-4 sm:h-5 w-4 sm:w-5 mr-2 text-blue-600" />
                           Add Note
                         </h4>
 
                         {/* Quick Comment Section */}
                         {quickCommentHorse === trackedHorse.id ? (
-                          <div className="space-y-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                          <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6 p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
                             <div className="flex items-center justify-between">
                               <h5 className="text-sm font-medium text-blue-900">
                                 Quick Comments
@@ -876,16 +878,17 @@ export default function Tracker() {
                                   setSelectedQuickComment("");
                                   setQuickCommentText("");
                                 }}
-                                className="text-blue-600 hover:text-blue-800"
+                                className="text-blue-600 hover:text-blue-800 p-1"
                               >
                                 Cancel
                               </Button>
                             </div>
 
-                            <div className="space-y-4">
+                            {/* Mobile-optimized quick comments */}
+                            <div className="space-y-3 max-h-64 overflow-y-auto">
                               {QUICK_COMMENTS.map((category) => (
                                 <div key={category.category}>
-                                  <h6 className="text-sm font-medium text-blue-800 mb-2">
+                                  <h6 className="text-xs sm:text-sm font-medium text-blue-800 mb-2 sticky top-0 bg-blue-50 py-1">
                                     {category.category}
                                   </h6>
                                   <div className="grid grid-cols-1 gap-2">
@@ -893,7 +896,7 @@ export default function Tracker() {
                                       <button
                                         key={option}
                                         onClick={() => setSelectedQuickComment(option)}
-                                        className={`text-left text-sm p-3 rounded-lg border transition-colors ${
+                                        className={`text-left text-xs sm:text-sm p-2 sm:p-3 rounded-lg border transition-colors ${
                                           selectedQuickComment === option
                                             ? "bg-blue-200 border-blue-300 text-blue-900"
                                             : "bg-white border-slate-200 text-slate-700 hover:bg-blue-50"
@@ -909,14 +912,14 @@ export default function Tracker() {
 
                             {selectedQuickComment && (
                               <div className="space-y-3">
-                                <div className="text-sm font-medium text-blue-900">
+                                <div className="text-xs sm:text-sm font-medium text-blue-900 p-2 bg-blue-100 rounded">
                                   Selected: "{selectedQuickComment}"
                                 </div>
                                 <Textarea
                                   placeholder="Add additional notes (optional)..."
                                   value={quickCommentText}
                                   onChange={(e) => setQuickCommentText(e.target.value)}
-                                  className="min-h-[80px] text-sm"
+                                  className="min-h-[60px] sm:min-h-[80px] text-sm"
                                 />
                               </div>
                             )}
@@ -925,41 +928,44 @@ export default function Tracker() {
                               <Button
                                 onClick={() => handleAddQuickComment(trackedHorse.id)}
                                 disabled={!selectedQuickComment || addNoteMutation.isPending}
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-2"
+                                size="sm"
                               >
-                                <MessageSquare className="h-4 w-4 mr-2" />
+                                <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                                 {addNoteMutation.isPending ? "Adding..." : "Add Comment"}
                               </Button>
                             </div>
                           </div>
                         ) : (
-                          <div className="mb-4">
+                          <div className="mb-3 sm:mb-4">
                             <Button
                               onClick={() => setQuickCommentHorse(trackedHorse.id)}
                               variant="outline"
-                              className="border-blue-200 text-blue-600 hover:bg-blue-50"
+                              className="border-blue-200 text-blue-600 hover:bg-blue-50 w-full sm:w-auto text-sm"
+                              size="sm"
                             >
-                              <Zap className="h-4 w-4 mr-2" />
+                              <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                               Quick Comment
                             </Button>
                           </div>
                         )}
 
                         {/* Regular Note Section */}
-                        <div className="flex space-x-3">
+                        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
                           <Textarea
                             placeholder="Add a custom note about this horse..."
                             value={newNotes[trackedHorse.id] || ""}
                             onChange={(e) => setNewNotes(prev => ({ ...prev, [trackedHorse.id]: e.target.value }))}
-                            className="flex-1 min-h-[80px]"
+                            className="flex-1 min-h-[60px] sm:min-h-[80px] text-sm"
                           />
                           <Button
                             onClick={() => handleAddNote(trackedHorse.id)}
                             disabled={!newNotes[trackedHorse.id]?.trim() || addNoteMutation.isPending}
-                            className="bg-blue-600 hover:bg-blue-700 text-white self-end"
+                            className="bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto sm:self-end text-sm"
+                            size="sm"
                           >
-                            <MessageSquare className="h-4 w-4 mr-2" />
-                            Add
+                            <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                            Add Note
                           </Button>
                         </div>
                       </div>
