@@ -506,38 +506,49 @@ export default function Tracker() {
   }
 
   return (
-    <div className="pb-20">
-      <main className="p-4">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-3">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-              Tracked Horses
-            </h2>
-            {isDemoMode && (
-              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                Demo Mode
-              </span>
-            )}
-          </div>
+    <div className="pb-20 bg-gradient-to-b from-slate-50 to-white min-h-screen">
+      <main className="p-4 max-w-6xl mx-auto">
+        {/* Header Section */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="bg-blue-100 p-3 rounded-lg">
+                <Bookmark className="h-6 w-6 text-blue-600" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">
+                  Horse Tracker
+                </h1>
+                <p className="text-slate-600 mt-1">
+                  Monitor your favorite horses and track their performance
+                </p>
+                {isDemoMode && (
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 mt-2">
+                    <Zap className="h-3 w-3 mr-1" />
+                    Demo Mode Active
+                  </span>
+                )}
+              </div>
+            </div>
 
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleDemoMode}
-              className="flex items-center space-x-1"
-            >
-              <Database className="h-4 w-4" />
-              <span>{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
-            </Button>
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleDemoMode}
+                className="flex items-center space-x-2 border-slate-200 hover:bg-slate-50"
+              >
+                <Database className="h-4 w-4" />
+                <span>{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
+              </Button>
 
-            <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-gold-accent hover:bg-orange-600 text-white">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Horse
-                </Button>
-              </DialogTrigger>
+              <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-md">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Horse
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>
@@ -622,38 +633,38 @@ export default function Tracker() {
         </div>
 
         {!displayData || displayData.length === 0 ? (
-          <Card className="p-8 text-center">
-            <CardContent>
-              <Bookmark className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                No Horses Tracked
-              </h3>
-              <p className="text-gray-500 dark:text-gray-400 mb-4">
-                Start tracking horses to get notifications about their race entries and add notes about their performance.
-                {isDemoMode && (
-                  <span className="block mt-2 text-blue-600 dark:text-blue-400 text-sm">
-                    You're in demo mode - try adding a horse to see how it works!
-                  </span>
-                )}
-              </p>
-              <Button 
-                className="bg-racing-blue hover:bg-blue-700 text-white"
-                onClick={() => setIsAddHorseOpen(true)}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Track Your First Horse
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+            <div className="bg-slate-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Bookmark className="h-10 w-10 text-slate-400" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900 mb-3">
+              No Horses Tracked Yet
+            </h3>
+            <p className="text-slate-600 mb-6 max-w-md mx-auto leading-relaxed">
+              Start building your stable by tracking horses you're interested in. Get notifications about race entries and keep detailed performance notes.
+              {isDemoMode && (
+                <span className="block mt-3 text-blue-600 text-sm font-medium">
+                  You're in demo mode - try adding a horse to see how tracking works!
+                </span>
+              )}
+            </p>
+            <Button 
+              className="bg-blue-600 hover:bg-blue-700 text-white shadow-md px-6 py-3"
+              onClick={() => setIsAddHorseOpen(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Track Your First Horse
+            </Button>
+          </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid gap-6">
             {displayData.map((trackedHorse) => {
               const isExpanded = expandedHorses.has(trackedHorse.id);
               return (
-                <div key={trackedHorse.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div key={trackedHorse.id} className="bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
                   {/* Horse Header */}
                   <div 
-                    className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer flex items-center justify-between"
+                    className="p-6 hover:bg-slate-50 cursor-pointer flex items-center justify-between rounded-t-xl transition-colors duration-150"
                     onClick={() => {
                       const newExpanded = new Set(expandedHorses);
                       if (isExpanded) {
@@ -664,51 +675,54 @@ export default function Tracker() {
                       setExpandedHorses(newExpanded);
                     }}
                   >
-                    <div className="flex items-center space-x-3">
-                      {isExpanded ? (
-                        <ChevronDown className="h-5 w-5 text-gray-400" />
-                      ) : (
-                        <ChevronRight className="h-5 w-5 text-gray-400" />
-                      )}
+                    <div className="flex items-center space-x-4">
+                      <div className="bg-blue-100 p-2 rounded-lg">
+                        {isExpanded ? (
+                          <ChevronDown className="h-5 w-5 text-blue-600" />
+                        ) : (
+                          <ChevronRight className="h-5 w-5 text-blue-600" />
+                        )}
+                      </div>
                       <div>
-                        <div className="text-lg font-medium text-gray-900 dark:text-gray-100">
+                        <div className="text-xl font-bold text-slate-900 mb-1">
                           {trackedHorse.horse.name}
                         </div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
-                          <div>
-                            <span className="font-medium">Trainer:</span>{" "}
-                            {(() => {
-                              if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
-                                for (const note of trackedHorse.horseNotes) {
-                                  const trainerMatch = note.note.match(/Trainer:\s*([^\n]+)/i);
-                                  if (trainerMatch) {
-                                    return trainerMatch[1].trim();
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-600">
+                          <div className="flex items-center space-x-2">
+                            <span className="font-medium text-slate-500">Trainer:</span>
+                            <span className="text-slate-700 font-medium">
+                              {(() => {
+                                if (Array.isArray(trackedHorse.horseNotes) && trackedHorse.horseNotes.length > 0) {
+                                  for (const note of trackedHorse.horseNotes) {
+                                    const trainerMatch = note.note.match(/Trainer:\s*([^\n]+)/i);
+                                    if (trainerMatch) {
+                                      return trainerMatch[1].trim();
+                                    }
                                   }
                                 }
-                              }
-                              return 'Not specified';
-                            })()}
+                                return 'Not specified';
+                              })()}
+                            </span>
                           </div>
                           {trackedHorse.preferredDistance && (
-                            <div>
-                              <span className="font-medium">Optimal Distance:</span>{" "}
-                              <span className="text-blue-600 dark:text-blue-400 font-medium">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-medium text-slate-500">Distance:</span>
+                              <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-md text-xs font-semibold">
                                 {getDistanceLabel(trackedHorse.preferredDistance).label}
-                              </span>
-                              <span className="text-xs ml-1">
-                                ({getDistanceLabel(trackedHorse.preferredDistance).description})
                               </span>
                             </div>
                           )}
-                          <div>
-                            <span className="font-medium">Date Tracked:</span>{" "}
-                            {formatDate(new Date(trackedHorse.createdAt))}
+                          <div className="flex items-center space-x-2">
+                            <span className="font-medium text-slate-500">Tracked:</span>
+                            <span className="text-slate-700">
+                              {formatDate(new Date(trackedHorse.createdAt))}
+                            </span>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -716,7 +730,7 @@ export default function Tracker() {
                           e.stopPropagation();
                           handleUntrackHorse(trackedHorse.id, trackedHorse.horse.name);
                         }}
-                        className="text-gray-400 hover:text-red-600"
+                        className="text-slate-400 hover:text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -725,26 +739,26 @@ export default function Tracker() {
 
                   {/* Expanded Content */}
                   {isExpanded && (
-                    <div className="border-t border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 p-6 space-y-6">
+                    <div className="border-t border-slate-200 bg-slate-50 p-6 space-y-6 rounded-b-xl">
 
                       {/* Distance Preference Slider */}
-                      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-600">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
+                      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+                        <h4 className="text-lg font-bold text-slate-900 mb-4 flex items-center">
                           🎯 Optimal Distance
                         </h4>
 
                         <div className="space-y-4">
                           {/* Current distance display */}
-                          <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                          <div className="text-center p-4 bg-blue-50 rounded-lg">
                             {(() => {
                               const currentDistance = distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12;
                               const distanceInfo = getDistanceLabel(currentDistance);
                               return (
                                 <div>
-                                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                                  <div className="text-2xl font-bold text-blue-600">
                                     {distanceInfo.label}
                                   </div>
-                                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                                  <div className="text-sm text-slate-600">
                                     {distanceInfo.description}
                                   </div>
                                 </div>
@@ -754,8 +768,8 @@ export default function Tracker() {
 
                           {/* Slider labels */}
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-600 dark:text-gray-400">Sprint</span>
-                            <span className="text-gray-600 dark:text-gray-400">Marathon</span>
+                            <span className="text-slate-600">Sprint</span>
+                            <span className="text-slate-600">Marathon</span>
                           </div>
 
                           {/* Slider */}
@@ -780,7 +794,7 @@ export default function Tracker() {
                                 setDistanceSliders(prev => ({ ...prev, [trackedHorse.id]: closest }));
                                 handleUpdateDistance(trackedHorse.id, closest);
                               }}
-                              className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                              className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer"
                             />
                           </div>
 
