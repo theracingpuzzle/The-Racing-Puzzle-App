@@ -751,24 +751,100 @@ export default function Tracker() {
                           🎯 Optimal Distance
                         </h4>
 
-                        <div className="space-y-4">
+                        <div className="space-y-4 sm:space-y-6">
                           {/* Current distance display */}
-                          <div className="text-center p-4 bg-blue-50 rounded-lg">
+                          <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
                             {(() => {
                               const currentDistance = distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12;
                               const distanceInfo = getDistanceLabel(currentDistance);
                               return (
                                 <div>
-                                  <div className="text-2xl font-bold text-blue-600">
+                                  <div className="text-xl sm:text-2xl font-bold text-blue-600">
                                     {distanceInfo.label}
                                   </div>
-                                  <div className="text-sm text-slate-600">
+                                  <div className="text-xs sm:text-sm text-slate-600">
                                     {distanceInfo.description}
                                   </div>
                                 </div>
                               );
                             })()}
                           </div>
+
+                          {/* Mobile-friendly distance buttons for easier selection */}
+                          <div className="block sm:hidden">
+                            <div className="grid grid-cols-3 gap-2 mb-4">
+                              {DISTANCE_RANGES.filter((_, index) => index % 2 === 0).map((distance) => {
+                                const isSelected = (distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12) === distance.value;
+                                return (
+                                  <button
+                                    key={distance.value}
+                                    onClick={() => {
+                                      setDistanceSliders(prev => ({ ...prev, [trackedHorse.id]: distance.value }));
+                                      handleUpdateDistance(trackedHorse.id, distance.value);
+                                    }}
+                                    className={`p-2 rounded-lg text-xs font-medium transition-colors ${
+                                      isSelected 
+                                        ? 'bg-blue-600 text-white' 
+                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }`}
+                                  >
+                                    <div>{distance.label}</div>
+                                    <div className="text-xs opacity-75">{distance.description}</div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Desktop slider */}
+                          <div className="hidden sm:block space-y-4">
+                            {/* Slider labels */}
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-slate-600">Sprint</span>
+                              <span className="text-slate-600">Marathon</span>
+                            </div>
+
+                            {/* Slider */}
+                            <div className="relative px-2">
+                              <input
+                                type="range"
+                                min="5"
+                                max="28"
+                                step="1"
+                                value={distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12}
+                                onChange={(e) => {
+                                  const newDistance = parseInt(e.target.value);
+                                  setDistanceSliders(prev => ({ ...prev, [trackedHorse.id]: newDistance }));
+                                }}
+                                onMouseUp={(e) => {
+                                  const newDistance = parseInt(e.currentTarget.value);
+                                  const validDistances = DISTANCE_RANGES.map(d => d.value);
+                                  const closest = validDistances.reduce((prev, curr) => 
+                                    Math.abs(curr - newDistance) < Math.abs(prev - newDistance) ? curr : prev
+                                  );
+                                  setDistanceSliders(prev => ({ ...prev, [trackedHorse.id]: closest }));
+                                  handleUpdateDistance(trackedHorse.id, closest);
+                                }}
+                                className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                              />
+                            </div>
+
+                            {/* Distance markers */}
+                            <div className="relative text-xs text-slate-500 h-6">
+                              {DISTANCE_RANGES.filter((_, index) => index % 2 === 0).map((distance) => (
+                                <span
+                                  key={distance.value}
+                                  className="absolute transform -translate-x-1/2 text-xs whitespace-nowrap"
+                                  style={{
+                                    left: `${((distance.value - 5) / (28 - 5)) * 100}%`
+                                  }}
+                                >
+                                  {distance.label}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
 
                           {/* Slider labels */}
                           <div className="flex items-center justify-between text-sm">
