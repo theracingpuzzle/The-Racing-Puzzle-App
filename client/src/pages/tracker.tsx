@@ -631,6 +631,7 @@ export default function Tracker() {
             </Dialog>
           </div>
         </div>
+        </div>
 
         {!displayData || displayData.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
