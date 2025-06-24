@@ -895,29 +895,6 @@ export default function Tracker() {
                         </div>
                       </div>
 
-                      {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 ? (
-                        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
-                          <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
-                            📝 Notes Timeline
-                          </h4>
-                          <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-80 overflow-y-auto">
-                            {trackedHorse.notes
-                              .filter(note => !note.note.toLowerCase().includes('trainer:'))
-                              .map((note, index) => (
-                                <div key={note.id || index} className="bg-slate-50 rounded-lg p-3 sm:p-4 border border-slate-200">
-                                  <div className="text-sm text-slate-700 mb-2 leading-relaxed">
-                                    {note.note}
-                                  </div>
-                                  <div className="text-xs text-slate-500">
-                                    {formatDate(new Date(note.createdAt))}
-                                  </div>
-                                </div>
-                              ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {/* Add Note Section */}
                       <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                         <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
                           <MessageSquare className="h-4 sm:h-5 w-4 sm:w-5 mr-2 text-blue-600" />
