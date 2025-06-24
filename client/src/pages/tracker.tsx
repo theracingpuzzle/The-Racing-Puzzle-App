@@ -77,8 +77,8 @@ export default function TrackerPage() {
   const [selectedQuickComment, setSelectedQuickComment] = useState("");
   const [quickCommentText, setQuickCommentText] = useState("");
 
-  // Check if we're in demo mode
-  const isDemoMode = !user;
+  // Check if we're in demo mode - disabled for production
+  const isDemoMode = false;
 
   // Form setup
   const form = useForm<z.infer<typeof addHorseSchema>>({
