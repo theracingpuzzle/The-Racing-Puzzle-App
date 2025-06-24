@@ -895,7 +895,7 @@ export default function Tracker() {
                         </div>
                       </div>
 
-                      {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
+                      {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 ? (
                         <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                           <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
                             📝 Notes Timeline
@@ -915,7 +915,7 @@ export default function Tracker() {
                               ))}
                           </div>
                         </div>
-                      )}
+                      ) : null}
 
                       {/* Add Note Section */}
                       <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">

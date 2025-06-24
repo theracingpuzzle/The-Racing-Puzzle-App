@@ -411,19 +411,5 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
-  
-  if (process.env.NODE_ENV === "development") {
-    const { setupVite } = await import("./vite");
-    await setupVite(app, httpServer);
-  } else {
-    const { serveStatic } = await import("./vite");
-    serveStatic(app);
-  }
-
-  const port = process.env.PORT || 5000;
-  httpServer.listen(port, "0.0.0.0", () => {
-    console.log(`Server running on port ${port}`);
-  });
-
   return httpServer;
 }
