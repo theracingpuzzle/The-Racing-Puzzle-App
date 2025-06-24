@@ -623,7 +623,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         <div className="px-3 sm:px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
-              {currentView !== "meetings" && (
+              {(currentView === "races") && (
                 <button onClick={handleBack} className="p-2 hover:bg-slate-100 rounded-lg transition-colors flex-shrink-0">
                   <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5 text-slate-600" />
                 </button>
@@ -796,40 +796,38 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                 <div className="bg-white border-b border-slate-200 px-4 py-3">
                                   <div className="space-y-3">
                                     {/* Main Control Row */}
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex items-center space-x-3">
+                                    <div className="flex items-center justify-between gap-4">
+                                      <div className="flex items-center space-x-3 flex-1 min-w-0">
                                         {/* Back Button */}
                                         <button
                                           onClick={() => setCurrentView("races")}
-                                          className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                          className="p-2 hover:bg-slate-100 rounded-lg transition-colors flex-shrink-0"
                                         >
                                           <ArrowLeft className="h-4 w-4 text-slate-600" />
                                         </button>
                                         
                                         {/* Race Title */}
                                         <div className="flex-1 min-w-0">
-                                          <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                                          <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
                                             {selectedRace?.name}
                                           </h1>
-                                          <div className="flex items-center flex-wrap gap-1 text-xs text-slate-500 mt-1">
-                                            <span className="font-medium">{selectedRace?.time}</span>
-                                            <span>•</span>
-                                            <span>{selectedRace?.distance}</span>
-                                            <span>•</span>
-                                            <span>{selectedRace?.raceClass}</span>
-                                            <span>•</span>
-                                            <span>{selectedRace?.ground}</span>
+                                          <div className="flex items-center flex-wrap gap-2 text-xs text-slate-500 mt-1">
+                                            <span className="font-medium bg-slate-100 px-2 py-0.5 rounded">{selectedRace?.time}</span>
+                                            <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{selectedRace?.distance}</span>
+                                            <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">{selectedRace?.raceClass}</span>
+                                            <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded">{selectedRace?.ground}</span>
                                           </div>
                                         </div>
                                       </div>
                                       
-                                      <div className="flex items-center space-x-2">
+                                      <div className="flex items-center space-x-2 flex-shrink-0">
                                         {/* Add Button */}
                                         <button 
                                           onClick={() => setShowManualBetModal(true)} 
                                           className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
+                                          title="Add Manual Bet"
                                         >
-                                          <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+                                          <Plus className="h-4 w-4" />
                                         </button>
                                         
                                         {/* View Toggle */}
@@ -841,6 +839,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                 ? "bg-white shadow-sm text-blue-600"
                                                 : "text-slate-500 hover:text-slate-700"
                                             }`}
+                                            title="Table View"
                                           >
                                             <List className="h-4 w-4" />
                                           </button>
@@ -851,6 +850,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                 ? "bg-white shadow-sm text-blue-600"
                                                 : "text-slate-500 hover:text-slate-700"
                                             }`}
+                                            title="Card View"
                                           >
                                             <Grid className="h-4 w-4" />
                                           </button>
@@ -986,15 +986,21 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                     <div className="mt-2">
                                                       <button
                                                         onClick={() => toggleCommentExpansion(runner.id)}
-                                                        className="flex items-center space-x-1 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                                                        className="flex items-center space-x-2 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800 transition-colors"
                                                       >
-                                                        <span>Spotlight</span>
-                                                        <span className={`transform transition-transform ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
+                                                        <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+                                                        <span>Racing Post Spotlight</span>
+                                                        <span className={`transform transition-transform text-yellow-600 ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
                                                       </button>
                                                       {expandedComments.has(runner.id) && (
-                                                        <div className="mt-1 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-slate-700 leading-relaxed">
-                                                          <span className="font-medium text-yellow-700">Spotlight: </span>
-                                                          {runner.comments}
+                                                        <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-slate-700 leading-relaxed shadow-sm">
+                                                          <div className="flex items-center mb-2">
+                                                            <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                                                            <span className="font-bold text-yellow-700 uppercase tracking-wide text-xs">Racing Post Analysis</span>
+                                                          </div>
+                                                          <p className="text-slate-800 leading-relaxed">
+                                                            {runner.comments}
+                                                          </p>
                                                         </div>
                                                       )}
                                                     </div>
