@@ -896,8 +896,6 @@ export default function Tracker() {
                       </div>
 
                       {trackedHorse.notes && Array.isArray(trackedHorse.notes) && trackedHorse.notes.length > 0 && (
-                        <div>
-                          {/* Notes Timeline */}
                         <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                           <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
                             📝 Notes Timeline
