@@ -629,35 +629,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                {currentView === "runners" ? (
-                  <div className="space-y-2">
-                    <div className="space-y-1">
-                      <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                        {selectedRace?.name}
-                      </h1>
-                      <div className="flex items-center flex-wrap gap-1 text-xs text-slate-500">
-                        <span className="font-medium">{selectedRace?.time}</span>
-                        <span>•</span>
-                        <span>{selectedRace?.distance}</span>
-                        <span>•</span>
-                        <span>{selectedRace?.raceClass}</span>
-                        <span>•</span>
-                        <span>{selectedRace?.ground}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center flex-wrap gap-1 text-xs text-slate-600">
-                      <span>{runners.length} runners</span>
-                      <span>•</span>
-                      <span>{selectedMeeting?.name}</span>
-                      {selectedRace?.prize && (
-                        <>
-                          <span>•</span>
-                          <span className="font-medium text-green-600">{selectedRace.prize}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ) : (
+                {currentView !== "runners" && (
                   <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
                     {currentView === "meetings" && "Today's Racing"}
                     {currentView === "races" && selectedMeeting?.name}
@@ -804,46 +776,77 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                             {/* Runners View */}
                             {currentView === "runners" && selectedRace && (
                               <div>
-                                {/* View Controls */}
+                                {/* Race Title and Controls */}
                                 <div className="bg-white border-b border-slate-200 px-4 py-3">
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
+                                  <div className="space-y-3">
+                                    {/* Race Title Row */}
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex-1 min-w-0">
+                                        <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                                          {selectedRace?.name}
+                                        </h1>
+                                        <div className="flex items-center flex-wrap gap-1 text-xs text-slate-500 mt-1">
+                                          <span className="font-medium">{selectedRace?.time}</span>
+                                          <span>•</span>
+                                          <span>{selectedRace?.distance}</span>
+                                          <span>•</span>
+                                          <span>{selectedRace?.raceClass}</span>
+                                          <span>•</span>
+                                          <span>{selectedRace?.ground}</span>
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="flex bg-slate-100 rounded-lg p-1 ml-4">
+                                        <button
+                                          onClick={() => setViewMode("table")}
+                                          className={`p-2 rounded-md transition-all ${
+                                            viewMode === "table"
+                                              ? "bg-white shadow-sm text-blue-600"
+                                              : "text-slate-500 hover:text-slate-700"
+                                          }`}
+                                        >
+                                          <List className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                          onClick={() => setViewMode("card")}
+                                          className={`p-2 rounded-md transition-all ${
+                                            viewMode === "card"
+                                              ? "bg-white shadow-sm text-blue-600"
+                                              : "text-slate-500 hover:text-slate-700"
+                                          }`}
+                                        >
+                                          <Grid className="h-4 w-4" />
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    {/* Details and Controls Row */}
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center flex-wrap gap-1 text-xs text-slate-600">
+                                        <span>{runners.length} runners</span>
+                                        <span>•</span>
+                                        <span>{selectedMeeting?.name}</span>
+                                        {selectedRace?.prize && (
+                                          <>
+                                            <span>•</span>
+                                            <span className="font-medium text-green-600">{selectedRace.prize}</span>
+                                          </>
+                                        )}
+                                      </div>
+                                      
                                       {shortlistedHorses.length > 0 && (
                                         <button
                                           onClick={() => setShowShortlistOnly(!showShortlistOnly)}
-                                          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                                             showShortlistOnly
                                               ? "bg-pink-100 text-pink-700 border border-pink-200"
                                               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                                           }`}
                                         >
-                                          <Heart className="h-4 w-4 mr-2 inline" />
-                                          {showShortlistOnly ? `Viewing Shortlist (${shortlistedHorses.length})` : `Show Shortlist (${shortlistedHorses.length})`}
+                                          <Heart className="h-3 w-3 mr-1 inline" />
+                                          {showShortlistOnly ? `Viewing (${shortlistedHorses.length})` : `Show (${shortlistedHorses.length})`}
                                         </button>
                                       )}
-                                    </div>
-
-                                    <div className="flex bg-slate-100 rounded-lg p-1">
-                                      <button
-                                        onClick={() => setViewMode("table")}
-                                        className={`p-2 rounded-md transition-all ${
-                                          viewMode === "table"
-                                            ? "bg-white shadow-sm text-blue-600"
-                                            : "text-slate-500 hover:text-slate-700"
-                                        }`}
-                                      >
-                                        <List className="h-4 w-4" />
-                                      </button>
-                                      <button
-                                        onClick={() => setViewMode("card")}
-                                        className={`p-2 rounded-md transition-all ${
-                                          viewMode === "card"
-                                            ? "bg-white shadow-sm text-blue-600"
-                                            : "text-slate-500 hover:text-slate-700"
-                                        }`}
-                                      >
-                                        <Grid className="h-4 w-4" />
-                                      </button>
                                     </div>
                                   </div>
                                 </div>
@@ -902,20 +905,44 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                     {runner.ts && <span className="text-purple-600">TS {runner.ts}</span>}
                                                     <span className="hidden sm:inline">Form: {runner.form}</span>
                                                   </div>
-                                                  <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-slate-600 mt-1">
-                                                    <span className="font-medium truncate">{runner.jockey}</span>
-                                                    {runner.jockeyStats?.last_14_wins_pct && (
-                                                      <span className="hidden sm:inline text-green-600 font-medium">
-                                                        {runner.jockeyStats.last_14_wins_pct}
-                                                      </span>
-                                                    )}
-                                                    <span>•</span>
-                                                    <span className="font-medium truncate">{runner.trainer}</span>
-                                                    {runner.trainer14Days?.percent && (
-                                                      <span className="hidden sm:inline text-orange-600 font-medium">
-                                                        {runner.trainer14Days.percent}%
-                                                      </span>
-                                                    )}
+                                                  {/* Jockey and Trainer - separate lines on mobile, same line on desktop */}
+                                                  <div className="text-xs sm:text-sm text-slate-600 mt-1">
+                                                    {/* Mobile - separate lines */}
+                                                    <div className="block sm:hidden space-y-0.5">
+                                                      <div className="flex items-center space-x-2">
+                                                        <span className="font-medium">{runner.jockey}</span>
+                                                        {runner.jockeyStats?.last_14_wins_pct && (
+                                                          <span className="text-green-600 font-medium">
+                                                            {runner.jockeyStats.last_14_wins_pct}
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                      <div className="flex items-center space-x-2">
+                                                        <span className="font-medium">{runner.trainer}</span>
+                                                        {runner.trainer14Days?.percent && (
+                                                          <span className="text-orange-600 font-medium">
+                                                            {runner.trainer14Days.percent}%
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                    </div>
+                                                    
+                                                    {/* Desktop - same line */}
+                                                    <div className="hidden sm:flex items-center space-x-4">
+                                                      <span className="font-medium">{runner.jockey}</span>
+                                                      {runner.jockeyStats?.last_14_wins_pct && (
+                                                        <span className="text-green-600 font-medium">
+                                                          {runner.jockeyStats.last_14_wins_pct}
+                                                        </span>
+                                                      )}
+                                                      <span>•</span>
+                                                      <span className="font-medium">{runner.trainer}</span>
+                                                      {runner.trainer14Days?.percent && (
+                                                        <span className="text-orange-600 font-medium">
+                                                          {runner.trainer14Days.percent}%
+                                                        </span>
+                                                      )}
+                                                    </div>
                                                   </div>
                                                   {runner.comments && (
                                                     <div className="mt-2">
