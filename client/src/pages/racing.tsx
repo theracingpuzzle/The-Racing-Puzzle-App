@@ -880,7 +880,17 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                       
                                       {shortlistedHorses.length > 0 && (
                                         <button
-                                          onClick={() => setShowShortlistOnly(!showShortlistOnly)}
+                                          onClick={() => {
+                                            setShowShortlistOnly(!showShortlistOnly);
+                                            // Reset to first runner when toggling shortlist
+                                            setCurrentRunnerIndex(0);
+                                            // Set card mode appropriately
+                                            if (!showShortlistOnly) {
+                                              setCardMode("shortlist");
+                                            } else {
+                                              setCardMode("selection");
+                                            }
+                                          }}
                                           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                                             showShortlistOnly
                                               ? "bg-pink-100 text-pink-700 border border-pink-200"
@@ -1126,27 +1136,59 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                         </div>
 
                                         <div className="flex justify-center space-x-3">
-                                          <button
-                                            onClick={() => setCurrentRunnerIndex(prev => Math.min(prev + 1, displayedRunners.length - 1))}
-                                            className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors"
-                                          >
-                                            <X className="h-4 w-4 mr-2 inline" />
-                                            Skip
-                                          </button>
-                                          <button
-                                            onClick={() => addSelection(currentRunner)}
-                                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                                          >
-                                            <Plus className="h-4 w-4 mr-2 inline" />
-                                            Add
-                                          </button>
-                                          <button
-                                            onClick={() => addToShortlist(currentRunner.id)}
-                                            className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
-                                          >
-                                            <Heart className="h-4 w-4 mr-2 inline" />
-                                            Shortlist
-                                          </button>
+                                          {showShortlistOnly ? (
+                                            // Shortlist navigation
+                                            <>
+                                              <button
+                                                onClick={() => setCurrentRunnerIndex(prev => prev > 0 ? prev - 1 : displayedRunners.length - 1)}
+                                                className="px-4 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors"
+                                                disabled={displayedRunners.length <= 1}
+                                              >
+                                                <ArrowLeft className="h-4 w-4 mr-2 inline" />
+                                                Previous
+                                              </button>
+                                              <button
+                                                onClick={() => addSelection(currentRunner)}
+                                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                                              >
+                                                <Plus className="h-4 w-4 mr-2 inline" />
+                                                Add
+                                              </button>
+                                              <button
+                                                onClick={() => setCurrentRunnerIndex(prev => prev < displayedRunners.length - 1 ? prev + 1 : 0)}
+                                                className="px-4 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors"
+                                                disabled={displayedRunners.length <= 1}
+                                              >
+                                                Next
+                                                <ArrowRight className="h-4 w-4 ml-2 inline" />
+                                              </button>
+                                            </>
+                                          ) : (
+                                            // Regular navigation
+                                            <>
+                                              <button
+                                                onClick={() => setCurrentRunnerIndex(prev => Math.min(prev + 1, displayedRunners.length - 1))}
+                                                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors"
+                                              >
+                                                <X className="h-4 w-4 mr-2 inline" />
+                                                Skip
+                                              </button>
+                                              <button
+                                                onClick={() => addSelection(currentRunner)}
+                                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                                              >
+                                                <Plus className="h-4 w-4 mr-2 inline" />
+                                                Add
+                                              </button>
+                                              <button
+                                                onClick={() => addToShortlist(currentRunner.id)}
+                                                className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                                              >
+                                                <Heart className="h-4 w-4 mr-2 inline" />
+                                                Shortlist
+                                              </button>
+                                            </>
+                                          )}
                                         </div>
                                       </div>
                                     ) : (
