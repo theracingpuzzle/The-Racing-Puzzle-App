@@ -509,47 +509,49 @@ export default function Tracker() {
     <div className="pb-20 bg-gradient-to-b from-slate-50 to-white min-h-screen">
       <main className="p-4 max-w-6xl mx-auto">
         {/* Header Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="bg-blue-100 p-3 rounded-lg">
-                <Bookmark className="h-6 w-6 text-blue-600" />
+        <div className="mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center space-x-3">
+              <div className="bg-blue-100 p-2 rounded-lg">
+                <Bookmark className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-slate-900">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
                   Horse Tracker
                 </h1>
-                <p className="text-slate-600 mt-1">
-                  Monitor your favorite horses and track their performance
+                <p className="text-sm sm:text-base text-slate-600">
+                  Monitor your favorite horses
                 </p>
                 {isDemoMode && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 mt-2">
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 mt-1">
                     <Zap className="h-3 w-3 mr-1" />
-                    Demo Mode Active
+                    Demo Mode
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={toggleDemoMode}
-                className="flex items-center space-x-2 border-slate-200 hover:bg-slate-50"
+                className="flex items-center space-x-1 border-slate-200 hover:bg-slate-50 text-xs sm:text-sm"
               >
-                <Database className="h-4 w-4" />
-                <span>{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
+                <Database className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
+                <span className="sm:hidden">{isDemoMode ? "Exit" : "Demo"}</span>
               </Button>
 
               <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-md">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Horse
+                  <Button className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm px-3 py-2">
+                    <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Add Horse</span>
+                    <span className="sm:hidden">Add</span>
                   </Button>
                 </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                   <DialogTitle>
                     Add Horse to Tracker
@@ -631,7 +633,6 @@ export default function Tracker() {
             </Dialog>
           </div>
         </div>
-        </div>
 
         {!displayData || displayData.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
@@ -658,7 +659,7 @@ export default function Tracker() {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-6">
+          <div className="space-y-6">
             {displayData.map((trackedHorse) => {
               const isExpanded = expandedHorses.has(trackedHorse.id);
               return (
