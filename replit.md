@@ -107,6 +107,7 @@ This is a full-stack horse racing tracking and betting application built with Re
 - June 24, 2025: Fixed JSX syntax errors in tracker page and implemented full horse tracking functionality with mobile-responsive design
 - June 24, 2025: Added comprehensive demo data with 5 sample horses showcasing optimal distance tools, notes history, and quick comments
 - July 6, 2025: Replaced JSON file upload with automatic racing data detection from racing-data folder, prioritizing today's date with smart fallback to most recent available file
+- July 6, 2025: Fixed ES module compatibility issues (__dirname not defined) and authentication middleware conflicts for racing data endpoint
 
 ## User Preferences
 

@@ -8,8 +8,75 @@ import { importRacingData } from "./import-racing-data";
 import { getScheduler } from "./scheduler";
 import * as fs from "fs";
 import * as path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Public endpoints that don't require authentication
+  
+  // Automatic racing data detection endpoint (before auth middleware)
+  app.get("/api/racing-data/auto", (req, res) => {
+    try {
+      const racingDataDir = path.join(__dirname, "racing-data");
+      
+      // Get today's date in YYYY-MM-DD format
+      const today = new Date().toISOString().split('T')[0];
+      const todayFile = path.join(racingDataDir, `${today}.json`);
+      
+      let targetFile = null;
+      let dataSource = null;
+      
+      // Try today's file first
+      if (fs.existsSync(todayFile)) {
+        targetFile = todayFile;
+        dataSource = `${today}.json (Today's Data)`;
+      } else {
+        // Find the most recent file before today's date
+        const allFiles = fs.readdirSync(racingDataDir);
+        
+        const files = allFiles
+          .filter(file => file.endsWith('.json') && file.match(/^\d{4}-\d{2}-\d{2}\.json$/))
+          .map(file => file.replace('.json', ''))
+          .filter(date => date <= today) // Only files before or equal to today
+          .sort()
+          .reverse(); // Most recent first
+        
+        if (files.length > 0) {
+          const mostRecentDate = files[0];
+          targetFile = path.join(racingDataDir, `${mostRecentDate}.json`);
+          
+          if (mostRecentDate === today) {
+            dataSource = `${mostRecentDate}.json (Today's Data)`;
+          } else {
+            dataSource = `${mostRecentDate}.json (Most Recent Available)`;
+          }
+        }
+      }
+      
+      if (!targetFile) {
+        return res.status(404).json({ 
+          message: "No racing data files found",
+          dataSource: "No Data Available"
+        });
+      }
+      
+      const rawData = fs.readFileSync(targetFile, 'utf-8');
+      const racingData = JSON.parse(rawData);
+      
+      res.json({
+        data: racingData,
+        dataSource: dataSource,
+        fileDate: path.basename(targetFile, '.json')
+      });
+      
+    } catch (error) {
+      console.error("Error loading racing data:", error);
+      res.status(500).json({ message: "Failed to load racing data", error: error.message });
+    }
+  });
+
   // Setup authentication
   setupAuth(app);
 
@@ -137,65 +204,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to update bet" });
-    }
-  });
-
-  // Automatic racing data detection endpoint
-  app.get("/api/racing-data/auto", async (req, res) => {
-    try {
-      const racingDataDir = path.join(__dirname, "racing-data");
-      
-      // Get today's date in YYYY-MM-DD format
-      const today = new Date().toISOString().split('T')[0];
-      const todayFile = path.join(racingDataDir, `${today}.json`);
-      
-      let targetFile = null;
-      let dataSource = null;
-      
-      // Try today's file first
-      if (fs.existsSync(todayFile)) {
-        targetFile = todayFile;
-        dataSource = `${today}.json (Today's Data)`;
-      } else {
-        // Find the most recent file before today's date
-        const files = fs.readdirSync(racingDataDir)
-          .filter(file => file.endsWith('.json') && file.match(/^\d{4}-\d{2}-\d{2}\.json$/))
-          .map(file => file.replace('.json', ''))
-          .filter(date => date <= today) // Only files before or equal to today
-          .sort()
-          .reverse(); // Most recent first
-        
-        if (files.length > 0) {
-          const mostRecentDate = files[0];
-          targetFile = path.join(racingDataDir, `${mostRecentDate}.json`);
-          
-          if (mostRecentDate === today) {
-            dataSource = `${mostRecentDate}.json (Today's Data)`;
-          } else {
-            dataSource = `${mostRecentDate}.json (Most Recent Available)`;
-          }
-        }
-      }
-      
-      if (!targetFile) {
-        return res.status(404).json({ 
-          message: "No racing data files found",
-          dataSource: "No Data Available"
-        });
-      }
-      
-      const rawData = fs.readFileSync(targetFile, 'utf-8');
-      const racingData = JSON.parse(rawData);
-      
-      res.json({
-        data: racingData,
-        dataSource: dataSource,
-        fileDate: path.basename(targetFile, '.json')
-      });
-      
-    } catch (error) {
-      console.error("Error loading racing data:", error);
-      res.status(500).json({ message: "Failed to load racing data" });
     }
   });
 
