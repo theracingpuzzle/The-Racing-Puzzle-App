@@ -883,7 +883,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTrackedHorses(userId: number): Promise<TrackedHorseWithDetails[]> {
-    return await db.query.trackedHorses.findMany({
+    const results = await db.query.trackedHorses.findMany({
       where: eq(trackedHorses.userId, userId),
       with: {
         horse: true,
@@ -892,6 +892,12 @@ export class DatabaseStorage implements IStorage {
         }
       }
     });
+
+    // Transform to match the expected interface
+    return results.map(result => ({
+      ...result,
+      horseNotes: result.notes || []
+    }));
   }
 
   async createTrackedHorse(insertTrackedHorse: InsertTrackedHorse): Promise<TrackedHorse> {
