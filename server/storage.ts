@@ -1263,7 +1263,7 @@ class TestMemStorage extends MemStorage {
 
   private async createTestUsers() {
     try {
-      // Create test user (simple password for testing)
+      // Create only one test user for demo purposes - all other users register normally
       await this.createUser({
         username: "test",
         email: "test@example.com",
@@ -1271,27 +1271,9 @@ class TestMemStorage extends MemStorage {
         initials: "TE"
       });
 
-      // Create demo user with hashed password
-      const hashedPassword = await this.hashPassword("demo123");
-      await this.createUser({
-        username: "demo", 
-        email: "demo@example.com",
-        password: hashedPassword,
-        initials: "DE"
-      });
-
-      // Create admin user with hashed password
-      const adminPassword = await this.hashPassword("admin123");
-      await this.createUser({
-        username: "admin",
-        email: "admin@example.com", 
-        password: adminPassword,
-        initials: "AD"
-      });
-
-      console.log("✅ Test users created: test/test123, demo/demo123, admin/admin123");
+      console.log("✅ Demo user created: test/test123 (with demo data). Other users can register normally.");
     } catch (error) {
-      console.error("❌ Error creating test users:", error);
+      console.error("❌ Error creating demo user:", error);
     }
   }
 

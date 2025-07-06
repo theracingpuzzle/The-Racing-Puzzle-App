@@ -105,20 +105,27 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "All fields are required" });
       }
 
+      if (password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
+      // Hash password for all new users
+      const hashedPassword = await hashPassword(password);
       const user = await storage.createUser({
         username,
         email,
-        password: await hashPassword(password),
+        password: hashedPassword,
         initials: username.substring(0, 2).toUpperCase(),
       });
 
       req.login(user, (err) => {
         if (err) return next(err);
+        console.log("New user registered and logged in:", user.username);
         res.status(201).json({
           id: user.id,
           username: user.username,
@@ -127,6 +134,7 @@ export function setupAuth(app: Express) {
         });
       });
     } catch (error) {
+      console.error("Registration error:", error);
       next(error);
     }
   });
