@@ -1303,4 +1303,4 @@ class TestMemStorage extends MemStorage {
   }
 }
 
-export const storage = new TestMemStorage();
+export const storage = new DatabaseStorage();
