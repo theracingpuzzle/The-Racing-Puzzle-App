@@ -12,8 +12,8 @@ import { format, startOfMonth, endOfMonth, isWithinInterval, subMonths } from "d
 import { useToast } from "@/hooks/use-toast";
 import type { BetWithDetails } from "@shared/schema";
 
-// Demo mode configuration - set to false for production
-const ENABLE_DEMO_MODE = true; // Change to false for production
+// Demo mode configuration - only for test user
+const ENABLE_DEMO_MODE = false;
 
 // Demo betting data - spread across different months for filtering
 const DEMO_BETS = [
@@ -184,11 +184,11 @@ interface Bet {
 }
 
 export default function BetRecord() {
-  const { user, isDemoMode, toggleDemoMode } = useAuth();
+  const { user } = useAuth();
+  const isDemoMode = user?.username === "test";
   const currentUserId = user?.id || 1;
 
-  // Demo mode (only show if enabled via environment)
-  const ENABLE_DEMO_MODE = true; // Set to false in production
+  // Demo mode (only for test user)
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
   const [demoBets, setDemoBets] = useState(DEMO_BETS);
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
@@ -345,17 +345,11 @@ export default function BetRecord() {
               </Select>
             </div>
 
-            {/* Demo Mode Toggle - Only show if enabled */}
-            {ENABLE_DEMO_MODE && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={toggleDemoMode}
-                className="flex items-center space-x-1"
-              >
-                <Database className="h-4 w-4" />
-                <span>{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
-              </Button>
+            {/* Demo Mode Toggle - Only available for test user */}
+            {isDemoMode && (
+              <Badge variant="outline" className="text-blue-600 border-blue-300">
+                Demo Mode (Test User)
+              </Badge>
             )}
           </div>
         </div>
@@ -434,10 +428,10 @@ export default function BetRecord() {
                 )}
               </p>
               {isDemoMode && (
-                <Button onClick={toggleDemoMode} variant="outline">
+                <Badge variant="outline" className="text-blue-600 border-blue-300">
                   <Database className="h-4 w-4 mr-2" />
-                  Exit Demo Mode
-                </Button>
+                  Demo Mode for Test User
+                </Badge>
               )}
             </CardContent>
           </Card>
@@ -575,14 +569,9 @@ export default function BetRecord() {
                     <strong>Demo Mode Active:</strong> This is sample betting data for demonstration purposes.
                     Your real bets will appear here when you exit demo mode.
                   </p>
-                  <Button 
-                    onClick={toggleDemoMode} 
-                    variant="outline" 
-                    size="sm" 
-                    className="mt-3 border-blue-300 text-blue-600 hover:bg-blue-100"
-                  >
-                    Exit Demo Mode
-                  </Button>
+                  <Badge variant="outline" className="mt-3 text-blue-600 border-blue-300">
+                    Demo Mode for Test User
+                  </Badge>
                 </CardContent>
               </Card>
             )}

@@ -459,7 +459,8 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         const [expandedComments, setExpandedComments] = useState(new Set());
         const [cardMode, setCardMode] = useState("selection"); // "selection", "transition", "shortlist"
 
-        const { user, isDemoMode, toggleDemoMode } = useAuth();
+        const { user } = useAuth();
+        const isDemoMode = user?.username === "test";
         const currentUserId = user?.id || 1;
 
         const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;

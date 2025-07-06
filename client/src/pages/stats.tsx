@@ -295,7 +295,8 @@ export default function Stats() {
   const [selectedTab, setSelectedTab] = useState("overview");
   const [selectedCategory, setSelectedCategory] = useState("course");
   const [, setLocation] = useLocation();
-  const { user, isDemoMode, toggleDemoMode } = useAuth();
+  const { user } = useAuth();
+  const isDemoMode = user?.username === "test";
   const currentUserId = user?.id || 1;
 
   // Fetch user statistics
@@ -445,16 +446,11 @@ export default function Stats() {
               </p>
             </div>
             <div className="flex items-center space-x-3">
-              <button
-                onClick={() => toggleDemoMode()}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isDemoMode
-                    ? "bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-900 dark:text-orange-300"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300"
-                }`}
-              >
-                {isDemoMode ? "Exit Demo" : "Demo Mode"}
-              </button>
+              {isDemoMode && (
+                <Badge variant="outline" className="text-blue-600 border-blue-300">
+                  Demo Mode (Test User)
+                </Badge>
+              )}
               <select 
                 value={timeFilter}
                 onChange={(e) => setTimeFilter(e.target.value)}

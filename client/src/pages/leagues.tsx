@@ -21,8 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLeagueSchema, insertLeagueMemberSchema } from "@shared/schema";
 import { z } from "zod";
 
-// Demo mode configuration - set to false for production
-const ENABLE_DEMO_MODE = true; // Change to false for production
+// Demo data for test user only
 
 // Demo data - doesn't affect database
 const DEMO_LEAGUES: LeagueWithMembers[] = [
@@ -222,10 +221,10 @@ export default function Leagues() {
   const [selectedLeague, setSelectedLeague] = useState<number | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showJoinDialog, setShowJoinDialog] = useState(false);
-  const [isDemoMode, setIsDemoMode] = useState(ENABLE_DEMO_MODE);
   const [demoLeagues, setDemoLeagues] = useState<LeagueWithMembers[]>(DEMO_LEAGUES);
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const isDemoMode = user?.username === "test";
   const { toast } = useToast();
 
   const currentUserId = user?.id || -1; // Use -1 for demo mode
@@ -287,8 +286,8 @@ export default function Leagues() {
           name: data.name,
           description: data.description || null,
           createdBy: currentUserId,
-          isPrivate: data.isPrivate,
-          inviteCode: data.isPrivate ? generateInviteCode() : null,
+          isPrivate: data.isPrivate === true,
+          inviteCode: data.isPrivate === true ? generateInviteCode() : null,
           createdAt: new Date(),
           members: [
             {
@@ -467,26 +466,7 @@ export default function Leagues() {
     });
   };
 
-  const toggleDemoMode = () => {
-    if (!ENABLE_DEMO_MODE) return; // Prevent toggling in production
 
-    setIsDemoMode(!isDemoMode);
-    if (!isDemoMode) {
-      // Reset demo data when entering demo mode
-      setDemoLeagues(DEMO_LEAGUES);
-      setSelectedLeague(-1); // Set to first demo league
-      toast({
-        title: "Demo Mode Enabled",
-        description: "You're now viewing demo leagues. Changes won't affect your database.",
-      });
-    } else {
-      setSelectedLeague(null);
-      toast({
-        title: "Demo Mode Disabled",
-        description: "You're now viewing live data.",
-      });
-    }
-  };
 
   // Set first league as selected by default
   if (leagues && leagues.length > 0 && !selectedLeague) {
@@ -539,17 +519,11 @@ export default function Leagues() {
       <main className="p-4">
         {/* Action Buttons */}
         <div className="flex space-x-3 mb-6">
-          {/* Demo Mode Toggle - Only show if enabled */}
-          {ENABLE_DEMO_MODE && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleDemoMode}
-              className="flex items-center space-x-1"
-            >
-              <Database className="h-4 w-4" />
-              <span>{isDemoMode ? "Exit Demo" : "Demo Mode"}</span>
-            </Button>
+          {/* Demo Mode Badge - Only show for test user */}
+          {isDemoMode && (
+            <Badge variant="outline" className="text-blue-600 border-blue-300">
+              Demo Mode (Test User)
+            </Badge>
           )}
 
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
@@ -568,7 +542,7 @@ export default function Leagues() {
                   Create New League
                   {isDemoMode && (
                     <span className="text-sm font-normal text-blue-600 dark:text-blue-400 block">
-                      (Demo mode - won't save to database)
+                      (Test User - Demo Mode)
                     </span>
                   )}
                 </DialogTitle>
