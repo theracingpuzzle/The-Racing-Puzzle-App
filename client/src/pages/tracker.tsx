@@ -91,7 +91,7 @@ export default function TrackerPage() {
   });
 
   // Data fetching
-  const { data: trackedHorses, isLoading } = useQuery({
+  const { data: trackedHorses, isLoading } = useQuery<TrackedHorseWithDetails[]>({
     queryKey: ["/api/tracked-horses"],
     enabled: !!user,
   });
@@ -99,24 +99,17 @@ export default function TrackerPage() {
   // Mutations
   const addHorseMutation = useMutation({
     mutationFn: async (data: z.infer<typeof addHorseSchema>) => {
-      const horseResponse = await apiRequest("/api/horses", {
-        method: "POST",
-        body: { name: data.name }
-      });
+      const horseRes = await apiRequest("POST", "/api/horses", { name: data.name });
+      const horseResponse = await horseRes.json();
 
-      const trackedResponse = await apiRequest("/api/tracked-horses", {
-        method: "POST", 
-        body: { horseId: horseResponse.id }
-      });
+      const trackedRes = await apiRequest("POST", "/api/tracked-horses", { horseId: horseResponse.id });
+      const trackedResponse = await trackedRes.json();
 
       if (data.trainer || data.notes) {
         const noteText = `Trainer: ${data.trainer}${data.notes ? `\n\nNotes: ${data.notes.trim()}` : ''}`;
-        await apiRequest("/api/horse-notes", {
-          method: "POST",
-          body: {
-            trackedHorseId: trackedResponse.id,
-            note: noteText,
-          },
+        await apiRequest("POST", "/api/horse-notes", {
+          trackedHorseId: trackedResponse.id,
+          note: noteText,
         });
       }
 
@@ -139,10 +132,7 @@ export default function TrackerPage() {
 
   const addNoteMutation = useMutation({
     mutationFn: async ({ trackedHorseId, note }: { trackedHorseId: number; note: string }) => {
-      return apiRequest("/api/horse-notes", {
-        method: "POST",
-        body: { trackedHorseId, note },
-      });
+      return apiRequest("POST", "/api/horse-notes", { trackedHorseId, note });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
@@ -153,10 +143,7 @@ export default function TrackerPage() {
 
   const updateDistanceMutation = useMutation({
     mutationFn: async ({ trackedHorseId, distance }: { trackedHorseId: number; distance: number }) => {
-      return apiRequest(`/api/tracked-horses/${trackedHorseId}`, {
-        method: "PATCH",
-        body: { preferredDistance: distance },
-      });
+      return apiRequest("PATCH", `/api/tracked-horses/${trackedHorseId}`, { preferredDistance: distance });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
@@ -166,7 +153,7 @@ export default function TrackerPage() {
 
   const deleteHorseMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/tracked-horses/${id}`, { method: "DELETE" });
+      return apiRequest("DELETE", `/api/tracked-horses/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
@@ -189,66 +176,13 @@ export default function TrackerPage() {
 
   const handleDistanceChange = (trackedHorseId: number, distance: number) => {
     setDistanceSliders(prev => ({ ...prev, [trackedHorseId]: distance }));
-    if (!isDemoMode) {
-      updateDistanceMutation.mutate({ trackedHorseId, distance });
-    }
+    // TODO: Add backend support for updating distance preferences
   };
 
-  // Demo data for when user is not logged in
-  const demoData = [
-    {
-      id: 1,
-      horse: { id: 1, name: "Thunder Bay", age: 4 },
-      preferredDistance: 12,
-      notes: [
-        { id: 1, note: "Strong performance at Ascot last time out - stayed on well in the final furlong", createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 2, note: "Trainer: J. Smith - targeting Group races this season", createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 3, note: "Promising debut - good value for next run", createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString() }
-      ]
-    },
-    {
-      id: 2,
-      horse: { id: 2, name: "Lightning Strike", age: 3 },
-      preferredDistance: 8,
-      notes: [
-        { id: 4, note: "Impressive win at Newmarket - looks a future star", createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 5, note: "Trainer: M. Johnson - says horse has improved significantly", createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 6, note: "Strong last run - improving form", createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() }
-      ]
-    },
-    {
-      id: 3,
-      horse: { id: 3, name: "Desert Wind", age: 5 },
-      preferredDistance: 16,
-      notes: [
-        { id: 7, note: "Better over further - needs step up in trip", createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 8, note: "Trainer: S. Williams - planning Cheltenham campaign", createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString() }
-      ]
-    },
-    {
-      id: 4,
-      horse: { id: 4, name: "Golden Arrow", age: 6 },
-      preferredDistance: 20,
-      notes: [
-        { id: 9, note: "Needs softer ground - wait for winter conditions", createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 10, note: "Well handicapped - good each-way value", createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 11, note: "Trainer: D. Brown - patient with this horse", createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString() }
-      ]
-    },
-    {
-      id: 5,
-      horse: { id: 5, name: "Midnight Express", age: 3 },
-      preferredDistance: 6,
-      notes: [
-        { id: 12, note: "Promising debut - watch for next run", createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 13, note: "Trainer: A. Wilson - very excited about this one", createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString() }
-      ]
-    }
-  ];
+  // Use actual tracked horses data
+  const displayData = trackedHorses || [];
 
-  const displayData = isDemoMode ? demoData : (trackedHorses && trackedHorses.length > 0 ? trackedHorses : demoData);
-
-  if (isLoading && !isDemoMode) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -521,9 +455,9 @@ export default function TrackerPage() {
                             Notes History
                           </h4>
                           <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-80 overflow-y-auto">
-                            {trackedHorse.notes
-                              .filter(note => !note.note.toLowerCase().includes('trainer:'))
-                              .map((note, index) => (
+                            {trackedHorse.horseNotes
+                              .filter((note: any) => !note.note.toLowerCase().includes('trainer:'))
+                              .map((note: any, index: number) => (
                                 <div key={note.id || index} className="bg-slate-50 rounded-lg p-3 sm:p-4 border border-slate-200">
                                   <div className="text-sm text-slate-700 mb-2 leading-relaxed">
                                     {note.note}
