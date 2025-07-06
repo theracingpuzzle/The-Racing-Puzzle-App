@@ -64,7 +64,7 @@ export function setupAuth(app: Express) {
       try {
         console.log("Login attempt for username:", username);
         const user = await storage.getUserByUsername(username);
-        console.log("Found user:", user ? `${user.username} (${user.email})` : "none");
+        console.log("Found user:", user ? `${user.username} (${user.email}) - password starts with: ${user.password?.substring(0, 10)}...` : "none");
 
         if (!user) {
           console.log("Login failed - user not found");
@@ -72,6 +72,9 @@ export function setupAuth(app: Express) {
         }
 
         // Check password - handle both plain text (for test user) and hashed passwords
+        console.log("Checking password - provided:", password.substring(0, 3) + "...");
+        console.log("Stored password format:", user.password.includes('.') ? "hashed" : "plain text");
+        
         const isValidPassword = password === user.password || await comparePasswords(password, user.password);
         
         if (!isValidPassword) {
@@ -99,23 +102,29 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
+      console.log("Registration attempt with data:", { username: req.body.username, email: req.body.email });
       const { username, email, password } = req.body;
       
       if (!username || !email || !password) {
+        console.log("Registration failed - missing fields");
         return res.status(400).json({ message: "All fields are required" });
       }
 
       if (password.length < 6) {
+        console.log("Registration failed - password too short");
         return res.status(400).json({ message: "Password must be at least 6 characters" });
       }
 
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
+        console.log("Registration failed - username already exists:", username);
         return res.status(400).json({ message: "Username already exists" });
       }
 
       // Hash password for all new users
       const hashedPassword = await hashPassword(password);
+      console.log("Creating user with hashed password");
+      
       const user = await storage.createUser({
         username,
         email,
@@ -123,8 +132,13 @@ export function setupAuth(app: Express) {
         initials: username.substring(0, 2).toUpperCase(),
       });
 
+      console.log("User created successfully:", { id: user.id, username: user.username });
+
       req.login(user, (err) => {
-        if (err) return next(err);
+        if (err) {
+          console.error("Login after registration failed:", err);
+          return next(err);
+        }
         console.log("New user registered and logged in:", user.username);
         res.status(201).json({
           id: user.id,
