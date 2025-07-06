@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Target, Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import logoImage from "@assets/test.png";
 
 const registerSchema = z.object({
@@ -24,6 +24,7 @@ export default function Register() {
   const { register, isRegisterPending } = useAuth();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [, setLocation] = useLocation();
 
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
@@ -50,6 +51,10 @@ export default function Register() {
         title: "Success",
         description: "Account created successfully",
       });
+      // Navigate to main app after successful registration
+      setTimeout(() => {
+        setLocation("/");
+      }, 100);
     } catch (error: any) {
       toast({
         title: "Registration failed",

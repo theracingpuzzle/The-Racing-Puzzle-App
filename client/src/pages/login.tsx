@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Target, Eye, EyeOff } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import logoImage from "@assets/test.png";
 
 const loginSchema = z.object({
@@ -29,6 +29,7 @@ export default function Login() {
   const { login, isLoginPending } = useAuth();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [, setLocation] = useLocation();
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -45,6 +46,10 @@ export default function Login() {
         title: "Success",
         description: "You have been logged in successfully",
       });
+      // Navigate to main app after successful login
+      setTimeout(() => {
+        setLocation("/");
+      }, 100);
     } catch (error: any) {
       toast({
         title: "Login failed",
