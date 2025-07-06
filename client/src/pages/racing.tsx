@@ -16,8 +16,10 @@ import {
   Upload,
   FileText,
   Filter,
-  ChevronDown
+  ChevronDown,
+  Database
 } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 // Country configuration with flags
 const countries = [
@@ -457,6 +459,9 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         const [expandedComments, setExpandedComments] = useState(new Set());
         const [cardMode, setCardMode] = useState("selection"); // "selection", "transition", "shortlist"
 
+        const { user, isDemoMode, toggleDemoMode } = useAuth();
+        const currentUserId = user?.id || 1;
+
         const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;
         const meetings = selectedCountry === "ALL" 
         ? allMeetings 
@@ -647,6 +652,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
 
             {/* Only show header controls for non-runners views */}
             {currentView !== "runners" && (
+              
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
                 <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
                   <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
@@ -663,7 +669,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                 )}
               </div>
             )}
-            
+
             {/* Show only betslip for runners view */}
             {currentView === "runners" && selections.length > 0 && (
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
@@ -812,7 +818,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                         >
                                           <ArrowLeft className="h-4 w-4 text-slate-600" />
                                         </button>
-                                        
+
                                         {/* Race Title */}
                                         <div className="flex-1 min-w-0">
                                           <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
@@ -826,43 +832,8 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                           </div>
                                         </div>
                                       </div>
+
                                       
-                                      <div className="flex items-center space-x-2 flex-shrink-0">
-                                        {/* Add Button */}
-                                        <button 
-                                          onClick={() => setShowManualBetModal(true)} 
-                                          className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
-                                          title="Add Manual Bet"
-                                        >
-                                          <Plus className="h-4 w-4" />
-                                        </button>
-                                        
-                                        {/* View Toggle */}
-                                        <div className="flex bg-slate-100 rounded-lg p-1">
-                                          <button
-                                            onClick={() => setViewMode("table")}
-                                            className={`p-2 rounded-md transition-all ${
-                                              viewMode === "table"
-                                                ? "bg-white shadow-sm text-blue-600"
-                                                : "text-slate-500 hover:text-slate-700"
-                                            }`}
-                                            title="Table View"
-                                          >
-                                            <List className="h-4 w-4" />
-                                          </button>
-                                          <button
-                                            onClick={() => setViewMode("card")}
-                                            className={`p-2 rounded-md transition-all ${
-                                              viewMode === "card"
-                                                ? "bg-white shadow-sm text-blue-600"
-                                                : "text-slate-500 hover:text-slate-700"
-                                            }`}
-                                            title="Card View"
-                                          >
-                                            <Grid className="h-4 w-4" />
-                                          </button>
-                                        </div>
-                                      </div>
                                     </div>
 
                                     {/* Details and Controls Row */}
@@ -878,7 +849,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                           </>
                                         )}
                                       </div>
-                                      
+
                                       {shortlistedHorses.length > 0 && (
                                         <button
                                           onClick={() => {
@@ -981,7 +952,7 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
                                                         )}
                                                       </div>
                                                     </div>
-                                                    
+
                                                     {/* Desktop - same line */}
                                                     <div className="hidden sm:flex items-center space-x-4">
                                                       <span className="font-medium">{runner.jockey}</span>

@@ -184,9 +184,12 @@ interface Bet {
 }
 
 export default function BetRecord() {
-  const { user } = useAuth();
+  const { user, isDemoMode, toggleDemoMode } = useAuth();
+  const currentUserId = user?.id || 1;
+
+  // Demo mode (only show if enabled via environment)
+  const ENABLE_DEMO_MODE = true; // Set to false in production
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
-  const [isDemoMode, setIsDemoMode] = useState(ENABLE_DEMO_MODE);
   const [demoBets, setDemoBets] = useState(DEMO_BETS);
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const { toast } = useToast();
@@ -227,25 +230,6 @@ export default function BetRecord() {
       isWithinInterval(bet.createdAt, { start: startDate, end: endDate })
     );
   }, [bets, selectedMonth]);
-
-  const toggleDemoMode = () => {
-    if (!ENABLE_DEMO_MODE) return; // Prevent toggling in production
-
-    setIsDemoMode(!isDemoMode);
-    if (!isDemoMode) {
-      // Reset demo data when entering demo mode
-      setDemoBets(DEMO_BETS);
-      toast({
-        title: "Demo Mode Enabled",
-        description: "You're now viewing demo betting data. Changes won't affect your database.",
-      });
-    } else {
-      toast({
-        title: "Demo Mode Disabled",
-        description: "You're now viewing live betting data.",
-      });
-    }
-  };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-GB', {

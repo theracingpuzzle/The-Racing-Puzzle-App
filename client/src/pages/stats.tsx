@@ -294,11 +294,9 @@ export default function Stats() {
   const [timeFilter, setTimeFilter] = useState("6m");
   const [selectedTab, setSelectedTab] = useState("overview");
   const [selectedCategory, setSelectedCategory] = useState("course");
-  const [isDemoMode, setIsDemoMode] = useState(false); // Add demo mode toggle state
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
-
-  const currentUserId = user?.id;
+  const { user, isDemoMode, toggleDemoMode } = useAuth();
+  const currentUserId = user?.id || 1;
 
   // Fetch user statistics
   const { data: userStats, isLoading: statsLoading } = useQuery<UserStats>({
@@ -448,7 +446,7 @@ export default function Stats() {
             </div>
             <div className="flex items-center space-x-3">
               <button
-                onClick={() => setIsDemoMode(!isDemoMode)}
+                onClick={() => toggleDemoMode()}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isDemoMode
                     ? "bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-900 dark:text-orange-300"

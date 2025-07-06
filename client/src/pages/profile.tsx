@@ -34,7 +34,7 @@ export default function Profile() {
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
-  const { user: userProfile, logout } = useAuth();
+  const { user: userProfile, logout, isDemoMode } = useAuth();
   const [, setLocation] = useLocation();
 
   const currentUserId = userProfile?.id || 1;
@@ -138,7 +138,7 @@ export default function Profile() {
                 </div>
                 <div className="text-sm text-gray-500 dark:text-gray-400">Total P&L</div>
               </div>
-              
+
               <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="text-2xl font-bold text-racing-blue dark:text-blue-400">
                   {formatPercentage(userStats?.winRate || 0)}
@@ -176,12 +176,12 @@ export default function Profile() {
               </div>
               <Badge className="bg-victory-green text-white">Active</Badge>
             </div>
-            
+
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-700 dark:text-gray-300">Email Verified</span>
               <Badge variant="secondary" className="bg-victory-green text-white">✓</Badge>
             </div>
-            
+
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-700 dark:text-gray-300">Two-Factor Auth</span>
               <Badge variant="outline">Not Set Up</Badge>
@@ -214,7 +214,7 @@ export default function Profile() {
               </div>
               <Badge variant="outline">Current</Badge>
             </div>
-            
+
             <Button 
               onClick={() => setLocation("/subscriptions")}
               className="w-full bg-gold-accent hover:bg-orange-500 text-racing-blue font-semibold"
@@ -222,7 +222,7 @@ export default function Profile() {
               <CreditCard className="h-4 w-4 mr-2" />
               Upgrade to Premium
             </Button>
-            
+
             <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
               Unlock advanced analytics, custom alerts, and more features
             </div>
@@ -298,12 +298,12 @@ export default function Profile() {
               <HelpCircle className="h-4 w-4 mr-3" />
               Help Center
             </Button>
-            
+
             <Button variant="ghost" className="w-full justify-start">
               <Info className="h-4 w-4 mr-3" />
               About The Racing Puzzle
             </Button>
-            
+
             <Button variant="ghost" className="w-full justify-start">
               <Shield className="h-4 w-4 mr-3" />
               Privacy Policy
