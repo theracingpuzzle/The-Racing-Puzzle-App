@@ -6,6 +6,8 @@ import { ZodError } from "zod";
 import { setupAuth, isAuthenticated } from "./auth";
 import { importRacingData } from "./import-racing-data";
 import { getScheduler } from "./scheduler";
+import * as fs from "fs";
+import * as path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -135,6 +137,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to update bet" });
+    }
+  });
+
+  // Automatic racing data detection endpoint
+  app.get("/api/racing-data/auto", async (req, res) => {
+    try {
+      const racingDataDir = path.join(__dirname, "racing-data");
+      
+      // Get today's date in YYYY-MM-DD format
+      const today = new Date().toISOString().split('T')[0];
+      const todayFile = path.join(racingDataDir, `${today}.json`);
+      const fallbackFile = path.join(racingDataDir, "2025-06-14.json");
+      
+      let targetFile = null;
+      let dataSource = null;
+      
+      // Try today's file first
+      if (fs.existsSync(todayFile)) {
+        targetFile = todayFile;
+        dataSource = `${today}.json (Today's Data)`;
+      } else if (fs.existsSync(fallbackFile)) {
+        targetFile = fallbackFile;
+        dataSource = "2025-06-14.json (Sample Data)";
+      } else {
+        // Look for the most recent available file
+        const files = fs.readdirSync(racingDataDir)
+          .filter(file => file.endsWith('.json') && file.match(/^\d{4}-\d{2}-\d{2}\.json$/))
+          .sort()
+          .reverse();
+        
+        if (files.length > 0) {
+          targetFile = path.join(racingDataDir, files[0]);
+          dataSource = `${files[0]} (Most Recent Available)`;
+        }
+      }
+      
+      if (!targetFile) {
+        return res.status(404).json({ 
+          message: "No racing data files found",
+          dataSource: "No Data Available"
+        });
+      }
+      
+      const rawData = fs.readFileSync(targetFile, 'utf-8');
+      const racingData = JSON.parse(rawData);
+      
+      res.json({
+        data: racingData,
+        dataSource: dataSource,
+        fileDate: path.basename(targetFile, '.json')
+      });
+      
+    } catch (error) {
+      console.error("Error loading racing data:", error);
+      res.status(500).json({ message: "Failed to load racing data" });
     }
   });
 

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
 import { 
   ArrowLeft,
@@ -13,11 +14,10 @@ import {
   Flag,
   Grid,
   List,
-  Upload,
-  FileText,
   Filter,
   ChevronDown,
-  Database
+  Database,
+  RefreshCw
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
@@ -262,87 +262,24 @@ const CountryFilter = ({ selectedCountry, onCountryChange }) => {
   );
 };
 
-const FileLoader = ({ onDataLoaded, currentDataSource }) => {
-  const [dragActive, setDragActive] = useState(false);
-
-  const handleFile = (file) => {
-    if (file && file.type === "application/json") {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const jsonData = JSON.parse(e.target.result);
-          onDataLoaded(jsonData, file.name);
-        } catch (error) {
-          alert("Error parsing JSON file. Please check the file format.");
-        }
-      };
-      reader.readAsText(file);
-    } else {
-      alert("Please upload a JSON file");
-    }
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-
-    const files = e.dataTransfer.files;
-    if (files && files[0]) {
-      handleFile(files[0]);
-    }
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(true);
-  };
-
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-  };
-
+const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
   return (
-    <div className="mb-4 p-4 border-2 border-dashed border-slate-300 rounded-lg bg-slate-50">
-      <div className="text-center">
-        <div className="flex items-center justify-center mb-2">
-          <FileText className="h-6 w-6 text-slate-400 mr-2" />
+    <div className="mb-4 p-4 border border-slate-200 rounded-lg bg-slate-50">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center">
+          <Database className="h-5 w-5 text-slate-400 mr-2" />
           <span className="text-sm font-medium text-slate-700">
-            Current: {currentDataSource}
+            Data Source: {isLoading ? "Loading..." : dataSource}
           </span>
         </div>
-
-        <div
-          className={`border-2 border-dashed rounded-lg p-4 transition-colors ${
-            dragActive 
-              ? "border-blue-400 bg-blue-50" 
-              : "border-slate-300 hover:border-slate-400"
-          }`}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
+        <button
+          onClick={onRefresh}
+          disabled={isLoading}
+          className="flex items-center space-x-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50"
         >
-          <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-          <p className="text-sm text-slate-600 mb-2">
-            Drop your Racing Post JSON file here or click to browse
-          </p>
-          <input
-            type="file"
-            accept=".json"
-            onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-            className="hidden"
-            id="file-upload"
-          />
-          <label
-            htmlFor="file-upload"
-            className="inline-flex items-center px-3 py-1.5 border border-slate-300 shadow-sm text-xs font-medium rounded text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
-          >
-            Choose File
-          </label>
-        </div>
+          <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
+        </button>
       </div>
     </div>
   );
@@ -454,8 +391,6 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         const [viewMode, setViewMode] = useState("table");
         const [showShortlistOnly, setShowShortlistOnly] = useState(false);
         const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
-        const [racingData, setRacingData] = useState(null);
-        const [dataSource, setDataSource] = useState("Mock Data");
         const [expandedComments, setExpandedComments] = useState(new Set());
         const [cardMode, setCardMode] = useState("selection"); // "selection", "transition", "shortlist"
 
@@ -463,20 +398,22 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         const isDemoMode = user?.username === "test";
         const currentUserId = user?.id || 1;
 
+        // Automatic racing data loading
+        const { data: racingDataResponse, isLoading: isLoadingData, refetch: refetchData } = useQuery({
+          queryKey: ["/api/racing-data/auto"],
+          refetchOnWindowFocus: false,
+          staleTime: 5 * 60 * 1000, // 5 minutes
+        });
+
+        const racingData = racingDataResponse?.data || null;
+        const dataSource = racingDataResponse?.dataSource || "Loading...";
+
         const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;
         const meetings = selectedCountry === "ALL" 
         ? allMeetings 
         : allMeetings.filter(meeting => meeting.country === selectedCountry);
 
         const runnersData = racingData ? transformRacingDataToRunners(racingData) : mockRunners;
-
-        const handleDataLoaded = (data, filename) => {
-        setRacingData(data);
-        setDataSource(filename);
-        setCurrentView("meetings");
-        setSelectedMeeting(null);
-        setSelectedRace(null);
-        };
 
         const handleCountryChange = (countryCode) => {
         setSelectedCountry(countryCode);
@@ -687,10 +624,14 @@ const FileLoader = ({ onDataLoaded, currentDataSource }) => {
         </div>
         </div>
 
-        {/* File Loader */}
+        {/* Data Source Indicator */}
         {currentView === "meetings" && (
         <div className="p-4">
-          <FileLoader onDataLoaded={handleDataLoaded} currentDataSource={dataSource} />
+          <DataSourceIndicator 
+            dataSource={dataSource}
+            isLoading={isLoadingData}
+            onRefresh={() => refetchData()}
+          />
         </div>
         )}
 
