@@ -62,19 +62,27 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        console.log("Login attempt:", { username, password }); // Add this
+        console.log("Login attempt for username:", username);
         const user = await storage.getUserByUsername(username);
-        console.log("Found user:", user); // Add this
+        console.log("Found user:", user ? `${user.username} (${user.email})` : "none");
 
-        if (!user || password !== user.password) {
-          console.log("Login failed - wrong credentials"); // Add this
+        if (!user) {
+          console.log("Login failed - user not found");
+          return done(null, false);
+        }
+
+        // Check password - handle both plain text (for test user) and hashed passwords
+        const isValidPassword = password === user.password || await comparePasswords(password, user.password);
+        
+        if (!isValidPassword) {
+          console.log("Login failed - wrong password");
           return done(null, false);
         } else {
-          console.log("Login successful"); // Add this
+          console.log("Login successful for user:", user.username);
           return done(null, user);
         }
       } catch (error) {
-        console.log("Login error:", error); // Add this
+        console.log("Login error:", error);
         return done(error);
       }
     }),

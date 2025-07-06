@@ -755,6 +755,21 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async upsertUser(userData: any): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.username,
+        set: {
+          email: userData.email,
+          initials: userData.initials,
+        },
+      })
+      .returning();
+    return user;
+  }
+
   async getAllCourses(): Promise<Course[]> {
     return await db.select().from(courses);
   }
@@ -1238,4 +1253,72 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Temporarily use MemStorage with test users until database connection is fixed
+class TestMemStorage extends MemStorage {
+  constructor() {
+    super();
+    // Create test users during initialization
+    this.createTestUsers();
+  }
+
+  private async createTestUsers() {
+    try {
+      // Create test user (simple password for testing)
+      await this.createUser({
+        username: "test",
+        email: "test@example.com",
+        password: "test123",
+        initials: "TE"
+      });
+
+      // Create demo user with hashed password
+      const hashedPassword = await this.hashPassword("demo123");
+      await this.createUser({
+        username: "demo", 
+        email: "demo@example.com",
+        password: hashedPassword,
+        initials: "DE"
+      });
+
+      // Create admin user with hashed password
+      const adminPassword = await this.hashPassword("admin123");
+      await this.createUser({
+        username: "admin",
+        email: "admin@example.com", 
+        password: adminPassword,
+        initials: "AD"
+      });
+
+      console.log("✅ Test users created: test/test123, demo/demo123, admin/admin123");
+    } catch (error) {
+      console.error("❌ Error creating test users:", error);
+    }
+  }
+
+  private async hashPassword(password: string) {
+    const { scrypt, randomBytes } = await import("crypto");
+    const { promisify } = await import("util");
+    const scryptAsync = promisify(scrypt);
+    
+    const salt = randomBytes(16).toString("hex");
+    const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+    return `${buf.toString("hex")}.${salt}`;
+  }
+
+  async upsertUser(userData: any): Promise<User> {
+    // For MemStorage, just create or update
+    const existingUser = await this.getUserByUsername(userData.username);
+    if (existingUser) {
+      // Update existing user
+      existingUser.email = userData.email || existingUser.email;
+      existingUser.initials = userData.initials || existingUser.initials;
+      this.users.set(existingUser.id, existingUser);
+      return existingUser;
+    } else {
+      // Create new user
+      return await this.createUser(userData);
+    }
+  }
+}
+
+export const storage = new TestMemStorage();
