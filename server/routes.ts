@@ -148,7 +148,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get today's date in YYYY-MM-DD format
       const today = new Date().toISOString().split('T')[0];
       const todayFile = path.join(racingDataDir, `${today}.json`);
-      const fallbackFile = path.join(racingDataDir, "2025-06-14.json");
       
       let targetFile = null;
       let dataSource = null;
@@ -157,19 +156,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (fs.existsSync(todayFile)) {
         targetFile = todayFile;
         dataSource = `${today}.json (Today's Data)`;
-      } else if (fs.existsSync(fallbackFile)) {
-        targetFile = fallbackFile;
-        dataSource = "2025-06-14.json (Sample Data)";
       } else {
-        // Look for the most recent available file
+        // Find the most recent file before today's date
         const files = fs.readdirSync(racingDataDir)
           .filter(file => file.endsWith('.json') && file.match(/^\d{4}-\d{2}-\d{2}\.json$/))
+          .map(file => file.replace('.json', ''))
+          .filter(date => date <= today) // Only files before or equal to today
           .sort()
-          .reverse();
+          .reverse(); // Most recent first
         
         if (files.length > 0) {
-          targetFile = path.join(racingDataDir, files[0]);
-          dataSource = `${files[0]} (Most Recent Available)`;
+          const mostRecentDate = files[0];
+          targetFile = path.join(racingDataDir, `${mostRecentDate}.json`);
+          
+          if (mostRecentDate === today) {
+            dataSource = `${mostRecentDate}.json (Today's Data)`;
+          } else {
+            dataSource = `${mostRecentDate}.json (Most Recent Available)`;
+          }
         }
       }
       
