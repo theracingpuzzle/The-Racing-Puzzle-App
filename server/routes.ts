@@ -164,7 +164,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get tracked horses
+  // Get tracked horses (simplified endpoint)
+  app.get("/api/tracked-horses", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const trackedHorses = await storage.getTrackedHorses(userId);
+      res.json(trackedHorses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch tracked horses" });
+    }
+  });
+
+  // Get tracked horses by user ID (keep for compatibility)
   app.get("/api/tracked-horses/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
@@ -186,7 +197,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/tracked-horses", isAuthenticated, async (req: any, res) => {
     try {
       const trackedHorseData = insertTrackedHorseSchema.parse(req.body);
-      const trackedHorse = await storage.createTrackedHorse(trackedHorseData);
+      const trackedHorse = await storage.createTrackedHorse({
+        ...trackedHorseData,
+        userId: req.user.id, // Use authenticated user's ID
+      });
       res.json(trackedHorse);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -200,7 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/tracked-horses/:id", isAuthenticated, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const userId = 1; // Hardcoded for development
+      const userId = req.user.id; // Use authenticated user's ID
       await storage.deleteTrackedHorse(id, userId);
       res.json({ success: true });
     } catch (error) {
