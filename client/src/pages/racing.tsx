@@ -431,7 +431,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 jockeyName: "Unknown Jockey", // Not available in current data structure
                 trainerName: "Unknown Trainer", // Not available in current data structure  
                 ground: "Good", // Default ground condition
-                raceTime: new Date(bet.raceTime || Date.now()).toISOString(),
+                raceTime: new Date().toISOString(),
                 raceName: bet.raceName || "Unknown Race"
               });
               results.push(await response.json());
