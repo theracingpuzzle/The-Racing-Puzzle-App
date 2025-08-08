@@ -332,9 +332,9 @@ export default function TrackerPage() {
               const currentDistance = distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12;
               
               return (
-                <div key={trackedHorse.id} className="bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200">
+                <div key={trackedHorse.id} className="bg-white rounded-2xl shadow-lg border border-slate-200/60 overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-blue-200">
                   <div 
-                    className="p-4 sm:p-6 hover:bg-slate-50 cursor-pointer flex items-center justify-between rounded-t-xl transition-colors duration-150"
+                    className="bg-gradient-to-r from-blue-50 to-slate-50 p-4 sm:p-6 cursor-pointer flex items-center justify-between transition-all duration-200 hover:from-blue-100 hover:to-slate-100"
                     onClick={() => {
                       const newExpanded = new Set(expandedHorses);
                       if (isExpanded) {
@@ -345,28 +345,31 @@ export default function TrackerPage() {
                       setExpandedHorses(newExpanded);
                     }}
                   >
-                    <div className="flex items-center space-x-3 sm:space-x-4 flex-1 min-w-0">
-                      <div className="bg-blue-100 p-2 sm:p-3 rounded-lg flex-shrink-0">
-                        <Target className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+                    <div className="flex items-center space-x-4 sm:space-x-5 flex-1 min-w-0">
+                      <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 sm:p-4 rounded-xl shadow-md flex-shrink-0">
+                        <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 truncate mb-2">
                           {trackedHorse.horse.name}
                         </h3>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-sm text-slate-600">
-                          <span>Age: {trackedHorse.horse.age || "Unknown"}</span>
-                          <span className="hidden sm:inline">•</span>
-                          <span>Optimal: {getDistanceLabel(currentDistance).label}</span>
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                          <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-full text-slate-700">
+                            <span className="font-medium">Age: {trackedHorse.horse.age || "Unknown"}</span>
+                          </div>
+                          <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-full text-slate-700">
+                            <span className="font-medium">Optimal: {getDistanceLabel(currentDistance).label}</span>
+                          </div>
                           {trackedHorse.notes && trackedHorse.notes.length > 0 && (
-                            <>
-                              <span className="hidden sm:inline">•</span>
-                              <span>{trackedHorse.notes.length} note{trackedHorse.notes.length !== 1 ? 's' : ''}</span>
-                            </>
+                            <div className="flex items-center bg-green-100 px-3 py-1.5 rounded-full text-green-700">
+                              <MessageSquare className="h-3 w-3 mr-1" />
+                              <span className="font-medium">{trackedHorse.notes.length} note{trackedHorse.notes.length !== 1 ? 's' : ''}</span>
+                            </div>
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+                    <div className="flex items-center space-x-3 flex-shrink-0">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -380,24 +383,28 @@ export default function TrackerPage() {
                             deleteHorseMutation.mutate(trackedHorse.id);
                           }
                         }}
-                        className="text-red-600 hover:text-red-800 hover:bg-red-50 p-2"
+                        className="h-10 w-10 rounded-full bg-white/60 hover:bg-red-50 text-red-600 hover:text-red-700 border border-red-200/60 shadow-sm"
                       >
-                        <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
-                      <ChevronRight 
-                        className={`h-4 w-4 sm:h-5 sm:w-5 text-slate-400 transition-transform duration-200 ${
-                          isExpanded ? 'rotate-90' : ''
-                        }`} 
-                      />
+                      <div className="h-10 w-10 rounded-full bg-white/60 border border-slate-200/60 shadow-sm flex items-center justify-center">
+                        <ChevronRight 
+                          className={`h-5 w-5 text-slate-600 transition-transform duration-200 ${
+                            isExpanded ? 'rotate-90' : ''
+                          }`} 
+                        />
+                      </div>
                     </div>
                   </div>
 
                   {isExpanded && (
-                    <div className="border-t border-slate-200 bg-slate-50 p-4 sm:p-6 space-y-4 sm:space-y-6 rounded-b-xl">
+                    <div className="border-t border-slate-200/60 bg-gradient-to-b from-slate-50 to-white p-4 sm:p-6 space-y-4 sm:space-y-6">
                       
-                      <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                      <div className="bg-gradient-to-br from-white to-blue-50 rounded-2xl p-4 sm:p-6 border border-blue-200/60 shadow-lg">
                         <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center">
-                          <Target className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600" />
+                          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-2 rounded-lg mr-3 shadow-sm">
+                            <Target className="h-4 w-4 text-white" />
+                          </div>
                           Optimal Distance
                         </h4>
                         
@@ -449,9 +456,11 @@ export default function TrackerPage() {
                       </div>
 
                       {trackedHorse.notes && trackedHorse.notes.length > 0 && (
-                        <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                        <div className="bg-gradient-to-br from-white to-green-50 rounded-2xl p-4 sm:p-6 border border-green-200/60 shadow-lg">
                           <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
-                            <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600" />
+                            <div className="bg-gradient-to-br from-green-500 to-green-600 p-2 rounded-lg mr-3 shadow-sm">
+                              <MessageSquare className="h-4 w-4 text-white" />
+                            </div>
                             Notes History
                           </h4>
                           <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-80 overflow-y-auto">
@@ -471,9 +480,11 @@ export default function TrackerPage() {
                         </div>
                       )}
 
-                      <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+                      <div className="bg-gradient-to-br from-white to-purple-50 rounded-2xl p-4 sm:p-6 border border-purple-200/60 shadow-lg">
                         <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
-                          <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600" />
+                          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-2 rounded-lg mr-3 shadow-sm">
+                            <MessageSquare className="h-4 w-4 text-white" />
+                          </div>
                           Add Note
                         </h4>
 
