@@ -169,16 +169,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user bets
-  app.get("/api/bets/:userId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/bets/:userId", async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      const authenticatedUserId = req.user.id;
-      
-      // Ensure users can only access their own bets
-      if (userId !== authenticatedUserId) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-      
       const bets = await storage.getUserBets(userId);
       res.json(bets);
     } catch (error) {
@@ -187,12 +180,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create a new bet
-  app.post("/api/bets", isAuthenticated, async (req: any, res) => {
+  app.post("/api/bets", async (req: any, res) => {
     try {
       const betData = insertBetSchema.parse(req.body);
       const bet = await storage.createBet({
         ...betData,
-        userId: req.user.id, // Use authenticated user's ID
+        userId: 1, // Use default user ID since no auth
       });
       res.json(bet);
     } catch (error) {
@@ -204,7 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update bet outcome
-  app.put("/api/bets/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/bets/:id", async (req: any, res) => {
     try {
       const betId = parseInt(req.params.id);
       const { status, stake, odds, payout, actualHorseResult } = req.body;
@@ -239,9 +232,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get pending bets count
-  app.get("/api/bets", isAuthenticated, async (req: any, res) => {
+  app.get("/api/bets", async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = 1; // Use default user ID
       const bets = await storage.getUserBets(userId);
       const pendingBets = bets.filter(bet => bet.status === "pending");
       res.json(pendingBets.length);
@@ -251,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create horse
-  app.post("/api/horses", isAuthenticated, async (req: any, res) => {
+  app.post("/api/horses", async (req: any, res) => {
     try {
       const horseData = insertHorseSchema.parse(req.body);
       const horse = await storage.createHorse(horseData);
@@ -348,7 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add favorite
-  app.post("/api/favorites", isAuthenticated, async (req: any, res) => {
+  app.post("/api/favorites", async (req: any, res) => {
     try {
       const favoriteData = insertFavoriteSchema.parse(req.body);
       const favorite = await storage.addFavorite(favoriteData);
@@ -362,10 +355,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Remove favorite
-  app.delete("/api/favorites", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/favorites", async (req: any, res) => {
     try {
       const { raceEntryId } = req.body;
-      const userId = req.user.id;
+      const userId = 1; // Use default user ID
       await storage.removeFavorite(userId, raceEntryId);
       res.json({ success: true });
     } catch (error) {
@@ -374,16 +367,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user statistics
-  app.get("/api/stats/:userId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/stats/:userId", async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      const authenticatedUserId = req.user.id;
-      
-      // Ensure users can only access their own statistics
-      if (userId !== authenticatedUserId) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-      
       const stats = await storage.getUserStats(userId);
       res.json(stats);
     } catch (error) {
@@ -392,16 +378,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user statistics by category
-  app.get("/api/stats/:userId/:category", isAuthenticated, async (req: any, res) => {
+  app.get("/api/stats/:userId/:category", async (req: any, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      const authenticatedUserId = req.user.id;
-      
-      // Ensure users can only access their own statistics
-      if (userId !== authenticatedUserId) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-      
       const category = req.params.category;
       const stats = await storage.getUserStatsByCategory(userId, category);
       res.json(stats);
