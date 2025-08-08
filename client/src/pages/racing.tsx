@@ -420,7 +420,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
               const response = await apiRequest("POST", "/api/bets", {
                 userId: 1, // Required field - use default user ID
-                raceEntryId: bet.runnerId,
+                raceEntryId: null, // Set to null for manual bets
                 stake: bet.stake,
                 betType: bet.betType,
                 odds: bet.odds || "evens",
