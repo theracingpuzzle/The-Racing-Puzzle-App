@@ -1211,6 +1211,7 @@ export class DatabaseStorage implements IStorage {
       
       switch (category) {
         case "course":
+        case "courses":
           categoryValue = bet.courseName || "Unknown";
           break;
         case "ground":
@@ -1224,6 +1225,11 @@ export class DatabaseStorage implements IStorage {
           break;
         case "horse":
           categoryValue = bet.horseName || "Unknown";
+          break;
+        case "monthly":
+          // Group by month-year from createdAt
+          const date = new Date(bet.createdAt);
+          categoryValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
           break;
         default:
           categoryValue = "Unknown";
