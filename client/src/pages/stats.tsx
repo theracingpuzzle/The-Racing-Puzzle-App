@@ -358,7 +358,16 @@ export default function Stats() {
       }
       const response = await fetch(`/api/stats/${currentUserId}/jockeys`);
       if (!response.ok) throw new Error('Failed to fetch jockey stats');
-      return response.json();
+      const data = await response.json();
+      // Transform API data to match interface: map 'category' to 'name' and calculate strikeRate
+      return data.map((item: any) => ({
+        name: item.category,
+        bets: item.bets,
+        wins: item.wins,
+        profit: item.profit,
+        roi: item.roi,
+        strikeRate: item.winRate || 0
+      }));
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
@@ -374,7 +383,16 @@ export default function Stats() {
       }
       const response = await fetch(`/api/stats/${currentUserId}/trainers`);
       if (!response.ok) throw new Error('Failed to fetch trainer stats');
-      return response.json();
+      const data = await response.json();
+      // Transform API data to match interface: map 'category' to 'name' and calculate strikeRate
+      return data.map((item: any) => ({
+        name: item.category,
+        bets: item.bets,
+        wins: item.wins,
+        profit: item.profit,
+        roi: item.roi,
+        strikeRate: item.winRate || 0
+      }));
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
@@ -390,7 +408,16 @@ export default function Stats() {
       }
       const response = await fetch(`/api/stats/${currentUserId}/courses`);
       if (!response.ok) throw new Error('Failed to fetch course stats');
-      return response.json();
+      const data = await response.json();
+      // Transform API data to match interface: map 'category' to 'name' and calculate strikeRate
+      return data.map((item: any) => ({
+        name: item.category,
+        bets: item.bets,
+        wins: item.wins,
+        profit: item.profit,
+        roi: item.roi,
+        strikeRate: item.winRate || 0
+      }));
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
