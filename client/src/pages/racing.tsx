@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
 import { 
   ArrowLeft,
@@ -20,6 +21,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 
 // Country configuration with flags
 const countries = [
@@ -397,6 +399,43 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const { user } = useAuth();
         const isDemoMode = user?.username === "test";
         const currentUserId = user?.id || 1;
+        const { toast } = useToast();
+        const queryClient = useQueryClient();
+
+        // Bet submission mutation
+        const placeBetsMutation = useMutation({
+          mutationFn: async (bets) => {
+            const results = [];
+            for (const bet of bets) {
+              const response = await apiRequest("POST", "/api/bets", {
+                raceEntryId: bet.runnerId,
+                stake: bet.stake,
+                betType: bet.betType,
+                odds: bet.odds,
+                status: "pending"
+              });
+              results.push(await response.json());
+            }
+            return results;
+          },
+          onSuccess: (results) => {
+            toast({
+              title: "Bets placed successfully!",
+              description: `${results.length} bet${results.length > 1 ? 's' : ''} added to your records.`
+            });
+            queryClient.invalidateQueries({ queryKey: ["/api/bets"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+            setSelections([]);
+            setShowBetslip(false);
+          },
+          onError: (error) => {
+            toast({
+              title: "Failed to place bets",
+              description: error.message || "Please try again.",
+              variant: "destructive"
+            });
+          }
+        });
 
         // Automatic racing data loading
         const { data: racingDataResponse, isLoading: isLoadingData, refetch: refetchData } = useQuery({
@@ -1334,16 +1373,12 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
                                       <button 
                                         onClick={() => {
-                                          console.log('Placing bets:', {
-                                            selections,
-                                            totalStake,
-                                            potentialReturn
-                                          });
-                                          setShowBetslip(false);
+                                          placeBetsMutation.mutate(selections);
                                         }}
-                                        className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition-colors"
+                                        disabled={placeBetsMutation.isPending}
+                                        className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white py-3 rounded-lg font-medium transition-colors"
                                       >
-                                        Place Bets ({selections.length})
+                                        {placeBetsMutation.isPending ? "Placing Bets..." : `Place Bets (${selections.length})`}
                                       </button>
                                     </div>
                                   )}
