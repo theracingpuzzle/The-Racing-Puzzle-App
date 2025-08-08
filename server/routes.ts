@@ -77,6 +77,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manual trigger endpoint for testing scraper (before auth middleware)
+  app.post("/api/racing-data/fetch", async (req, res) => {
+    try {
+      const scheduler = getScheduler();
+      if (!scheduler) {
+        return res.status(500).json({ message: "Scheduler not available" });
+      }
+      
+      console.log("Manual racing data fetch triggered...");
+      const success = await scheduler.fetchManually();
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: "Racing data fetched successfully" 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Failed to fetch racing data" 
+        });
+      }
+    } catch (error) {
+      console.error("Error in manual fetch:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Error triggering manual fetch" 
+      });
+    }
+  });
+
   // Setup authentication
   setupAuth(app);
 
