@@ -185,8 +185,8 @@ interface Bet {
 
 export default function BetRecord() {
   const { user } = useAuth();
-  const isDemoMode = user?.username === "test";
-  const currentUserId = user?.id || 1;
+  const isDemoMode = false; // Disable demo mode completely 
+  const currentUserId = 1; // Use default user ID
 
   // Demo mode (only for test user)
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
@@ -196,8 +196,8 @@ export default function BetRecord() {
 
   // Fetch real bets (only when not in demo mode)
   const { data: realBets = [], isLoading } = useQuery<Bet[]>({
-    queryKey: [`/api/bets/${user?.id}`],
-    enabled: !!user?.id && !isDemoMode,
+    queryKey: [`/api/bets/1`], // Use default user ID since no auth
+    enabled: !isDemoMode,
   });
 
   // Get display data (demo or real)
