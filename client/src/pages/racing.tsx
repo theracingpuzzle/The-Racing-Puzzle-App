@@ -407,12 +407,32 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
           mutationFn: async (bets) => {
             const results = [];
             for (const bet of bets) {
+              // Convert fractional odds to decimal
+              let oddsDecimal = 1.0;
+              if (bet.odds && bet.odds.includes('/')) {
+                const [numerator, denominator] = bet.odds.split('/').map(Number);
+                if (denominator && !isNaN(numerator) && !isNaN(denominator)) {
+                  oddsDecimal = (numerator / denominator) + 1;
+                }
+              } else if (bet.odds && !isNaN(parseFloat(bet.odds))) {
+                oddsDecimal = parseFloat(bet.odds);
+              }
+
               const response = await apiRequest("POST", "/api/bets", {
                 raceEntryId: bet.runnerId,
                 stake: bet.stake,
                 betType: bet.betType,
-                odds: bet.odds,
-                status: "pending"
+                odds: bet.odds || "evens",
+                oddsDecimal: oddsDecimal,
+                status: "pending",
+                // Denormalized fields required by schema
+                horseName: bet.runnerName || "Unknown Horse",
+                courseName: bet.meetingName || "Unknown Course",
+                jockeyName: "Unknown Jockey", // Not available in current data structure
+                trainerName: "Unknown Trainer", // Not available in current data structure  
+                ground: "Good", // Default ground condition
+                raceTime: new Date(bet.raceTime || Date.now()).toISOString(),
+                raceName: bet.raceName || "Unknown Race"
               });
               results.push(await response.json());
             }
