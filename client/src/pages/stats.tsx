@@ -367,7 +367,7 @@ export default function Stats() {
         profit: item.profit,
         roi: item.roi,
         strikeRate: item.winRate || 0
-      }));
+      })).sort((a, b) => b.profit - a.profit); // Sort by profit descending
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
@@ -392,7 +392,7 @@ export default function Stats() {
         profit: item.profit,
         roi: item.roi,
         strikeRate: item.winRate || 0
-      }));
+      })).sort((a, b) => b.profit - a.profit); // Sort by profit descending
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
@@ -417,7 +417,7 @@ export default function Stats() {
         profit: item.profit,
         roi: item.roi,
         strikeRate: item.winRate || 0
-      }));
+      })).sort((a, b) => b.profit - a.profit); // Sort by profit descending
     },
     enabled: isDemoMode || !!currentUserId,
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
@@ -587,7 +587,9 @@ export default function Stats() {
                         <p className="font-medium text-green-900 dark:text-green-100">Best Jockey</p>
                         <p className="text-sm text-green-700 dark:text-green-300">{jockeyStats[0].name} • {jockeyStats[0].strikeRate}% SR</p>
                       </div>
-                      <span className="text-green-600 font-bold">+{formatCurrency(jockeyStats[0].profit)}</span>
+                      <span className={`font-bold ${jockeyStats[0].profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {jockeyStats[0].profit >= 0 ? '+' : ''}{formatCurrency(jockeyStats[0].profit)}
+                      </span>
                     </div>
                   )}
                   {courseStats && courseStats[0] && (
@@ -596,7 +598,9 @@ export default function Stats() {
                         <p className="font-medium text-blue-900 dark:text-blue-100">Best Course</p>
                         <p className="text-sm text-blue-700 dark:text-blue-300">{courseStats[0].name} • {courseStats[0].strikeRate}% SR</p>
                       </div>
-                      <span className="text-blue-600 font-bold">+{formatCurrency(courseStats[0].profit)}</span>
+                      <span className={`font-bold ${courseStats[0].profit >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                        {courseStats[0].profit >= 0 ? '+' : ''}{formatCurrency(courseStats[0].profit)}
+                      </span>
                     </div>
                   )}
                   {trainerStats && trainerStats[0] && (
@@ -605,7 +609,9 @@ export default function Stats() {
                         <p className="font-medium text-purple-900 dark:text-purple-100">Best Trainer</p>
                         <p className="text-sm text-purple-700 dark:text-purple-300">{trainerStats[0].name} • {trainerStats[0].strikeRate}% SR</p>
                       </div>
-                      <span className="text-purple-600 font-bold">+{formatCurrency(trainerStats[0].profit)}</span>
+                      <span className={`font-bold ${trainerStats[0].profit >= 0 ? 'text-purple-600' : 'text-red-600'}`}>
+                        {trainerStats[0].profit >= 0 ? '+' : ''}{formatCurrency(trainerStats[0].profit)}
+                      </span>
                     </div>
                   )}
                 </div>
