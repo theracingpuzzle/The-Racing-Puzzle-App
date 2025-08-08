@@ -199,30 +199,23 @@ export default function TrackerPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <div className="flex items-center space-x-3 sm:space-x-4">
-            <div className="bg-blue-600 p-2 sm:p-3 rounded-xl shadow-lg">
-              <Bookmark className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm mb-6">
+          <div className="flex items-center justify-between p-4">
+            <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                  Today's Tracked Horses
+                </h1>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
-                Horse Tracker
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 mt-1">
-                Track your favorite horses and manage race notes
-              </p>
-            </div>
-            <NotificationBell />
-          </div>
 
-          <div className="flex items-center space-x-3 w-full sm:w-auto">
-            <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
-              <DialogTrigger asChild>
-                <Button className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white shadow-md px-4 sm:px-6 py-2 sm:py-3">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Horse
-                </Button>
-              </DialogTrigger>
+            <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+              <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
+                <DialogTrigger asChild>
+                  <button className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
+                    <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+                  </button>
+                </DialogTrigger>
               <DialogContent className="w-[95vw] max-w-md mx-auto">
                 <DialogHeader>
                   <DialogTitle>Add Horse to Tracker</DialogTitle>
@@ -284,7 +277,7 @@ export default function TrackerPage() {
                       <Button 
                         type="submit" 
                         disabled={addHorseMutation.isPending}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700"
+                        className="flex-1 bg-orange-500 hover:bg-orange-600"
                       >
                         {addHorseMutation.isPending ? "Adding..." : "Add Horse"}
                       </Button>
@@ -293,6 +286,7 @@ export default function TrackerPage() {
                 </Form>
               </DialogContent>
             </Dialog>
+            </div>
           </div>
         </div>
 
@@ -318,7 +312,7 @@ export default function TrackerPage() {
               )}
             </p>
             <Button 
-              className="bg-blue-600 hover:bg-blue-700 text-white shadow-md px-6 py-3"
+              className="bg-orange-500 hover:bg-orange-600 text-white shadow-md px-6 py-3"
               onClick={() => setIsAddHorseOpen(true)}
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -326,10 +320,11 @@ export default function TrackerPage() {
             </Button>
           </div>
         ) : (
-          <div className="space-y-4 sm:space-y-6">
-            {displayData.map((trackedHorse) => {
-              const isExpanded = expandedHorses.has(trackedHorse.id);
-              const currentDistance = distanceSliders[trackedHorse.id] ?? trackedHorse.preferredDistance ?? 12;
+          <div className="px-4">
+            <div className="space-y-4 sm:space-y-6">
+              {displayData.map((trackedHorse) => {
+                const isExpanded = expandedHorses.has(trackedHorse.id);
+                const currentDistance = distanceSliders[trackedHorse.id] ?? 12;
               
               return (
                 <div key={trackedHorse.id} className="bg-white rounded-2xl shadow-lg border border-slate-200/60 overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-blue-200">
@@ -603,6 +598,7 @@ export default function TrackerPage() {
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </main>
