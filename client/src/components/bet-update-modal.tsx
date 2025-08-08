@@ -58,8 +58,13 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
         title: "Success",
         description: "Bet updated successfully",
       });
+      // Invalidate all bet and statistics related queries
       queryClient.invalidateQueries({ queryKey: ["/api/bets/1"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/jockeys"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/trainers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/courses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats/monthly"] });
       onClose();
     },
     onError: (error: Error) => {
