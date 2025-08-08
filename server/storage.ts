@@ -1202,6 +1202,8 @@ export class DatabaseStorage implements IStorage {
       .from(bets)
       .where(eq(bets.userId, userId));
     
+
+    
     const statsMap = new Map<string, any>();
 
     for (const bet of userBets) {
@@ -1209,19 +1211,19 @@ export class DatabaseStorage implements IStorage {
       
       switch (category) {
         case "course":
-          categoryValue = bet.courseName;
+          categoryValue = bet.courseName || "Unknown";
           break;
         case "ground":
-          categoryValue = bet.ground;
+          categoryValue = bet.ground || "Unknown";
           break;
-        case "jockey":
-          categoryValue = bet.jockeyName;
+        case "jockeys":
+          categoryValue = bet.jockeyName || "Unknown";
           break;
-        case "trainer":
-          categoryValue = bet.trainerName;
+        case "trainers":
+          categoryValue = bet.trainerName || "Unknown";
           break;
         case "horse":
-          categoryValue = bet.horseName;
+          categoryValue = bet.horseName || "Unknown";
           break;
         default:
           categoryValue = "Unknown";
