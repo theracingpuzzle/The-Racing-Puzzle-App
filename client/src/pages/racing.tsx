@@ -419,6 +419,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               }
 
               const response = await apiRequest("POST", "/api/bets", {
+                userId: 1, // Required field - use default user ID
                 raceEntryId: bet.runnerId,
                 stake: bet.stake,
                 betType: bet.betType,
@@ -431,7 +432,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 jockeyName: "Unknown Jockey", // Not available in current data structure
                 trainerName: "Unknown Trainer", // Not available in current data structure  
                 ground: "Good", // Default ground condition
-                raceTime: new Date().toISOString(),
+                raceTime: new Date(), // Send as Date object, not string
                 raceName: bet.raceName || "Unknown Race"
               });
               results.push(await response.json());
