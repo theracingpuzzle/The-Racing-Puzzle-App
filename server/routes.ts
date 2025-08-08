@@ -265,9 +265,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get tracked horses (simplified endpoint)
-  app.get("/api/tracked-horses", isAuthenticated, async (req: any, res) => {
+  app.get("/api/tracked-horses", async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = 1; // Temporary demo user ID
       const trackedHorses = await storage.getTrackedHorses(userId);
       res.json(trackedHorses);
     } catch (error) {
@@ -294,12 +294,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add tracked horse
-  app.post("/api/tracked-horses", isAuthenticated, async (req: any, res) => {
+  app.post("/api/tracked-horses", async (req: any, res) => {
     try {
       const trackedHorseData = insertTrackedHorseSchema.parse(req.body);
       const trackedHorse = await storage.createTrackedHorse({
         ...trackedHorseData,
-        userId: req.user.id, // Use authenticated user's ID
+        userId: 1, // Temporary demo user ID
       });
       res.json(trackedHorse);
     } catch (error) {
@@ -311,10 +311,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Remove tracked horse
-  app.delete("/api/tracked-horses/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/tracked-horses/:id", async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const userId = req.user.id; // Use authenticated user's ID
+      const userId = 1; // Temporary demo user ID
       await storage.deleteTrackedHorse(id, userId);
       res.json({ success: true });
     } catch (error) {
@@ -323,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add horse note
-  app.post("/api/horse-notes", isAuthenticated, async (req: any, res) => {
+  app.post("/api/horse-notes", async (req: any, res) => {
     try {
       const noteData = insertHorseNoteSchema.parse(req.body);
       const note = await storage.createHorseNote(noteData);

@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/bottom-nav";
 import { AuthHeader } from "@/components/auth-header";
-import { useAuth } from "@/lib/auth";
+// import { useAuth } from "@/lib/auth"; // Temporarily disabled for direct access
 import SupportAgent from "@/components/support-agent"; // ADD THIS IMPORT
 import Racing from "@/pages/racing";
 import Tracker from "@/pages/tracker";
@@ -21,49 +21,26 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   const [location] = useLocation();
-  const { user, isAuthenticated, isLoading } = useAuth();
-
-  // Show loading spinner while checking authentication
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  // Show bottom nav only when user is logged in
-  const showBottomNav = isAuthenticated;
-
+  // Remove authentication requirement - direct access to racing page
   return (
     <div className="min-h-screen bg-background">
-      {isAuthenticated && <AuthHeader />}
+      <AuthHeader />
       <Switch>
-        {isAuthenticated ? (
-          <>
-            <Route path="/" component={Racing} />
-            <Route path="/racing" component={Racing} />
-            <Route path="/tracker" component={Tracker} />
-            <Route path="/stats" component={Stats} />
-            <Route path="/leagues" component={Leagues} />
-            <Route path="/subscriptions" component={Subscriptions} />
-            <Route path="/bet-record" component={BetRecord} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/admin" component={Admin} />
-          </>
-        ) : (
-          <>
-            <Route path="/" component={Login} />
-            <Route path="/login" component={Login} />
-            <Route path="/register" component={Register} />
-          </>
-        )}
+        <Route path="/" component={Racing} />
+        <Route path="/racing" component={Racing} />
+        <Route path="/tracker" component={Tracker} />
+        <Route path="/stats" component={Stats} />
+        <Route path="/leagues" component={Leagues} />
+        <Route path="/subscriptions" component={Subscriptions} />
+        <Route path="/bet-record" component={BetRecord} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/admin" component={Admin} />
+        <Route path="/login" component={Login} />
+        <Route path="/register" component={Register} />
         <Route component={NotFound} />
       </Switch>
-      {showBottomNav && <BottomNav />}
-
-      {/* ADD SUPPORT AGENT HERE - only show when authenticated */}
-      {isAuthenticated && <SupportAgent />}
+      <BottomNav />
+      <SupportAgent />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLocation } from "wouter";
 import { Bookmark, Plus, MessageSquare, Trash2, Bell, ChevronDown, ChevronRight, Database, Zap, X, Target } from "lucide-react";
-import { useAuth } from "@/lib/auth";
+// import { useAuth } from "@/lib/auth"; // Temporarily disabled
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,7 +64,8 @@ const addHorseSchema = z.object({
 });
 
 export default function TrackerPage() {
-  const { user } = useAuth();
+  // const { user } = useAuth(); // Temporarily disabled
+  const user = { id: 1, username: "demo" }; // Temporary demo user
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -77,8 +78,7 @@ export default function TrackerPage() {
   const [selectedQuickComment, setSelectedQuickComment] = useState("");
   const [quickCommentText, setQuickCommentText] = useState("");
 
-  // Check if we're in demo mode - only for test user
-  const isDemoMode = user?.username === "test";
+  // Removed demo mode - now using real data
 
   // Form setup
   const form = useForm<z.infer<typeof addHorseSchema>>({
@@ -290,7 +290,7 @@ export default function TrackerPage() {
           </div>
         </div>
 
-        {false ? (
+        {!displayData || displayData.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center">
             <div className="bg-slate-100 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <Bookmark className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
@@ -300,16 +300,6 @@ export default function TrackerPage() {
             </h3>
             <p className="text-slate-600 mb-6 max-w-md mx-auto leading-relaxed">
               Start building your stable by tracking horses you're interested in. Get notifications about race entries and keep detailed performance notes.
-              {isDemoMode && (
-                <span className="block mt-3 text-blue-600 text-sm font-medium">
-                  You're in demo mode - try adding a horse to see how tracking works!
-                </span>
-              )}
-              {!isDemoMode && trackedHorses && trackedHorses.length === 0 && (
-                <span className="block mt-3 text-green-600 text-sm font-medium">
-                  Here's some demo data to show you how the tracker works!
-                </span>
-              )}
             </p>
             <Button 
               className="bg-orange-500 hover:bg-orange-600 text-white shadow-md px-6 py-3"
@@ -370,10 +360,6 @@ export default function TrackerPage() {
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (isDemoMode) {
-                            alert('This is demo mode - login to manage your actual tracked horses');
-                            return;
-                          }
                           if (confirm('Are you sure you want to remove this horse from your tracker?')) {
                             deleteHorseMutation.mutate(trackedHorse.id);
                           }
@@ -555,7 +541,7 @@ export default function TrackerPage() {
                                       }
                                     }}
                                     className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm"
-                                    disabled={isDemoMode}
+                                    disabled={false}
                                   >
                                     Add Note
                                   </Button>
@@ -585,11 +571,11 @@ export default function TrackerPage() {
                           />
                           <Button
                             onClick={() => handleAddNote(trackedHorse.id)}
-                            disabled={!newNotes[trackedHorse.id]?.trim() || isDemoMode}
+                            disabled={!newNotes[trackedHorse.id]?.trim()}
                             className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-sm"
                           >
                             <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                            {isDemoMode ? "Demo Mode" : "Add Note"}
+                            Add Note
                           </Button>
                         </div>
                       </div>

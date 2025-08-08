@@ -1,4 +1,4 @@
-import { useAuth } from "@/lib/auth";
+// import { useAuth } from "@/lib/auth"; // Temporarily disabled
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -8,12 +8,11 @@ import { NotificationBell } from "@/components/notification-bell";
 import logoImage from "@assets/test.png";
 
 export function AuthHeader() {
-  const { user, logout } = useAuth();
+  // const { user, logout } = useAuth(); // Temporarily disabled
   const [, setLocation] = useLocation();
 
-  if (!user) {
-    return null;
-  }
+  // Temporarily show header without authentication
+  const user = { username: "Guest", email: "guest@example.com" };
 
   // Generate initials from username
   const initials = user.username 
@@ -213,18 +212,11 @@ export function AuthHeader() {
                   <div className="border-t border-slate-100 my-1" />
 
                   <DropdownMenuItem 
-                    onClick={async () => {
-                      try {
-                        await logout();
-                        setLocation("/login");
-                      } catch (error) {
-                        console.error("Logout failed:", error);
-                      }
-                    }}
+                    onClick={() => setLocation("/login")}
                     className="flex items-center px-3 py-2 rounded-lg hover:bg-red-50 cursor-pointer transition-colors duration-200 text-red-600"
                   >
                     <LogOut className="h-4 w-4 mr-3" />
-                    <span className="font-medium">Sign Out</span>
+                    <span className="font-medium">Sign In</span>
                   </DropdownMenuItem>
                 </div>
               </DropdownMenuContent>
