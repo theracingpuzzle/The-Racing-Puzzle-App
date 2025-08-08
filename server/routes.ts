@@ -182,6 +182,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create a new bet
   app.post("/api/bets", async (req: any, res) => {
     try {
+      console.log("Received bet data:", JSON.stringify(req.body, null, 2));
+      
+      // Convert raceTime string to Date object before validation
+      if (req.body.raceTime && typeof req.body.raceTime === 'string') {
+        console.log("Converting raceTime from string:", req.body.raceTime);
+        req.body.raceTime = new Date(req.body.raceTime);
+        console.log("Converted to Date:", req.body.raceTime);
+      }
+      
+      console.log("Data before validation:", JSON.stringify(req.body, null, 2));
+      
       const betData = insertBetSchema.parse(req.body);
       const bet = await storage.createBet({
         ...betData,
@@ -189,6 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       res.json(bet);
     } catch (error) {
+      console.log("Validation error:", error);
       if (error instanceof ZodError) {
         return res.status(400).json({ message: "Invalid bet data", errors: error.errors });
       }

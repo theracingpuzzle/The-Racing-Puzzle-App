@@ -167,10 +167,7 @@ export const insertHorseNoteSchema = createInsertSchema(horseNotes).omit({
 export const insertBetSchema = createInsertSchema(bets).omit({
   id: true,
   createdAt: true,
-}).transform((data) => ({
-  ...data,
-  raceTime: typeof data.raceTime === 'string' ? new Date(data.raceTime) : data.raceTime
-}));
+});
 
 export const insertFavoriteSchema = createInsertSchema(favorites).omit({
   id: true,

@@ -432,7 +432,16 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 jockeyName: bet.jockeyName || "Unknown Jockey",
                 trainerName: bet.trainerName || "Unknown Trainer",  
                 ground: "Good", // Default ground condition
-                raceTime: "2025-01-08T22:40:00.000Z", // Use fixed ISO string format
+                raceTime: (() => {
+                  // Convert race time "4:30" to a proper date for today
+                  if (bet.raceTime && bet.raceTime.includes(':')) {
+                    const [hours, minutes] = bet.raceTime.split(':').map(Number);
+                    const today = new Date();
+                    today.setHours(hours, minutes, 0, 0);
+                    return today.toISOString();
+                  }
+                  return new Date().toISOString();
+                })(), // Convert race time to proper date
                 raceName: bet.raceName || "Unknown Race"
               });
               results.push(await response.json());
