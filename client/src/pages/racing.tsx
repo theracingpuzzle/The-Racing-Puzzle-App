@@ -429,10 +429,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 // Denormalized fields required by schema
                 horseName: bet.runnerName || "Unknown Horse",
                 courseName: bet.meetingName || "Unknown Course",
-                jockeyName: "Unknown Jockey", // Not available in current data structure
-                trainerName: "Unknown Trainer", // Not available in current data structure  
+                jockeyName: bet.jockeyName || "Unknown Jockey",
+                trainerName: bet.trainerName || "Unknown Trainer",  
                 ground: "Good", // Default ground condition
-                raceTime: new Date(), // Send as Date object, not string
+                raceTime: "2025-01-08T22:40:00.000Z", // Use fixed ISO string format
                 raceName: bet.raceName || "Unknown Race"
               });
               results.push(await response.json());
@@ -521,6 +521,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               setSelections([...selections, {
                 runnerId: runner.id,
                 runnerName: runner.name,
+                jockeyName: runner.jockey || "Unknown Jockey",
+                trainerName: runner.trainer || "Unknown Trainer",
                 raceName: selectedRace?.name || "",
                 meetingName: selectedMeeting?.name || "",
                 raceTime: selectedRace?.time || "",
