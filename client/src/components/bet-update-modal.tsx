@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,23 @@ interface BetUpdateModalProps {
 }
 
 export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
+  // Initialize state with current bet values whenever bet changes
   const [status, setStatus] = useState(bet?.status || "pending");
   const [stake, setStake] = useState(bet?.stake?.toString() || "");
   const [odds, setOdds] = useState(bet?.odds || "");
   const [payout, setPayout] = useState(bet?.payout?.toString() || "");
   const [actualHorseResult, setActualHorseResult] = useState("");
+
+  // Update state when bet changes (when modal opens with different bet)
+  useEffect(() => {
+    if (bet && isOpen) {
+      setStatus(bet.status || "pending");
+      setStake(bet.stake?.toString() || "");
+      setOdds(bet.odds || "");
+      setPayout(bet.payout?.toString() || "");
+      setActualHorseResult("");
+    }
+  }, [bet, isOpen]);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -46,7 +58,7 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
         title: "Success",
         description: "Bet updated successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/bets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bets/1"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       onClose();
     },
@@ -74,15 +86,18 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
     
     const updateData: any = { status };
     
-    if (stake && stake !== bet?.stake?.toString()) {
+    // Always include stake when provided
+    if (stake) {
       updateData.stake = parseFloat(stake);
     }
     
-    if (odds && odds !== bet?.odds) {
+    // Always include odds when provided (required for non-pending status)
+    if (odds) {
       updateData.odds = odds;
     }
     
-    if (payout && payout !== bet?.payout?.toString()) {
+    // Always include payout when provided
+    if (payout) {
       updateData.payout = parseFloat(payout);
     }
     
