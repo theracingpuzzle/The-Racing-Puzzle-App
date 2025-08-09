@@ -146,7 +146,13 @@ const transformRacingDataToMeetings = (racingData) => {
           time: raceData.off_time,
           name: raceData.race_name,
           runners: raceData.field_size || raceData.runners?.length || 0,
-          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern
+          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern,
+          surface: raceData.surface,
+          type: raceData.type,
+          raceClass: raceData.race_class,
+          going: raceData.going,
+          distance: raceData.distance,
+          prize: raceData.prize
         });
         courseEntry.totalRaces++;
 
@@ -755,10 +761,15 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                           </div>
                                         </div>
 
-                                        <div className="grid grid-cols-6 gap-2">
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                           {meeting.races.map((race) => (
-                                            <button key={race.id} onClick={() => handleRaceTimeSelect(meeting, race)} className={`text-center py-2 px-1 rounded text-sm font-medium transition-colors hover:shadow-md ${race.featured ? "bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`}>
-                                              <div>{race.time}</div>
+                                            <button key={race.id} onClick={() => handleRaceTimeSelect(meeting, race)} className={`text-left p-3 rounded-lg text-sm transition-colors hover:shadow-md ${race.featured ? "bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`}>
+                                              <div className="font-bold text-base mb-1">{race.time}</div>
+                                              <div className="text-xs space-y-1 text-slate-600">
+                                                <div>{race.surface || 'Turf'} • {race.type || 'Flat'}</div>
+                                                <div>{race.raceClass || 'Class 4'}</div>
+                                                <div>Going: {race.going || 'Good'}</div>
+                                              </div>
                                             </button>
                                           ))}
                                         </div>
@@ -841,9 +852,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                           </h1>
                                           <div className="flex items-center flex-wrap gap-2 text-xs text-slate-500 mt-1">
                                             <span className="font-medium bg-slate-100 px-2 py-0.5 rounded">{selectedRace?.time}</span>
-                                            <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{selectedRace?.distance}</span>
-                                            <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">{selectedRace?.raceClass}</span>
-                                            <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded">{selectedRace?.ground}</span>
+                                            {selectedRace?.distance && <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{selectedRace.distance}</span>}
+                                            {selectedRace?.raceClass && <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">{selectedRace.raceClass}</span>}
+                                            {selectedRace?.going && <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded">Going: {selectedRace.going}</span>}
+                                            {selectedRace?.surface && <span className="bg-orange-100 text-orange-700 px-2 py-0.5 rounded">{selectedRace.surface} • {selectedRace.type}</span>}
                                           </div>
                                         </div>
                                       </div>
