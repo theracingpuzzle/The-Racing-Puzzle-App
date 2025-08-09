@@ -17,6 +17,8 @@ import {
   List,
   Filter,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Database,
   RefreshCw
 } from "lucide-react";
@@ -846,7 +848,29 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                         </div>
                                       </div>
 
-                                      
+                                      {/* View Mode Toggle */}
+                                      <div className="flex items-center space-x-2">
+                                        <button
+                                          onClick={() => setViewMode("table")}
+                                          className={`p-2 rounded-lg transition-colors ${
+                                            viewMode === "table"
+                                              ? "bg-blue-100 text-blue-600"
+                                              : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                                          }`}
+                                        >
+                                          <List className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                          onClick={() => setViewMode("card")}
+                                          className={`p-2 rounded-lg transition-colors ${
+                                            viewMode === "card"
+                                              ? "bg-blue-100 text-blue-600"
+                                              : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                                          }`}
+                                        >
+                                          <Grid className="h-4 w-4" />
+                                        </button>
+                                      </div>
                                     </div>
 
                                     {/* Details and Controls Row */}

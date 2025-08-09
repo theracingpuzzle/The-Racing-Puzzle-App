@@ -181,8 +181,10 @@ export function SwipeableRunnerCard({
                     alt={`${runner.jockey} silks`}
                     className="w-full h-full object-contain"
                     onError={(e) => {
-                      e.target.style.display = 'none';
-                      e.target.nextElementSibling.style.display = 'block';
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      const sibling = target.nextElementSibling as HTMLElement;
+                      if (sibling) sibling.style.display = 'block';
                     }}
                   />
                 ) : null}
