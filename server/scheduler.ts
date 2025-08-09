@@ -37,11 +37,15 @@ export class RacingDataScheduler {
   }
 
   public async fetchTodaysRacingData(): Promise<boolean> {
-    console.log('Starting daily racing data fetch...');
+    const today = new Date().toISOString().split('T')[0];
+    console.log(`Starting daily racing data fetch for ${today}...`);
     
     try {
       const pythonPath = 'python3';
       const scraperPath = path.join(__dirname, 'scraper', 'racecards.py');
+      
+      console.log(`Executing: ${pythonPath} ${scraperPath} today`);
+      console.log(`Working directory: ${path.join(__dirname, 'scraper')}`);
       
       return new Promise<boolean>((resolve, reject) => {
         const pythonProcess = spawn(pythonPath, [scraperPath, 'today'], {
@@ -65,15 +69,21 @@ export class RacingDataScheduler {
         });
 
         pythonProcess.on('close', async (code) => {
+          console.log(`Python process exited with code: ${code}`);
+          console.log('Stdout output:', output);
+          console.log('Stderr output:', error);
+          
           if (code === 0) {
             console.log('Racing data scraper completed successfully');
-            console.log('Output:', output);
             
             // Import the scraped data into the database
             const today = new Date().toISOString().split('T')[0];
             const dataFile = path.join(__dirname, 'racing-data', `${today}.json`);
             
+            console.log(`Checking for data file: ${dataFile}`);
+            
             if (fs.existsSync(dataFile)) {
+              console.log('Data file found, importing...');
               try {
                 await importRacingData(`server/racing-data/${today}.json`);
                 console.log('Racing data imported successfully');
@@ -84,11 +94,13 @@ export class RacingDataScheduler {
               }
             } else {
               console.error('Racing data file not found:', dataFile);
+              console.log('Available files:', fs.readdirSync(path.join(__dirname, 'racing-data')));
               resolve(false);
             }
           } else {
             console.error('Racing data scraper failed with code:', code);
-            console.error('Error:', error);
+            console.error('Error output:', error);
+            console.error('Standard output:', output);
             resolve(false);
           }
         });
