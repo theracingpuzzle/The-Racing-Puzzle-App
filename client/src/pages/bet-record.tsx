@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NotificationBell } from "@/components/notification-bell";
 import { BetUpdateModal } from "@/components/bet-update-modal";
-import { PlusCircle, Edit3, Calendar, TrendingUp, TrendingDown, Database, Filter } from "lucide-react";
+import { PlusCircle, Edit3, Calendar, TrendingUp, TrendingDown, Database, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
 import { useState, useMemo } from "react";
-import { format, startOfMonth, endOfMonth, isWithinInterval, subMonths } from "date-fns";
+import { format, startOfMonth, endOfMonth, isWithinInterval, subMonths, addMonths, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isSameMonth } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import type { BetWithDetails } from "@shared/schema";
 
@@ -192,6 +193,8 @@ export default function BetRecord() {
   const [editingBet, setEditingBet] = useState<Bet | null>(null);
   const [demoBets, setDemoBets] = useState(DEMO_BETS);
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [calendarDate, setCalendarDate] = useState(new Date());
   const { toast } = useToast();
 
   // Fetch real bets (only when not in demo mode)
@@ -290,6 +293,188 @@ export default function BetRecord() {
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
+  // Calendar logic - Group bets by day and calculate daily profit/loss
+  const getDailyProfitData = useMemo(() => {
+    const dailyData = new Map<string, { profit: number, bets: number }>();
+    
+    bets.forEach(bet => {
+      const dayKey = format(bet.createdAt, 'yyyy-MM-dd');
+      const profit = getProfit(bet);
+      
+      if (dailyData.has(dayKey)) {
+        const existing = dailyData.get(dayKey)!;
+        existing.profit += profit;
+        existing.bets += 1;
+      } else {
+        dailyData.set(dayKey, { profit, bets: 1 });
+      }
+    });
+    
+    return dailyData;
+  }, [bets]);
+
+  // Calendar component
+  const CalendarView = () => {
+    const startDate = startOfWeek(startOfMonth(calendarDate), { weekStartsOn: 1 });
+    const endDate = endOfWeek(endOfMonth(calendarDate), { weekStartsOn: 1 });
+    const days = eachDayOfInterval({ start: startDate, end: endDate });
+
+    const getDayData = (day: Date) => {
+      const dayKey = format(day, 'yyyy-MM-dd');
+      return getDailyProfitData.get(dayKey);
+    };
+
+    const getDayColor = (day: Date) => {
+      const data = getDayData(day);
+      if (!data) return '';
+      
+      if (data.profit > 0) {
+        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+      } else if (data.profit < 0) {
+        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+      }
+      return 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400';
+    };
+
+    return (
+      <div className="p-4">
+        {/* Calendar Header */}
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCalendarDate(subMonths(calendarDate, 1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {format(calendarDate, 'MMMM yyyy')}
+          </h3>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCalendarDate(addMonths(calendarDate, 1))}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Legend */}
+        <div className="flex items-center justify-center space-x-4 mb-4 text-xs">
+          <div className="flex items-center space-x-1">
+            <div className="w-3 h-3 bg-green-100 dark:bg-green-900 rounded"></div>
+            <span className="text-gray-600 dark:text-gray-400">Profit Day</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-3 h-3 bg-red-100 dark:bg-red-900 rounded"></div>
+            <span className="text-gray-600 dark:text-gray-400">Loss Day</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <div className="w-3 h-3 bg-gray-100 dark:bg-gray-700 rounded"></div>
+            <span className="text-gray-600 dark:text-gray-400">Break Even</span>
+          </div>
+        </div>
+
+        {/* Calendar Grid */}
+        <div className="grid grid-cols-7 gap-1">
+          {/* Day headers */}
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+            <div key={day} className="p-2 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
+              {day}
+            </div>
+          ))}
+          
+          {/* Calendar days */}
+          {days.map(day => {
+            const dayData = getDayData(day);
+            const isCurrentMonth = isSameMonth(day, calendarDate);
+            
+            return (
+              <div
+                key={day.toISOString()}
+                className={`
+                  relative p-2 text-center text-sm border border-gray-200 dark:border-gray-700 rounded-lg min-h-[3rem]
+                  ${isCurrentMonth ? '' : 'opacity-40'}
+                  ${getDayColor(day)}
+                  ${dayData ? 'cursor-pointer hover:opacity-80' : ''}
+                `}
+                title={dayData ? `${dayData.bets} bet${dayData.bets > 1 ? 's' : ''} • ${dayData.profit >= 0 ? '+' : ''}£${dayData.profit.toFixed(2)}` : undefined}
+              >
+                <div className="font-medium">{format(day, 'd')}</div>
+                {dayData && (
+                  <div className="text-xs mt-1">
+                    <div className="font-semibold">
+                      {dayData.profit >= 0 ? '+' : ''}£{Math.abs(dayData.profit).toFixed(0)}
+                    </div>
+                    <div className="opacity-75">
+                      {dayData.bets} bet{dayData.bets > 1 ? 's' : ''}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Monthly Summary */}
+        <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+            {format(calendarDate, 'MMMM yyyy')} Summary
+          </h4>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            {(() => {
+              const monthlyBets = bets.filter(bet => 
+                isSameMonth(bet.createdAt, calendarDate)
+              );
+              const monthlyProfit = monthlyBets.reduce((sum, bet) => sum + getProfit(bet), 0);
+              const profitDays = Array.from(getDailyProfitData.entries())
+                .filter(([dateStr, data]) => {
+                  const date = new Date(dateStr);
+                  return isSameMonth(date, calendarDate) && data.profit > 0;
+                }).length;
+              const lossDays = Array.from(getDailyProfitData.entries())
+                .filter(([dateStr, data]) => {
+                  const date = new Date(dateStr);
+                  return isSameMonth(date, calendarDate) && data.profit < 0;
+                }).length;
+              
+              return (
+                <>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400">Total Profit:</span>
+                    <div className={`font-semibold ${monthlyProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {monthlyProfit >= 0 ? '+' : ''}{formatCurrency(monthlyProfit)}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400">Total Bets:</span>
+                    <div className="font-semibold text-gray-900 dark:text-gray-100">
+                      {monthlyBets.length}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400">Profit Days:</span>
+                    <div className="font-semibold text-green-600">
+                      {profitDays}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400">Loss Days:</span>
+                    <div className="font-semibold text-red-600">
+                      {lossDays}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   if (isLoading && !isDemoMode) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -323,6 +508,22 @@ export default function BetRecord() {
           </div>
 
           <div className="flex items-center space-x-3">
+            {/* Calendar View Button */}
+            <Dialog open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                  <Calendar className="h-4 w-4" />
+                  <span className="hidden sm:inline">Calendar View</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Betting Calendar - Profit/Loss by Day</DialogTitle>
+                </DialogHeader>
+                <CalendarView />
+              </DialogContent>
+            </Dialog>
+
             {/* Month Filter */}
             <div className="flex items-center space-x-2">
               <Filter className="h-4 w-4 text-gray-500" />
