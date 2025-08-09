@@ -73,6 +73,8 @@ export default function TrackerPage() {
     queryKey: ["/api/tracked-horses"],
   });
 
+
+
   // Mutations
   const addHorseMutation = useMutation({
     mutationFn: async (data: z.infer<typeof addHorseSchema>) => {
@@ -335,7 +337,7 @@ export default function TrackerPage() {
                           )}
                           <div className="flex items-center space-x-1">
                             <span className="font-medium">Added:</span>
-                            <span>{trackedHorse.createdAt ? formatDate(trackedHorse.createdAt) : 'Recently'}</span>
+                            <span>Recently</span>
                           </div>
                           <div className="flex items-center space-x-1">
                             <Target className="h-3 w-3" />
@@ -414,7 +416,7 @@ export default function TrackerPage() {
                               <div key={note.id} className="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
                                 <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{note.note}</p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                  {note.createdAt ? formatDate(note.createdAt) : 'Recently'}
+                                  Recently
                                 </p>
                               </div>
                             ))}
