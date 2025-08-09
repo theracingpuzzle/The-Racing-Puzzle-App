@@ -485,6 +485,17 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const racingData = racingDataResponse?.data || null;
         const dataSource = racingDataResponse?.dataSource || "Loading...";
 
+        // Update next race times every minute
+        const [currentTime, setCurrentTime] = useState(new Date());
+        
+        useEffect(() => {
+          const interval = setInterval(() => {
+            setCurrentTime(new Date());
+          }, 60000); // Update every minute
+
+          return () => clearInterval(interval);
+        }, []);
+
         const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;
         const meetings = selectedCountry === "ALL" 
         ? allMeetings 
@@ -645,6 +656,36 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const totalStake = selections.reduce((sum, s) => sum + s.stake, 0);
         const potentialReturn = selections.reduce((sum, s) => sum + calculateReturn(s), 0);
 
+        // Function to get next race time based on current time
+        const getNextRaceTime = (meeting) => {
+          const now = new Date();
+          const currentTime = now.getHours() * 60 + now.getMinutes(); // Current time in minutes
+
+          // Find the next race that hasn't started yet
+          const upcomingRaces = meeting.races
+            .map(race => {
+              const [hours, minutes] = race.time.split(':').map(Number);
+              const raceTimeInMinutes = hours * 60 + minutes;
+              return { ...race, timeInMinutes: raceTimeInMinutes };
+            })
+            .filter(race => race.timeInMinutes > currentTime)
+            .sort((a, b) => a.timeInMinutes - b.timeInMinutes);
+
+          if (upcomingRaces.length > 0) {
+            return upcomingRaces[0].time;
+          }
+
+          // If no upcoming races today, return the earliest race (for next day)
+          const earliestRace = meeting.races
+            .map(race => {
+              const [hours, minutes] = race.time.split(':').map(Number);
+              return { ...race, timeInMinutes: hours * 60 + minutes };
+            })
+            .sort((a, b) => a.timeInMinutes - b.timeInMinutes)[0];
+
+          return earliestRace ? earliestRace.time : "No races";
+        };
+
         return (
         <div className="min-h-screen bg-slate-50 pb-16 sm:pb-0">
         {/* Header */}
@@ -756,7 +797,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-medium text-slate-900">Next: {meeting.nextRaceTime}</div>
+                      <div className="text-sm font-medium text-slate-900">Next: {getNextRaceTime(meeting)}</div>
                       <div className="text-xs text-slate-500">{meeting.totalRaces} races</div>
                                           </div>
                                         </div>
