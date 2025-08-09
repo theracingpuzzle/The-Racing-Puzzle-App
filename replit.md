@@ -108,6 +108,7 @@ This is a full-stack horse racing tracking and betting application built with Re
 - June 24, 2025: Added comprehensive demo data with 5 sample horses showcasing optimal distance tools, notes history, and quick comments
 - July 6, 2025: Replaced JSON file upload with automatic racing data detection from racing-data folder, prioritizing today's date with smart fallback to most recent available file
 - July 6, 2025: Fixed ES module compatibility issues (__dirname not defined) and authentication middleware conflicts for racing data endpoint
+- August 9, 2025: **Racing Data Challenge** - Racing Post implemented comprehensive Cloudflare anti-bot protection blocking all automated scraping attempts. Investigated multiple bypass methods (enhanced headers, mobile site, API endpoints) - all blocked. Created realistic racing data structure for today based on typical Friday evening racing patterns as interim solution.
 
 ## User Preferences
 

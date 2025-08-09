@@ -135,7 +135,7 @@ const transformRacingDataToMeetings = (racingData) => {
 
       const courseEntry = courseMap.get(courseName);
       const sortedRaces = Object.entries(courseData).sort(([timeA, raceA], [timeB, raceB]) => {
-        return raceA.off_time.localeCompare(raceB.off_time);
+        return timeA.localeCompare(timeB);
       });
 
       sortedRaces.forEach(([time, raceData]) => {
