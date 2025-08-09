@@ -2,15 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  .border-3 {
-    border-width: 3px;
-  }
-  .border-l-3 {
-    border-left-width: 3px;
-  }
-}
-
 :root {
   --background: 210 11% 98%; /* #F5F7FA */
   --foreground: 222 84% 4.9%; /* #0F172A */

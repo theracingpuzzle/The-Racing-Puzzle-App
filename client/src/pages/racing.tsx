@@ -914,127 +914,140 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                   </div>
                                 </div>
 
-                                {/* Table View - Racing Post Style */}
+                                {/* Table View */}
                                 {viewMode === "table" && (
-                                  <div className="p-3 space-y-2">
+                                  <div className="p-4 space-y-3">
                                     {displayedRunners.length > 0 ? (
                                       displayedRunners.map((runner) => (
-                                        <div key={runner.id} className="bg-white rounded-lg border border-gray-200 shadow-sm">
-                                          <div className="p-3">
-                                            <div className="flex items-center space-x-3">
-                                              {/* Silk Icon with Runner Number */}
-                                              <div className="relative flex-shrink-0">
-                                                <div 
-                                                  className="w-12 h-12 rounded-full flex items-center justify-center border-3 border-white shadow-md"
-                                                  style={{ 
-                                                    backgroundColor: runner.silkColor || generateSilkColor(runner.number)
-                                                  }}
-                                                >
-                                                  <span className="text-white font-bold text-sm">{runner.number}</span>
-                                                </div>
-                                                {/* TIPS indicator like in Racing Post */}
-                                                {runner.rpr && runner.rpr > 85 && (
-                                                  <div className="absolute -top-1 -left-1 bg-orange-500 text-white text-xs font-bold px-1 py-0.5 rounded-sm">
-                                                    TIPS
-                                                  </div>
-                                                )}
-                                              </div>
-
-                                              {/* Horse Details */}
-                                              <div className="flex-1 min-w-0">
-                                                {/* Horse Name */}
-                                                <div className="flex items-center space-x-2 mb-1">
-                                                  <h3 className="font-bold text-slate-900 text-base truncate">{runner.name}</h3>
-                                                  <span className="text-xs text-gray-500 font-medium">IRE</span>
-                                                </div>
-                                                
-                                                {/* Age, Form and other details */}
-                                                <div className="flex items-center space-x-3 text-xs text-gray-600 mb-1">
-                                                  <span className="font-medium">{runner.age}yo</span>
-                                                  <span>{runner.form?.split('').slice(0, 3).join('-') || '0-0'}</span>
-                                                  {runner.rpr && (
-                                                    <span className="text-blue-600 font-semibold">RPR {runner.rpr}</span>
-                                                  )}
-                                                  {runner.ts && (
-                                                    <span className="text-purple-600 font-semibold">TS {runner.ts}</span>
-                                                  )}
-                                                </div>
-
-                                                {/* Additional Info Line */}
-                                                <div className="flex items-center space-x-2 text-xs text-gray-500 mb-1">
-                                                  <span>Last results: {runner.lastResults || '10'}</span>
-                                                  <span>•</span>
-                                                  <span>Last run: {runner.lastRun || '53'}</span>
-                                                  <span>•</span>
-                                                  <span>{runner.weight}</span>
-                                                </div>
-
-                                                {/* Jockey and Trainer */}
-                                                <div className="text-xs text-gray-700">
-                                                  <span className="font-medium">Jky: {runner.jockey}</span>
-                                                  {runner.jockeyStats?.last_14_wins_pct && (
-                                                    <span className="text-green-600 font-medium ml-2">
-                                                      {runner.jockeyStats.last_14_wins_pct}
-                                                    </span>
-                                                  )}
-                                                </div>
-                                                <div className="text-xs text-gray-700">
-                                                  <span className="font-medium">Tnr: {runner.trainer}</span>
-                                                  {runner.trainer14Days?.percent && (
-                                                    <span className="text-orange-600 font-medium ml-2">
-                                                      {runner.trainer14Days.percent}%
-                                                    </span>
-                                                  )}
-                                                </div>
-
-                                                {/* Spotlight/Comments */}
-                                                {runner.comments && (
-                                                  <div className="mt-2">
-                                                    <button
-                                                      onClick={() => toggleCommentExpansion(runner.id)}
-                                                      className="text-xs text-blue-600 hover:text-blue-700 font-medium"
-                                                    >
-                                                      Racing Post Analysis
-                                                    </button>
-                                                    {expandedComments.has(runner.id) && (
-                                                      <div className="mt-1 p-2 bg-blue-50 border-l-3 border-blue-400 text-xs text-gray-700">
-                                                        {runner.comments.slice(0, 150)}
-                                                        {runner.comments.length > 150 ? '...' : ''}
+                                        <div key={runner.id} className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+                                          <div className="p-3 sm:p-4">
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex items-center space-x-3 sm:space-x-4 flex-1 min-w-0">
+                                                <div className="flex items-center space-x-3 sm:space-x-4 flex-shrink-0">
+                                                  {/* Large Prominent Silk - Square/Rectangular */}
+                                                  <div className="w-16 h-16 sm:w-20 sm:h-20 relative">
+                                                    {runner.silkUrl ? (
+                                                      <div className="relative w-full h-full">
+                                                        <img 
+                                                          src={runner.silkUrl} 
+                                                          alt={`${runner.jockey || 'Jockey'} silks`}
+                                                          className="w-full h-full object-contain border-4 border-white shadow-lg bg-white rounded-lg"
+                                                          onError={(e) => {
+                                                            e.target.style.display = 'none';
+                                                            e.target.parentElement.nextElementSibling.style.display = 'block';
+                                                          }}
+                                                        />
+                                                        {/* Number overlay for real silks */}
+                                                        <div className="absolute -bottom-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 bg-slate-900 rounded-full flex items-center justify-center border-2 border-white shadow-md">
+                                                          <span className="text-white font-bold text-xs sm:text-sm">{runner.number}</span>
+                                                        </div>
                                                       </div>
-                                                    )}
-                                                  </div>
-                                                )}
-                                              </div>
+                                                    ) : null}
 
-                                              {/* Right Side - Odds and Actions */}
-                                              <div className="flex items-center space-x-3 flex-shrink-0">
-                                                {/* Odds */}
-                                                <div className="text-right">
-                                                  <div className="text-lg font-bold text-slate-900">{runner.odds}</div>
-                                                  <div className="text-xs text-gray-500">{runner.fractionalOdds || runner.odds}</div>
+                                                    {/* Fallback colored silk */}
+                                                    <div 
+                                                      className="w-full h-full border-4 border-white shadow-lg rounded-lg relative"
+                                                      style={{ 
+                                                        backgroundColor: runner.silkColor || '#ccc',
+                                                        display: runner.silkUrl ? 'none' : 'flex'
+                                                      }}
+                                                    >
+                                                      <div className="absolute inset-0 flex items-center justify-center">
+                                                        <span className="text-white font-bold text-sm sm:text-base drop-shadow">{runner.number}</span>
+                                                      </div>
+                                                    </div>
+                                                  </div>
                                                 </div>
 
-                                                {/* Action Buttons */}
-                                                <div className="flex flex-col space-y-1">
-                                                  <button 
-                                                    onClick={() => addToShortlist(runner.id)}
-                                                    className={`p-2 rounded-full transition-colors ${
-                                                      shortlistedHorses.includes(runner.id) 
-                                                        ? "bg-pink-100 text-pink-600" 
-                                                        : "bg-gray-100 text-gray-400 hover:text-pink-500"
-                                                    }`}
-                                                  >
-                                                    <Heart className={`h-4 w-4 ${shortlistedHorses.includes(runner.id) ? 'fill-current' : ''}`} />
+                                                <div className="flex-1 min-w-0">
+                                                  <h4 className="font-semibold text-slate-900 text-base sm:text-lg truncate">{runner.name}</h4>
+                                                  <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-slate-500 mt-1">
+                                                    <span>{runner.age}yo</span>
+                                                    <span>{runner.weight}</span>
+                                                    {runner.rpr && <span className="font-semibold text-blue-600">RPR {runner.rpr}</span>}
+                                                    {runner.ts && <span className="text-purple-600">TS {runner.ts}</span>}
+                                                    <span className="hidden sm:inline">Form: {runner.form}</span>
+                                                  </div>
+                                                  {/* Jockey and Trainer - separate lines on mobile, same line on desktop */}
+                                                  <div className="text-xs sm:text-sm text-slate-600 mt-1">
+                                                    {/* Mobile - separate lines */}
+                                                    <div className="block sm:hidden space-y-0.5">
+                                                      <div className="flex items-center space-x-2">
+                                                        <span className="font-medium">{runner.jockey}</span>
+                                                        {runner.jockeyStats?.last_14_wins_pct && (
+                                                          <span className="text-green-600 font-medium">
+                                                            {runner.jockeyStats.last_14_wins_pct}
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                      <div className="flex items-center space-x-2">
+                                                        <span className="font-medium">{runner.trainer}</span>
+                                                        {runner.trainer14Days?.percent && (
+                                                          <span className="text-orange-600 font-medium">
+                                                            {runner.trainer14Days.percent}%
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                    </div>
+
+                                                    {/* Desktop - same line */}
+                                                    <div className="hidden sm:flex items-center space-x-4">
+                                                      <span className="font-medium">{runner.jockey}</span>
+                                                      {runner.jockeyStats?.last_14_wins_pct && (
+                                                        <span className="text-green-600 font-medium">
+                                                          {runner.jockeyStats.last_14_wins_pct}
+                                                        </span>
+                                                      )}
+                                                      <span>•</span>
+                                                      <span className="font-medium">{runner.trainer}</span>
+                                                      {runner.trainer14Days?.percent && (
+                                                        <span className="text-orange-600 font-medium">
+                                                          {runner.trainer14Days.percent}%
+                                                        </span>
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                  {runner.comments && (
+                                                    <div className="mt-2">
+                                                      <button
+                                                        onClick={() => toggleCommentExpansion(runner.id)}
+                                                        className="flex items-center space-x-2 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800 transition-colors"
+                                                      >
+                                                        <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+                                                        <span>Racing Post Spotlight</span>
+                                                        <span className={`transform transition-transform text-yellow-600 ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
+                                                      </button>
+                                                      {expandedComments.has(runner.id) && (
+                                                        <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-slate-700 leading-relaxed shadow-sm">
+                                                          <div className="flex items-center mb-2">
+                                                            <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                                                            <span className="font-bold text-yellow-700 uppercase tracking-wide text-xs">Racing Post Analysis</span>
+                                                          </div>
+                                                          <p className="text-slate-800 leading-relaxed">
+                                                            {runner.comments}
+                                                          </p>
+                                                        </div>
+                                                      )}
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              </div>
+
+                                              <div className="flex items-center space-x-4">
+                                                <div className="text-right">
+                                                  <div className="text-xl sm:text-2xl font-bold text-slate-900">{runner.odds}</div>
+                                                </div>
+
+                                                <div className="flex items-center space-x-1 sm:space-x-2">
+                                                  <button onClick={() => addToTracker(runner)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${isTracked(runner.id) ? "bg-yellow-100 text-yellow-600 hover:bg-yellow-200" : "hover:bg-slate-100 text-slate-400 hover:text-yellow-500"}`}>
+                                                    <Star className={`h-3 w-3 sm:h-4 sm:w-4 ${isTracked(runner.id) ? "fill-current" : ""}`} />
                                                   </button>
-                                                  
-                                                  <button 
-                                                    onClick={() => addSelection(runner)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                                                      isSelected(runner.id) 
-                                                        ? "bg-green-600 text-white" 
-                                                        : "bg-blue-600 hover:bg-blue-700 text-white"
-                                                    }`}
-                                                  >
+
+                                                  <button onClick={() => addToShortlist(runner.id)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${shortlistedHorses.includes(runner.id) ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "hover:bg-slate-100 text-slate-400 hover:text-pink-500"}`}>
+                                                    <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${shortlistedHorses.includes(runner.id) ? "fill-current" : ""}`} />
+                                                  </button>
+
+                                                  <button onClick={() => addSelection(runner)} className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs font-medium transition-all ${isSelected(runner.id) ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
                                                     {isSelected(runner.id) ? "✓" : "Add"}
                                                   </button>
                                                 </div>
