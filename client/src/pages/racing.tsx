@@ -765,10 +765,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                           {meeting.races.map((race) => (
                                             <button key={race.id} onClick={() => handleRaceTimeSelect(meeting, race)} className={`text-left p-3 rounded-lg text-sm transition-colors hover:shadow-md ${race.featured ? "bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`}>
                                               <div className="font-bold text-base mb-1">{race.time}</div>
-                                              <div className="text-xs space-y-1 text-slate-600">
-                                                <div>{race.surface || 'Turf'} • {race.type || 'Flat'}</div>
+                                              <div className="text-xs text-slate-600">
                                                 <div>{race.raceClass || 'Class 4'}</div>
-                                                <div>Going: {race.going || 'Good'}</div>
                                               </div>
                                             </button>
                                           ))}
