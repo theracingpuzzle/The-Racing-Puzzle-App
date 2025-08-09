@@ -565,13 +565,82 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
             }
           };
 
+        // Track horses mutation to persist to database
+        const addToTrackerMutation = useMutation({
+          mutationFn: async (runner) => {
+            // First, ensure the horse exists in the horses table
+            const horseResponse = await apiRequest("POST", "/api/horses", {
+              name: runner.name,
+              age: runner.age,
+              form: runner.form || "",
+              weight: runner.weight || ""
+            });
+            const horse = await horseResponse.json();
+
+            // Then add to tracked horses
+            const trackResponse = await apiRequest("POST", "/api/tracked-horses", {
+              userId: currentUserId,
+              horseId: horse.id
+            });
+            
+            return trackResponse.json();
+          },
+          onSuccess: (data, runner) => {
+            toast({
+              title: "Horse added to tracker",
+              description: `${runner.name} has been added to your tracked horses.`
+            });
+            queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
+            console.log("Added to tracker:", runner.name);
+          },
+          onError: (error, runner) => {
+            toast({
+              title: "Failed to add horse",
+              description: error.message || "Please try again.",
+              variant: "destructive"
+            });
+          }
+        });
+
+        const removeFromTrackerMutation = useMutation({
+          mutationFn: async (runnerId) => {
+            // Find the tracked horse entry to get its ID
+            const trackedHorsesData = queryClient.getQueryData(["/api/tracked-horses"]) as any[] || [];
+            const trackedHorse = trackedHorsesData.find(th => th.horse.name === runnerId);
+            
+            if (trackedHorse) {
+              return apiRequest("DELETE", `/api/tracked-horses/${trackedHorse.id}`);
+            }
+            throw new Error("Tracked horse not found");
+          },
+          onSuccess: (data, runnerId) => {
+            toast({
+              title: "Horse removed from tracker",
+              description: "Horse has been removed from your tracked horses."
+            });
+            queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
+          },
+          onError: (error) => {
+            toast({
+              title: "Failed to remove horse",
+              description: error.message || "Please try again.",
+              variant: "destructive"
+            });
+          }
+        });
+
+        // Load current tracked horses
+        const { data: apiTrackedHorses = [] } = useQuery({
+          queryKey: ["/api/tracked-horses"],
+          enabled: !!currentUserId,
+        });
+
         const addToTracker = (runner) => {
-        const existing = trackedHorses.find(t => t.id === runner.id);
+        const existing = apiTrackedHorses.find(th => th.horse.name === runner.name);
         if (existing) {
-        setTrackedHorses(trackedHorses.filter(t => t.id !== runner.id));
+          removeFromTrackerMutation.mutate(runner.name);
         } else {
-        setTrackedHorses([...trackedHorses, runner]);
-        console.log("Added to tracker:", runner.name);
+          addToTrackerMutation.mutate(runner);
         }
         };
 
@@ -644,7 +713,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
           };
 
         const isSelected = (runnerId) => selections.some(s => s.runnerId === runnerId);
-        const isTracked = (runnerId) => trackedHorses.some(t => t.id === runnerId);
+        const isTracked = (runnerId) => {
+          // Check against API tracked horses by horse name since runner IDs may not match
+          const runner = runners.find(r => r.id === runnerId);
+          return runner ? apiTrackedHorses.some(th => th.horse.name === runner.name) : false;
+        };
 
         const runners = (selectedRace && runnersData[selectedRace.id]) ? runnersData[selectedRace.id] : [];
 
