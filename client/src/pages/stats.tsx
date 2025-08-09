@@ -590,7 +590,8 @@ export default function Stats() {
                         }
                       </p>
                       <p className="text-xs opacity-75 mt-1">
-                        Avg odds: {userStats?.averageOdds?.toFixed(1) || '0.0'}
+                        {userStats?.currentStreak?.type === "winning" ? "Winning streak" : 
+                         userStats?.currentStreak?.type === "losing" ? "Losing streak" : "No active streak"}
                       </p>
                     </div>
                     <Zap className="h-8 w-8 opacity-80" />
@@ -729,7 +730,7 @@ export default function Stats() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-600 dark:text-gray-400">Average odds</span>
-                    <span className="font-medium">{userStats?.averageOdds?.toFixed(1) || '0.0'}/1</span>
+                    <span className="font-medium">{userStats?.averageOdds?.toFixed(1) || '0.0'}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-600 dark:text-gray-400">Bets per active day</span>

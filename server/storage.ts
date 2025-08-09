@@ -660,8 +660,46 @@ export class MemStorage implements IStorage {
     }, 0);
 
     const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
+    const totalReturns = userBets.reduce((sum, bet) => {
+      if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
+        return sum + bet.payout;
+      }
+      return sum;
+    }, 0);
+
     const settledBets = wins + losses + placed;
     const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
+    const roi = totalStaked > 0 ? ((totalReturns - totalStaked) / totalStaked) * 100 : 0;
+
+    // Calculate biggest win and loss
+    let biggestWin = 0;
+    let biggestLoss = 0;
+    
+    userBets.forEach(bet => {
+      if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
+        const profit = bet.payout - bet.stake;
+        if (profit > biggestWin) {
+          biggestWin = profit;
+        }
+      } else if (bet.status === "lost") {
+        const loss = bet.stake;
+        if (loss > biggestLoss) {
+          biggestLoss = loss;
+        }
+      }
+    });
+
+    // Calculate average odds for winning bets
+    const winningBets = userBets.filter(bet => bet.status === "won");
+    const averageOdds = winningBets.length > 0 
+      ? winningBets.reduce((sum, bet) => sum + bet.oddsDecimal, 0) / winningBets.length 
+      : 0;
+
+    // Calculate active days (simplified - just count days with bets)
+    const uniqueDays = new Set(userBets.map(bet => 
+      new Date(bet.createdAt).toDateString()
+    ));
+    const activeDays = uniqueDays.size;
 
     // Calculate current streak (losses increment, wins reset to 1)
     const settledBetsOrdered = userBets
@@ -698,8 +736,14 @@ export class MemStorage implements IStorage {
       pending,
       totalProfit,
       totalStaked,
+      totalReturns,
       winRate,
+      roi,
+      averageOdds,
+      biggestWin,
+      biggestLoss,
       currentStreak,
+      activeDays,
     };
   }
 
