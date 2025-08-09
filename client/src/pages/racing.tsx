@@ -1015,25 +1015,56 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                       )}
                                                     </div>
                                                   </div>
-                                                  {runner.comments && (
+                                                  {(runner.comment || runner.spotlight || runner.fullData?.quotes) && (
                                                     <div className="mt-2">
                                                       <button
                                                         onClick={() => toggleCommentExpansion(runner.id)}
                                                         className="flex items-center space-x-2 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800 transition-colors"
                                                       >
                                                         <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-                                                        <span>Racing Post Spotlight</span>
+                                                        <span>Racing Post Analysis</span>
                                                         <span className={`transform transition-transform text-yellow-600 ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
                                                       </button>
                                                       {expandedComments.has(runner.id) && (
                                                         <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-slate-700 leading-relaxed shadow-sm">
-                                                          <div className="flex items-center mb-2">
+                                                          <div className="flex items-center mb-3">
                                                             <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
                                                             <span className="font-bold text-yellow-700 uppercase tracking-wide text-xs">Racing Post Analysis</span>
                                                           </div>
-                                                          <p className="text-slate-800 leading-relaxed">
-                                                            {runner.comments}
-                                                          </p>
+                                                          
+                                                          {runner.comment && (
+                                                            <div className="mb-3">
+                                                              <h4 className="font-semibold text-yellow-800 text-xs mb-1">Expert Comment</h4>
+                                                              <p className="text-slate-800 leading-relaxed text-xs">
+                                                                {runner.comment}
+                                                              </p>
+                                                            </div>
+                                                          )}
+
+                                                          {runner.spotlight && (
+                                                            <div className="mb-3">
+                                                              <h4 className="font-semibold text-yellow-800 text-xs mb-1">Spotlight</h4>
+                                                              <p className="text-slate-800 leading-relaxed text-xs">
+                                                                {runner.spotlight}
+                                                              </p>
+                                                            </div>
+                                                          )}
+
+                                                          {runner.fullData?.quotes && runner.fullData.quotes.length > 0 && (
+                                                            <div className="mb-3">
+                                                              <h4 className="font-semibold text-yellow-800 text-xs mb-2">Recent Quotes</h4>
+                                                              {runner.fullData.quotes.map((quote, index) => (
+                                                                <div key={index} className="mb-2 pl-2 border-l-2 border-yellow-300">
+                                                                  <p className="text-xs text-slate-700 mb-1">
+                                                                    <span className="font-medium">{quote.date}</span> - {quote.course} ({quote.distance_f}f)
+                                                                  </p>
+                                                                  <p className="text-xs text-slate-800 leading-relaxed italic">
+                                                                    "{quote.quote}"
+                                                                  </p>
+                                                                </div>
+                                                              ))}
+                                                            </div>
+                                                          )}
                                                         </div>
                                                       )}
                                                     </div>
