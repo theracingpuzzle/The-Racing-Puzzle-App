@@ -656,33 +656,54 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const totalStake = selections.reduce((sum, s) => sum + s.stake, 0);
         const potentialReturn = selections.reduce((sum, s) => sum + calculateReturn(s), 0);
 
+        // Function to parse time and convert to 24-hour format for comparison
+        const parseTimeToMinutes = (timeStr) => {
+          // Handle both 12-hour (1:55, 4:17) and 24-hour (13:55, 16:17) formats
+          let hours, minutes;
+          
+          if (timeStr.includes(':')) {
+            [hours, minutes] = timeStr.split(':').map(Number);
+          } else {
+            // Handle edge cases
+            return 0;
+          }
+          
+          return hours * 60 + minutes;
+        };
+
         // Function to get next race time based on current time
         const getNextRaceTime = (meeting) => {
           // Use the state variable to ensure UI updates when time changes
           const currentTimeInMinutes = currentTime.getHours() * 60 + currentTime.getMinutes(); // Current time in minutes
 
+          console.log(`Current time: ${currentTime.getHours()}:${currentTime.getMinutes().toString().padStart(2, '0')} (${currentTimeInMinutes} minutes)`);
+
           // Find the next race that hasn't started yet
           const upcomingRaces = meeting.races
             .map(race => {
-              const [hours, minutes] = race.time.split(':').map(Number);
-              const raceTimeInMinutes = hours * 60 + minutes;
+              const raceTimeInMinutes = parseTimeToMinutes(race.time);
+              console.log(`Race ${race.time}: ${raceTimeInMinutes} minutes`);
               return { ...race, timeInMinutes: raceTimeInMinutes };
             })
             .filter(race => race.timeInMinutes > currentTimeInMinutes)
             .sort((a, b) => a.timeInMinutes - b.timeInMinutes);
 
+          console.log(`Found ${upcomingRaces.length} upcoming races for ${meeting.name}`);
+
           if (upcomingRaces.length > 0) {
+            console.log(`Next race: ${upcomingRaces[0].time}`);
             return upcomingRaces[0].time;
           }
 
           // If no upcoming races today, return the earliest race (for next day)
           const earliestRace = meeting.races
             .map(race => {
-              const [hours, minutes] = race.time.split(':').map(Number);
-              return { ...race, timeInMinutes: hours * 60 + minutes };
+              const raceTimeInMinutes = parseTimeToMinutes(race.time);
+              return { ...race, timeInMinutes: raceTimeInMinutes };
             })
             .sort((a, b) => a.timeInMinutes - b.timeInMinutes)[0];
 
+          console.log(`No upcoming races, showing earliest: ${earliestRace?.time || "No races"}`);
           return earliestRace ? earliestRace.time : "No races";
         };
 
