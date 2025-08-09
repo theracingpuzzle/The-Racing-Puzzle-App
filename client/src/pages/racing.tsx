@@ -973,9 +973,9 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-slate-500 mt-1">
                                                       <span>{runner.age}yo</span>
                                                       <span>{runner.weight}</span>
+                                                      {runner.form && <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-xs">Form: {runner.form}</span>}
                                                       {runner.rpr && <span className="font-semibold text-blue-600">RPR {runner.rpr}</span>}
                                                       {runner.ts && <span className="text-purple-600">TS {runner.ts}</span>}
-                                                      <span className="hidden sm:inline">Form: {runner.form}</span>
                                                     </div>
                                                     {/* Jockey and Trainer - separate lines on mobile, same line on desktop */}
                                                     <div className="text-xs sm:text-sm text-slate-600 mt-1">
