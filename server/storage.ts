@@ -663,6 +663,33 @@ export class MemStorage implements IStorage {
     const settledBets = wins + losses + placed;
     const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
 
+    // Calculate current streak (losses increment, wins reset to 1)
+    const settledBetsOrdered = userBets
+      .filter(bet => bet.status === "won" || bet.status === "lost" || bet.status === "placed")
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+    let currentStreak = { type: "winning" as "winning" | "losing", count: 0 };
+    
+    if (settledBetsOrdered.length > 0) {
+      const lastBet = settledBetsOrdered[settledBetsOrdered.length - 1];
+      
+      if (lastBet.status === "won" || lastBet.status === "placed") {
+        // Win/placed always shows as streak of 1 (green)
+        currentStreak = { type: "winning", count: 1 };
+      } else if (lastBet.status === "lost") {
+        // Count consecutive losses from the end
+        let lossCount = 0;
+        for (let i = settledBetsOrdered.length - 1; i >= 0; i--) {
+          if (settledBetsOrdered[i].status === "lost") {
+            lossCount++;
+          } else {
+            break;
+          }
+        }
+        currentStreak = { type: "losing", count: lossCount };
+      }
+    }
+
     return {
       totalBets: userBets.length,
       wins,
@@ -672,6 +699,7 @@ export class MemStorage implements IStorage {
       totalProfit,
       totalStaked,
       winRate,
+      currentStreak,
     };
   }
 
@@ -1183,6 +1211,33 @@ export class DatabaseStorage implements IStorage {
     const settledBets = wins + losses + placed;
     const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
 
+    // Calculate current streak (losses increment, wins reset to 1)
+    const settledBetsOrdered = userBets
+      .filter(bet => bet.status === "won" || bet.status === "lost" || bet.status === "placed")
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+    let currentStreak = { type: "winning" as "winning" | "losing", count: 0 };
+    
+    if (settledBetsOrdered.length > 0) {
+      const lastBet = settledBetsOrdered[settledBetsOrdered.length - 1];
+      
+      if (lastBet.status === "won" || lastBet.status === "placed") {
+        // Win/placed always shows as streak of 1 (green)
+        currentStreak = { type: "winning", count: 1 };
+      } else if (lastBet.status === "lost") {
+        // Count consecutive losses from the end
+        let lossCount = 0;
+        for (let i = settledBetsOrdered.length - 1; i >= 0; i--) {
+          if (settledBetsOrdered[i].status === "lost") {
+            lossCount++;
+          } else {
+            break;
+          }
+        }
+        currentStreak = { type: "losing", count: lossCount };
+      }
+    }
+
     return {
       totalBets,
       wins,
@@ -1191,7 +1246,8 @@ export class DatabaseStorage implements IStorage {
       pending,
       totalProfit,
       totalStaked,
-      winRate
+      winRate,
+      currentStreak
     };
   }
 

@@ -676,22 +676,16 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
           // Use the state variable to ensure UI updates when time changes
           const currentTimeInMinutes = currentTime.getHours() * 60 + currentTime.getMinutes(); // Current time in minutes
 
-          console.log(`Current time: ${currentTime.getHours()}:${currentTime.getMinutes().toString().padStart(2, '0')} (${currentTimeInMinutes} minutes)`);
-
           // Find the next race that hasn't started yet
           const upcomingRaces = meeting.races
             .map(race => {
               const raceTimeInMinutes = parseTimeToMinutes(race.time);
-              console.log(`Race ${race.time}: ${raceTimeInMinutes} minutes`);
               return { ...race, timeInMinutes: raceTimeInMinutes };
             })
             .filter(race => race.timeInMinutes > currentTimeInMinutes)
             .sort((a, b) => a.timeInMinutes - b.timeInMinutes);
 
-          console.log(`Found ${upcomingRaces.length} upcoming races for ${meeting.name}`);
-
           if (upcomingRaces.length > 0) {
-            console.log(`Next race: ${upcomingRaces[0].time}`);
             return upcomingRaces[0].time;
           }
 
@@ -703,7 +697,6 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
             })
             .sort((a, b) => a.timeInMinutes - b.timeInMinutes)[0];
 
-          console.log(`No upcoming races, showing earliest: ${earliestRace?.time || "No races"}`);
           return earliestRace ? earliestRace.time : "No races";
         };
 

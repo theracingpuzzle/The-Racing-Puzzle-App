@@ -239,7 +239,7 @@ const demoUserStats: UserStats = {
   averageOdds: 4.2,
   biggestWin: 180.50,
   biggestLoss: -45.00,
-  currentStreak: { type: "winning", count: 7 },
+  currentStreak: { type: "losing", count: 3 },
   activeDays: 89
 };
 
@@ -559,13 +559,30 @@ export default function Stats() {
                 icon={TrendingUp}
                 color="purple"
               />
-              <StatCard
-                title="Current Streak"
-                value={`${userStats?.currentStreak?.count || 0} ${userStats?.currentStreak?.type || 'pending'}`}
-                subtitle={`Avg odds: ${userStats?.averageOdds?.toFixed(1) || '0.0'}`}
-                icon={Zap}
-                color={userStats?.currentStreak?.type === "winning" ? "green" : "red"}
-              />
+              {/* Current Streak - Custom Design */}
+              <div className={`rounded-2xl border border-slate-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden ${
+                userStats?.currentStreak?.type === "winning" ? "bg-green-500" : 
+                userStats?.currentStreak?.type === "losing" ? "bg-red-500" : "bg-gray-500"
+              }`}>
+                <div className="p-4">
+                  <div className="flex items-center justify-between text-white">
+                    <div>
+                      <h3 className="text-sm font-medium opacity-90">Current Streak</h3>
+                      <p className="text-2xl font-bold">
+                        {userStats?.currentStreak?.count || 0} {
+                          userStats?.currentStreak?.count === 0 ? "pending" :
+                          userStats?.currentStreak?.type === "winning" ? "" :
+                          userStats?.currentStreak?.type === "losing" ? "" : "pending"
+                        }
+                      </p>
+                      <p className="text-xs opacity-75 mt-1">
+                        Avg odds: {userStats?.averageOdds?.toFixed(1) || '0.0'}
+                      </p>
+                    </div>
+                    <Zap className="h-8 w-8 opacity-80" />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Monthly Performance Chart */}
