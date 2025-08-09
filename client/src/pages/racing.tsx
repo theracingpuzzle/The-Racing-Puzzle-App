@@ -803,21 +803,19 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                 {selectedMeeting.races.map((race, index) => (
                                   <div key={race.id} onClick={() => handleRaceSelect(race)} className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
                                     <div className="flex items-center justify-between">
-                                      <div className="flex items-center space-x-4">
-                                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${race.featured ? "bg-gradient-to-br from-blue-600 to-blue-700" : "bg-slate-400"}`}>
+                                      <div className="flex items-center space-x-4 flex-1">
+                                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-base flex-shrink-0 ${race.featured ? "bg-gradient-to-br from-blue-600 to-blue-700" : "bg-slate-400"}`}>
                                           R{index + 1}
                                         </div>
-                                        <div>
-                                          <h3 className="font-semibold text-slate-900">{race.name}</h3>
-                                          <div className="flex items-center space-x-3 text-sm text-slate-500">
-                                            <span className="flex items-center space-x-1">
-                                              <Clock className="h-4 w-4" />
-                                              <span>{race.time}</span>
-                                            </span>
+                                        <div className="flex-1 min-w-0">
+                                          <h3 className="text-sm font-medium text-slate-900 leading-tight">{race.name}</h3>
+                                          <div className="flex items-center space-x-1 text-xs text-slate-500 mt-1">
+                                            <Clock className="h-3 w-3" />
+                                            <span>{race.time}</span>
                                           </div>
                                         </div>
                                       </div>
-                                      <div className="text-right">
+                                      <div className="text-right flex-shrink-0">
                                         <div className="text-2xl font-bold text-slate-900">{race.time}</div>
                                       </div>
                                     </div>
