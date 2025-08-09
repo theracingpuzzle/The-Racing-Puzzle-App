@@ -65,6 +65,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rawData = fs.readFileSync(targetFile, 'utf-8');
       const racingData = JSON.parse(rawData);
       
+      // Check for scraping errors and inform the frontend
+      if (racingData.error) {
+        return res.status(200).json({
+          data: racingData,
+          dataSource: `${dataSource} - Scraping Failed`,
+          fileDate: path.basename(targetFile, '.json'),
+          error: racingData.error
+        });
+      }
+      
       res.json({
         data: racingData,
         dataSource: dataSource,
