@@ -658,8 +658,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
         // Function to get next race time based on current time
         const getNextRaceTime = (meeting) => {
-          const now = new Date();
-          const currentTime = now.getHours() * 60 + now.getMinutes(); // Current time in minutes
+          // Use the state variable to ensure UI updates when time changes
+          const currentTimeInMinutes = currentTime.getHours() * 60 + currentTime.getMinutes(); // Current time in minutes
 
           // Find the next race that hasn't started yet
           const upcomingRaces = meeting.races
@@ -668,7 +668,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               const raceTimeInMinutes = hours * 60 + minutes;
               return { ...race, timeInMinutes: raceTimeInMinutes };
             })
-            .filter(race => race.timeInMinutes > currentTime)
+            .filter(race => race.timeInMinutes > currentTimeInMinutes)
             .sort((a, b) => a.timeInMinutes - b.timeInMinutes);
 
           if (upcomingRaces.length > 0) {
