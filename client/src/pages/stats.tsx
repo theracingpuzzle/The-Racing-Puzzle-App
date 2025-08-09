@@ -463,25 +463,29 @@ export default function Stats() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700">
         <div className="px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-gray-100">
+          {/* Mobile-optimized layout */}
+          <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-gray-100 truncate">
                 {isDemoMode ? "Demo Racing Stats" : "Your Racing Stats"}
               </h1>
-              <p className="text-slate-600 dark:text-gray-400 mt-1">
+              <p className="text-slate-600 dark:text-gray-400 text-sm sm:text-base mt-1 hidden sm:block">
                 {isDemoMode ? "Sample performance analytics and insights" : "Personal performance analytics and insights"}
               </p>
             </div>
-            <div className="flex items-center space-x-3">
+            
+            {/* Controls row - mobile responsive */}
+            <div className="flex items-center justify-between sm:justify-end space-x-2 sm:space-x-3">
               {isDemoMode && (
-                <Badge variant="outline" className="text-blue-600 border-blue-300">
+                <Badge variant="outline" className="text-blue-600 border-blue-300 text-xs hidden sm:inline-flex">
                   Demo Mode (Test User)
                 </Badge>
               )}
+              
               <select 
                 value={timeFilter}
                 onChange={(e) => setTimeFilter(e.target.value)}
-                className="px-4 py-2 border border-slate-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                className="px-2 py-1.5 sm:px-4 sm:py-2 border border-slate-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 min-w-0 flex-1 sm:flex-none"
               >
                 <option value="1m">Last 30 Days</option>
                 <option value="3m">Last 3 Months</option>
@@ -489,12 +493,22 @@ export default function Stats() {
                 <option value="1y">Last Year</option>
                 <option value="all">All Time</option>
               </select>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
-                <Download className="h-4 w-4" />
-                <span>Export</span>
+              
+              <button className="px-2 py-1.5 sm:px-4 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap">
+                <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Export</span>
               </button>
             </div>
           </div>
+
+          {/* Demo mode badge for mobile */}
+          {isDemoMode && (
+            <div className="mt-2 sm:hidden">
+              <Badge variant="outline" className="text-blue-600 border-blue-300 text-xs">
+                Demo Mode (Test User)
+              </Badge>
+            </div>
+          )}
         </div>
       </div>
 
