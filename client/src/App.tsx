@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/bottom-nav";
 import { AuthHeader } from "@/components/auth-header";
+import { GlobalShortlistIndicator } from "@/components/global-shortlist-indicator";
 // import { useAuth } from "@/lib/auth"; // Temporarily disabled for direct access
 import SupportAgent from "@/components/support-agent"; // ADD THIS IMPORT
 import Racing from "@/pages/racing";
@@ -40,6 +41,7 @@ function Router() {
         <Route component={NotFound} />
       </Switch>
       <BottomNav />
+      <GlobalShortlistIndicator />
       <SupportAgent />
     </div>
   );

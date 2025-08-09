@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { SwipeableRunnerCard } from "@/components/swipeable-runner-card";
+import { ShortlistPanel } from "@/components/shortlist-panel";
+import { useShortlist } from "@/hooks/useShortlist";
 import { 
   ArrowLeft,
   ArrowRight,
@@ -395,8 +397,19 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const [selectedCountry, setSelectedCountry] = useState("ALL");
         const [selections, setSelections] = useState([]);
         const [trackedHorses, setTrackedHorses] = useState([]);
-        const [shortlistedHorses, setShortlistedHorses] = useState([]);
         const [showBetslip, setShowBetslip] = useState(false);
+        const [showShortlistPanel, setShowShortlistPanel] = useState(false);
+        
+        // Use persistent shortlist hook
+        const { 
+          shortlist, 
+          addToShortlist, 
+          removeFromShortlist, 
+          isInShortlist, 
+          clearShortlist,
+          getShortlistIds,
+          shortlistCount 
+        } = useShortlist();
         const [showManualBetModal, setShowManualBetModal] = useState(false);
         const [viewMode, setViewMode] = useState("table");
         const [showShortlistOnly, setShowShortlistOnly] = useState(false);
@@ -515,8 +528,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const handleRaceSelect = (race) => {
         setSelectedRace(race);
         setCurrentView("runners");
-        // Clear shortlist when switching races to make it race-specific
-        setShortlistedHorses([]);
+        // Note: Shortlist persists across races as per user requirement
         setShowShortlistOnly(false);
         };
 
@@ -526,8 +538,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         setCurrentView("runners");
         setCurrentRunnerIndex(0);
         setViewMode("table");
-        // Clear shortlist when switching races to make it race-specific
-        setShortlistedHorses([]);
+        // Note: Shortlist persists across races as per user requirement
         setShowShortlistOnly(false);
         };
 
@@ -645,12 +656,31 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         }
         };
 
-        const addToShortlist = (runnerId) => {
-        if (shortlistedHorses.includes(runnerId)) {
-        setShortlistedHorses(prev => prev.filter(id => id !== runnerId));
-        } else {
-        setShortlistedHorses(prev => [...prev, runnerId]);
-        }
+        const handleShortlistToggle = (runner) => {
+          const runnerId = runner.id.toString();
+          
+          if (isInShortlist(runnerId)) {
+            removeFromShortlist(runnerId);
+            toast({
+              title: "Removed from shortlist",
+              description: `${runner.name} removed from your shortlist`,
+            });
+          } else {
+            addToShortlist({
+              id: runnerId,
+              name: runner.name,
+              courseName: selectedMeeting?.name || "Unknown Course",
+              raceTime: selectedRace?.time || "Unknown Time",
+              raceName: selectedRace?.name || "Unknown Race",
+              jockeyName: runner.jockey || "Unknown Jockey",
+              trainerName: runner.trainer || "Unknown Trainer",
+              odds: runner.odds || "Unknown"
+            });
+            toast({
+              title: "Added to shortlist",
+              description: `${runner.name} added to your shortlist`,
+            });
+          }
         };
 
         const toggleCommentExpansion = (runnerId) => {
@@ -722,9 +752,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
         const runners = (selectedRace && runnersData[selectedRace.id]) ? runnersData[selectedRace.id] : [];
 
+        const shortlistedIds = getShortlistIds();
         const displayedRunners = showShortlistOnly 
-        ? runners.filter(runner => shortlistedHorses.includes(runner.id))
-        : runners;
+          ? runners.filter(runner => shortlistedIds.includes(runner.id.toString()))
+          : runners;
 
         const currentRunner = displayedRunners[currentRunnerIndex];
         const totalStake = selections.reduce((sum, s) => sum + s.stake, 0);
@@ -1024,29 +1055,40 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                         )}
                                       </div>
 
-                                      {shortlistedHorses.length > 0 && (
-                                        <button
-                                          onClick={() => {
-                                            setShowShortlistOnly(!showShortlistOnly);
-                                            // Reset to first runner when toggling shortlist
-                                            setCurrentRunnerIndex(0);
-                                            // Set card mode appropriately
-                                            if (!showShortlistOnly) {
-                                              setCardMode("shortlist");
-                                            } else {
-                                              setCardMode("selection");
-                                            }
-                                          }}
-                                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                                            showShortlistOnly
-                                              ? "bg-pink-100 text-pink-700 border border-pink-200"
-                                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                                          }`}
-                                        >
-                                          <Heart className="h-3 w-3 mr-1 inline" />
-                                          {showShortlistOnly ? `Viewing Shortlist (${shortlistedHorses.length})` : `Shortlist (${shortlistedHorses.length})`}
-                                        </button>
-                                      )}
+                                      <div className="flex items-center space-x-2">
+                                        {shortlistCount > 0 && (
+                                          <button
+                                            onClick={() => {
+                                              setShowShortlistOnly(!showShortlistOnly);
+                                              // Reset to first runner when toggling shortlist
+                                              setCurrentRunnerIndex(0);
+                                              // Set card mode appropriately
+                                              if (!showShortlistOnly) {
+                                                setCardMode("shortlist");
+                                              } else {
+                                                setCardMode("selection");
+                                              }
+                                            }}
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                              showShortlistOnly
+                                                ? "bg-pink-100 text-pink-700 border border-pink-200"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                            }`}
+                                          >
+                                            <Heart className="h-3 w-3 mr-1 inline" />
+                                            {showShortlistOnly ? `Viewing Shortlist (${shortlistCount})` : `Shortlist (${shortlistCount})`}
+                                          </button>
+                                        )}
+                                        
+                                        {shortlistCount > 0 && (
+                                          <button
+                                            onClick={() => setShowShortlistPanel(true)}
+                                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 transition-all"
+                                          >
+                                            View Details
+                                          </button>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
@@ -1172,8 +1214,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                       <Star className={`h-3 w-3 sm:h-4 sm:w-4 ${isTracked(runner.id) ? "fill-current" : ""}`} />
                                                     </button>
 
-                                                    <button onClick={() => addToShortlist(runner.id)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${shortlistedHorses.includes(runner.id) ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "hover:bg-slate-100 text-slate-400 hover:text-pink-500"}`}>
-                                                      <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${shortlistedHorses.includes(runner.id) ? "fill-current" : ""}`} />
+                                                    <button onClick={() => handleShortlistToggle(runner)} className={`p-1.5 sm:p-2 rounded-lg transition-colors ${isInShortlist(runner.id.toString()) ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "hover:bg-slate-100 text-slate-400 hover:text-pink-500"}`}>
+                                                      <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isInShortlist(runner.id.toString()) ? "fill-current" : ""}`} />
                                                     </button>
 
                                                     <button onClick={() => addSelection(runner)} className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs font-medium transition-all ${isSelected(runner.id) ? "bg-green-600 hover:bg-green-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
@@ -1275,26 +1317,26 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                             onSwipeLeft={() => {
                                               if (cardMode === "shortlist") {
                                                 // Remove from shortlist
-                                                setShortlistedHorses(prev => prev.filter(id => id !== currentRunner.id));
-
-                                                const remainingShortlist = shortlistedHorses.filter(id => id !== currentRunner.id);
-                                                if (remainingShortlist.length === 0) {
+                                                handleShortlistToggle(currentRunner);
+                                                
+                                                // Navigate to next runner or go back to selection mode
+                                                if (displayedRunners.length > 1) {
+                                                  const nextIndex = currentRunnerIndex >= displayedRunners.length - 1 
+                                                    ? Math.max(0, currentRunnerIndex - 1) 
+                                                    : currentRunnerIndex;
+                                                  setCurrentRunnerIndex(nextIndex);
+                                                } else {
+                                                  // No more shortlisted runners
+                                                  setShowShortlistOnly(false);
                                                   setCardMode("selection");
                                                   setCurrentRunnerIndex(0);
-                                                  setShowShortlistOnly(false);
-                                                } else if (currentRunnerIndex >= remainingShortlist.length) {
-                                                  setCurrentRunnerIndex(remainingShortlist.length - 1);
                                                 }
                                               } else {
-                                                // Skip runner in selection mode
+                                                // Skip in selection mode  
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
                                                   setCurrentRunnerIndex(prev => prev + 1);
                                                 } else {
-                                                  if (shortlistedHorses.length > 0) {
-                                                    setCardMode("transition");
-                                                  } else {
-                                                    setCurrentRunnerIndex(0);
-                                                  }
+                                                  setCardMode("transition");
                                                 }
                                               }
                                             }}
@@ -1308,7 +1350,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                 }
                                               } else {
                                                 // Add to shortlist in selection mode
-                                                addToShortlist(currentRunner.id);
+                                                handleShortlistToggle(currentRunner);
 
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
                                                   setCurrentRunnerIndex(prev => prev + 1);
@@ -1366,7 +1408,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                 Add
                                               </button>
                                               <button
-                                                onClick={() => addToShortlist(currentRunner.id)}
+                                                onClick={() => handleShortlistToggle(currentRunner)}
                                                 className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
                                               >
                                                 <Heart className="h-4 w-4 mr-2 inline" />
@@ -1624,6 +1666,12 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                               isOpen={showManualBetModal}
                               onClose={() => setShowManualBetModal(false)}
                               onSubmit={handleManualBetSubmit}
+                            />
+                            
+                            {/* Shortlist Panel */}
+                            <ShortlistPanel
+                              isOpen={showShortlistPanel}
+                              onClose={() => setShowShortlistPanel(false)}
                             />
                           </div>
                         );
