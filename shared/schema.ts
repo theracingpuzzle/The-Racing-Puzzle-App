@@ -66,7 +66,9 @@ export const trackedHorses = pgTable("tracked_horses", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
   horseId: integer("horse_id").references(() => horses.id).notNull(),
+  trainerName: text("trainer_name"), // Add trainer name
   notes: text("notes"),
+  optimalDistance: integer("optimal_distance"), // in furlongs
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

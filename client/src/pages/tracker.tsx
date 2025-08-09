@@ -3,22 +3,19 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useLocation } from "wouter";
-import { Bookmark, Plus, MessageSquare, Trash2, Bell, ChevronDown, ChevronRight, Database, Zap, X, Target } from "lucide-react";
-// import { useAuth } from "@/lib/auth"; // Temporarily disabled
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { formatDate } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { NotificationBell } from "@/components/notification-bell";
 import { type TrackedHorseWithDetails } from "@shared/schema";
+import { Plus, Star, MessageSquare, Trash2, Target, ChevronDown, ChevronRight, Calendar, TrendingUp, Database, Filter } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 
 // Distance preferences mapping
 const DISTANCE_RANGES = [
@@ -37,16 +34,9 @@ const DISTANCE_RANGES = [
 ];
 
 const QUICK_COMMENTS = [
-  "Promising debut",
-  "Strong last run", 
-  "Improving form",
-  "Good value",
-  "Watch for next run",
-  "Trainer in form",
-  "Needs softer ground",
-  "Better over further",
-  "Suited by cut in trip",
-  "Well handicapped"
+  "Promising debut", "Strong last run", "Improving form", "Good value",
+  "Watch for next run", "Trainer in form", "Needs softer ground", 
+  "Better over further", "Suited by cut in trip", "Well handicapped"
 ];
 
 function getDistanceLabel(furlongs: number) {
@@ -56,7 +46,6 @@ function getDistanceLabel(furlongs: number) {
   return closest;
 }
 
-// Form schemas
 const addHorseSchema = z.object({
   name: z.string().min(1, "Horse name is required"),
   trainer: z.string().optional(),
@@ -64,70 +53,62 @@ const addHorseSchema = z.object({
 });
 
 export default function TrackerPage() {
-  // const { user } = useAuth(); // Temporarily disabled
-  const user = { id: 1, username: "demo" }; // Temporary demo user
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
-
+  
   // State management
   const [expandedHorses, setExpandedHorses] = useState<Set<number>>(new Set());
   const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
   const [distanceSliders, setDistanceSliders] = useState<Record<number, number>>({});
   const [quickCommentHorse, setQuickCommentHorse] = useState<number | null>(null);
-  const [selectedQuickComment, setSelectedQuickComment] = useState("");
-  const [quickCommentText, setQuickCommentText] = useState("");
-
-  // Removed demo mode - now using real data
 
   // Form setup
   const form = useForm<z.infer<typeof addHorseSchema>>({
     resolver: zodResolver(addHorseSchema),
-    defaultValues: {
-      name: "",
-      trainer: "",
-      notes: "",
-    },
+    defaultValues: { name: "", trainer: "", notes: "" },
   });
 
   // Data fetching
-  const { data: trackedHorses, isLoading } = useQuery<TrackedHorseWithDetails[]>({
+  const { data: trackedHorses = [], isLoading } = useQuery<TrackedHorseWithDetails[]>({
     queryKey: ["/api/tracked-horses"],
-    enabled: !!user,
   });
 
   // Mutations
   const addHorseMutation = useMutation({
     mutationFn: async (data: z.infer<typeof addHorseSchema>) => {
-      const horseRes = await apiRequest("POST", "/api/horses", { name: data.name });
-      const horseResponse = await horseRes.json();
+      const horseRes = await apiRequest("POST", "/api/horses", { 
+        name: data.name, 
+        age: 4, 
+        form: "", 
+        weight: "9-0" 
+      });
+      const horse = await horseRes.json();
 
-      const trackedRes = await apiRequest("POST", "/api/tracked-horses", { horseId: horseResponse.id });
-      const trackedResponse = await trackedRes.json();
+      const trackedRes = await apiRequest("POST", "/api/tracked-horses", { 
+        userId: 1, 
+        horseId: horse.id,
+        trainerName: data.trainer || ""
+      });
+      const trackedHorse = await trackedRes.json();
 
-      if (data.trainer || data.notes) {
-        const noteText = `Trainer: ${data.trainer}${data.notes ? `\n\nNotes: ${data.notes.trim()}` : ''}`;
+      if (data.notes) {
         await apiRequest("POST", "/api/horse-notes", {
-          trackedHorseId: trackedResponse.id,
-          note: noteText,
+          trackedHorseId: trackedHorse.id,
+          note: data.notes,
         });
       }
 
-      return { horse: horseResponse, trackedHorse: trackedResponse };
+      return { horse, trackedHorse };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
       form.reset();
       setIsAddHorseOpen(false);
-      toast({ title: "Horse added to tracker", description: "You'll receive notifications about this horse's races." });
+      toast({ title: "Horse added", description: "Horse has been added to your tracker." });
     },
-    onError: (error: any) => {
-      toast({ 
-        title: "Failed to add horse", 
-        description: error.message || "Please try again.",
-        variant: "destructive" 
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to add horse.", variant: "destructive" });
+    }
   });
 
   const addNoteMutation = useMutation({
@@ -136,18 +117,18 @@ export default function TrackerPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
-      setNewNotes(prev => ({ ...prev, [Object.keys(prev)[0] as any]: "" }));
-      toast({ title: "Note added", description: "Your note has been saved successfully." });
+      setNewNotes({});
+      toast({ title: "Note added", description: "Your note has been saved." });
     },
   });
 
   const updateDistanceMutation = useMutation({
-    mutationFn: async ({ trackedHorseId, distance }: { trackedHorseId: number; distance: number }) => {
-      return apiRequest("PATCH", `/api/tracked-horses/${trackedHorseId}`, { preferredDistance: distance });
+    mutationFn: async ({ id, distance }: { id: number; distance: number }) => {
+      return apiRequest("PUT", `/api/tracked-horses/${id}/distance`, { optimalDistance: distance });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
-      toast({ title: "Distance preference updated", description: "Optimal distance has been saved." });
+      toast({ title: "Distance updated", description: "Optimal distance preference saved." });
     },
   });
 
@@ -161,433 +142,333 @@ export default function TrackerPage() {
     },
   });
 
-  // Event handlers
-  const onAddHorse = async (data: z.infer<typeof addHorseSchema>) => {
-    addHorseMutation.mutate(data);
+  const toggleExpanded = (horseId: number) => {
+    const newExpanded = new Set(expandedHorses);
+    if (newExpanded.has(horseId)) {
+      newExpanded.delete(horseId);
+    } else {
+      newExpanded.add(horseId);
+    }
+    setExpandedHorses(newExpanded);
   };
 
-  const handleAddNote = (trackedHorseId: number, noteText?: string) => {
-    const note = noteText || newNotes[trackedHorseId];
-    if (!note?.trim()) return;
-    
-    addNoteMutation.mutate({ trackedHorseId, note: note.trim() });
-    setNewNotes(prev => ({ ...prev, [trackedHorseId]: "" }));
+  const handleAddNote = (trackedHorseId: number) => {
+    const note = newNotes[trackedHorseId];
+    if (note?.trim()) {
+      addNoteMutation.mutate({ trackedHorseId, note: note.trim() });
+    }
   };
 
-  const handleDistanceChange = (trackedHorseId: number, distance: number) => {
-    setDistanceSliders(prev => ({ ...prev, [trackedHorseId]: distance }));
-    // TODO: Add backend support for updating distance preferences
+  const handleDistanceUpdate = (horseId: number, distance: number) => {
+    setDistanceSliders(prev => ({ ...prev, [horseId]: distance }));
+    updateDistanceMutation.mutate({ id: horseId, distance });
   };
 
-  // Use actual tracked horses data
-  const displayData = trackedHorses || [];
+  const handleQuickComment = (comment: string) => {
+    if (quickCommentHorse) {
+      addNoteMutation.mutate({ trackedHorseId: quickCommentHorse, note: comment });
+      setQuickCommentHorse(null);
+    }
+  };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="space-y-6">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-32 w-full rounded-xl" />
-            ))}
-          </div>
-        </main>
+      <div className="min-h-screen bg-slate-50 dark:bg-gray-900 pb-20">
+        <div className="p-4">
+          {[...Array(3)].map((_, i) => (
+            <Card key={i} className="mb-4">
+              <CardContent className="p-4">
+                <div className="animate-pulse space-y-3">
+                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm mb-6">
-          <div className="flex items-center justify-between p-4">
-            <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
-              <div className="min-w-0 flex-1">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
-                  Today's Tracked Horses
-                </h1>
-              </div>
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 pb-20">
+      {/* Header - Mobile Optimized */}
+      <div className="bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 sticky top-0 z-10">
+        <div className="px-4 sm:px-6 py-4">
+          <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-gray-100 truncate">
+                Horse Tracker
+              </h1>
+              <p className="text-slate-600 dark:text-gray-400 text-sm mt-1 hidden sm:block">
+                Monitor your favorite horses and track their performance
+              </p>
             </div>
-
-            <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+            
+            <div className="flex items-center justify-between sm:justify-end space-x-2 sm:space-x-3">
+              <Badge variant="outline" className="text-slate-600 border-slate-300 text-xs sm:text-sm">
+                {trackedHorses.length} Horse{trackedHorses.length !== 1 ? 's' : ''}
+              </Badge>
+              
               <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
                 <DialogTrigger asChild>
-                  <button className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
+                  <Button className="bg-orange-500 hover:bg-orange-600 text-white flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm px-3 sm:px-4">
                     <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-                  </button>
+                    <span className="hidden sm:inline">Add Horse</span>
+                  </Button>
                 </DialogTrigger>
-              <DialogContent className="w-[95vw] max-w-md mx-auto">
-                <DialogHeader>
-                  <DialogTitle>Add Horse to Tracker</DialogTitle>
-                </DialogHeader>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onAddHorse)} className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Horse Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Enter horse name..." {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="trainer"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Trainer (Optional)</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Enter trainer name..." {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="notes"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Initial Notes (Optional)</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Add any initial notes about this horse..." 
-                              {...field} 
-                              rows={3}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="flex space-x-3 pt-4">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsAddHorseOpen(false)}
-                        className="flex-1"
-                      >
-                        Cancel
-                      </Button>
-                      <Button 
-                        type="submit" 
-                        disabled={addHorseMutation.isPending}
-                        className="flex-1 bg-orange-500 hover:bg-orange-600"
-                      >
-                        {addHorseMutation.isPending ? "Adding..." : "Add Horse"}
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Track New Horse</DialogTitle>
+                  </DialogHeader>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit((data) => addHorseMutation.mutate(data))} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Horse Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter horse name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="trainer"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Trainer (Optional)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter trainer name" {...field} />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="notes"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Initial Notes (Optional)</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Any initial observations..." rows={3} {...field} />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setIsAddHorseOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={addHorseMutation.isPending}>
+                          {addHorseMutation.isPending ? "Adding..." : "Add Horse"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
         </div>
+      </div>
 
-        {!displayData || displayData.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center">
-            <div className="bg-slate-100 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Bookmark className="h-8 w-8 sm:h-10 sm:w-10 text-slate-400" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-3">
-              No Horses Tracked Yet
-            </h3>
-            <p className="text-slate-600 mb-6 max-w-md mx-auto leading-relaxed">
-              Start building your stable by tracking horses you're interested in. Get notifications about race entries and keep detailed performance notes.
-            </p>
-            <Button 
-              className="bg-orange-500 hover:bg-orange-600 text-white shadow-md px-6 py-3"
-              onClick={() => setIsAddHorseOpen(true)}
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Track Your First Horse
-            </Button>
-          </div>
+      {/* Content */}
+      <div className="p-4 sm:p-6">
+        {trackedHorses.length === 0 ? (
+          // Empty state
+          <Card className="bg-white dark:bg-gray-800">
+            <CardContent className="p-8 text-center">
+              <div className="mx-auto w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center mb-4">
+                <Star className="h-8 w-8 text-orange-500" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                No Horses Tracked
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
+                Start tracking horses you're interested in to monitor their performance and get insights.
+              </p>
+              <Button 
+                onClick={() => setIsAddHorseOpen(true)}
+                className="bg-orange-500 hover:bg-orange-600 text-white"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Track Your First Horse
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
-          <div className="px-4">
-            <div className="space-y-4 sm:space-y-6">
-              {displayData.map((trackedHorse) => {
-                const isExpanded = expandedHorses.has(trackedHorse.id);
-                const currentDistance = distanceSliders[trackedHorse.id] ?? 12;
+          // Horses list
+          <div className="space-y-4">
+            {trackedHorses.map((trackedHorse) => {
+              const isExpanded = expandedHorses.has(trackedHorse.id);
+              const currentDistance = distanceSliders[trackedHorse.id] ?? (trackedHorse.optimalDistance || 12);
+              const distanceInfo = getDistanceLabel(currentDistance);
               
               return (
-                <div key={trackedHorse.id} className="bg-white rounded-2xl shadow-lg border border-slate-200/60 overflow-hidden hover:shadow-xl transition-all duration-300 hover:border-blue-200">
+                <Card key={trackedHorse.id} className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 hover:shadow-lg transition-all duration-200">
+                  {/* Horse Header */}
                   <div 
-                    className="bg-gradient-to-r from-blue-50 to-slate-50 p-4 sm:p-6 cursor-pointer flex items-center justify-between transition-all duration-200 hover:from-blue-100 hover:to-slate-100"
-                    onClick={() => {
-                      const newExpanded = new Set(expandedHorses);
-                      if (isExpanded) {
-                        newExpanded.delete(trackedHorse.id);
-                      } else {
-                        newExpanded.add(trackedHorse.id);
-                      }
-                      setExpandedHorses(newExpanded);
-                    }}
+                    className="p-4 cursor-pointer"
+                    onClick={() => toggleExpanded(trackedHorse.id)}
                   >
-                    <div className="flex items-center space-x-4 sm:space-x-5 flex-1 min-w-0">
-                      <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 sm:p-4 rounded-xl shadow-md flex-shrink-0">
-                        <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 truncate mb-2">
-                          {trackedHorse.horse.name}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
-                          <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-full text-slate-700">
-                            <span className="font-medium">Age: {trackedHorse.horse.age || "Unknown"}</span>
-                          </div>
-                          <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-full text-slate-700">
-                            <span className="font-medium">Optimal: {getDistanceLabel(currentDistance).label}</span>
-                          </div>
-                          {trackedHorse.notes && trackedHorse.notes.length > 0 && (
-                            <div className="flex items-center bg-green-100 px-3 py-1.5 rounded-full text-green-700">
-                              <MessageSquare className="h-3 w-3 mr-1" />
-                              <span className="font-medium">{trackedHorse.notes.length} note{trackedHorse.notes.length !== 1 ? 's' : ''}</span>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Star className="h-5 w-5 text-orange-500 fill-current" />
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">
+                            {trackedHorse.horse.name}
+                          </h3>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-400">
+                          {trackedHorse.trainerName && (
+                            <div className="flex items-center space-x-1">
+                              <span className="font-medium">Trainer:</span>
+                              <span>{trackedHorse.trainerName}</span>
                             </div>
                           )}
+                          <div className="flex items-center space-x-1">
+                            <span className="font-medium">Added:</span>
+                            <span>{trackedHorse.createdAt ? formatDate(trackedHorse.createdAt) : 'Recently'}</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <Target className="h-3 w-3" />
+                            <span>Optimal: {distanceInfo.label} ({distanceInfo.description})</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <MessageSquare className="h-3 w-3" />
+                            <span>{trackedHorse.horseNotes?.length || 0} note{(trackedHorse.horseNotes?.length || 0) !== 1 ? 's' : ''}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex items-center space-x-3 flex-shrink-0">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm('Are you sure you want to remove this horse from your tracker?')) {
-                            deleteHorseMutation.mutate(trackedHorse.id);
-                          }
-                        }}
-                        className="h-10 w-10 rounded-full bg-white/60 hover:bg-red-50 text-red-600 hover:text-red-700 border border-red-200/60 shadow-sm"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                      <div className="h-10 w-10 rounded-full bg-white/60 border border-slate-200/60 shadow-sm flex items-center justify-center">
-                        <ChevronRight 
-                          className={`h-5 w-5 text-slate-600 transition-transform duration-200 ${
-                            isExpanded ? 'rotate-90' : ''
-                          }`} 
-                        />
+                      
+                      <div className="flex items-center space-x-2 ml-4">
+                        {isExpanded ? (
+                          <ChevronDown className="h-5 w-5 text-gray-400" />
+                        ) : (
+                          <ChevronRight className="h-5 w-5 text-gray-400" />
+                        )}
                       </div>
                     </div>
                   </div>
 
+                  {/* Expanded Content */}
                   {isExpanded && (
-                    <div className="border-t border-slate-200/60 bg-gradient-to-b from-slate-50 to-white p-4 sm:p-6 space-y-4 sm:space-y-6">
-                      
-                      <div className="bg-gradient-to-br from-white to-blue-50 rounded-2xl p-4 sm:p-6 border border-blue-200/60 shadow-lg">
-                        <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center">
-                          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-2 rounded-lg mr-3 shadow-sm">
-                            <Target className="h-4 w-4 text-white" />
-                          </div>
-                          Optimal Distance
-                        </h4>
-                        
-                        <div className="space-y-4 sm:space-y-6">
-                          <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
-                            <div className="text-xl sm:text-2xl font-bold text-blue-600">
-                              {getDistanceLabel(currentDistance).label}
-                            </div>
-                            <div className="text-xs sm:text-sm text-slate-600">
-                              {getDistanceLabel(currentDistance).description}
-                            </div>
-                          </div>
-
-                          <div className="space-y-3 sm:space-y-4">
-                            <div className="flex flex-wrap gap-2">
-                              {DISTANCE_RANGES.slice(0, 6).map((distance) => (
-                                <button
-                                  key={distance.value}
-                                  onClick={() => handleDistanceChange(trackedHorse.id, distance.value)}
-                                  className={`px-2 py-1 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                    currentDistance === distance.value
-                                      ? 'bg-blue-600 text-white'
-                                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-                                  }`}
-                                >
-                                  {distance.label}
-                                </button>
-                              ))}
-                            </div>
-                            
-                            <div className="space-y-2 sm:space-y-3">
-                              <div className="flex justify-between text-xs text-slate-500">
-                                <span>Sprint</span>
-                                <span>Mile</span>
-                                <span>Middle</span>
-                                <span>Staying</span>
-                              </div>
-                              <Slider
-                                value={[currentDistance]}
-                                onValueChange={([value]) => handleDistanceChange(trackedHorse.id, value)}
-                                min={5}
-                                max={28}
-                                step={1}
-                                className="w-full"
-                              />
-                            </div>
-                          </div>
+                    <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/50">
+                      {/* Distance Slider */}
+                      <div className="mb-6">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Optimal Distance: {distanceInfo.label} ({distanceInfo.description})
+                          </label>
+                        </div>
+                        <Slider
+                          value={[currentDistance]}
+                          onValueChange={([value]) => setDistanceSliders(prev => ({ ...prev, [trackedHorse.id]: value }))}
+                          onValueCommit={([value]) => handleDistanceUpdate(trackedHorse.id, value)}
+                          max={28}
+                          min={5}
+                          step={1}
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <span>5f (Sprint)</span>
+                          <span>3m+ (Ultra)</span>
                         </div>
                       </div>
 
-                      {trackedHorse.notes && trackedHorse.notes.length > 0 && (
-                        <div className="bg-gradient-to-br from-white to-green-50 rounded-2xl p-4 sm:p-6 border border-green-200/60 shadow-lg">
-                          <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
-                            <div className="bg-gradient-to-br from-green-500 to-green-600 p-2 rounded-lg mr-3 shadow-sm">
-                              <MessageSquare className="h-4 w-4 text-white" />
-                            </div>
-                            Notes History
-                          </h4>
-                          <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-80 overflow-y-auto">
-                            {trackedHorse.horseNotes
-                              .filter((note: any) => !note.note.toLowerCase().includes('trainer:'))
-                              .map((note: any, index: number) => (
-                                <div key={note.id || index} className="bg-slate-50 rounded-lg p-3 sm:p-4 border border-slate-200">
-                                  <div className="text-sm text-slate-700 mb-2 leading-relaxed">
-                                    {note.note}
-                                  </div>
-                                  <div className="text-xs text-slate-500">
-                                    {formatDate(new Date(note.createdAt))}
-                                  </div>
-                                </div>
-                              ))}
+                      {/* Notes Section */}
+                      <div className="mb-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Notes</h4>
+                          <div className="flex space-x-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setQuickCommentHorse(trackedHorse.id)}
+                              className="text-xs h-7 px-2"
+                            >
+                              Quick Comment
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteHorseMutation.mutate(trackedHorse.id)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 h-7 w-7 p-0"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
                           </div>
                         </div>
-                      )}
 
-                      <div className="bg-gradient-to-br from-white to-purple-50 rounded-2xl p-4 sm:p-6 border border-purple-200/60 shadow-lg">
-                        <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4 flex items-center">
-                          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-2 rounded-lg mr-3 shadow-sm">
-                            <MessageSquare className="h-4 w-4 text-white" />
-                          </div>
-                          Add Note
-                        </h4>
-
-                        {quickCommentHorse === trackedHorse.id ? (
-                          <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6 p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <div className="flex items-center justify-between">
-                              <h5 className="text-sm font-medium text-blue-900">
-                                Quick Comments
-                              </h5>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setQuickCommentHorse(null);
-                                  setSelectedQuickComment("");
-                                  setQuickCommentText("");
-                                }}
-                                className="text-blue-600 hover:text-blue-800 p-1"
-                              >
-                                <X className="h-3 w-3 sm:h-4 sm:w-4" />
-                              </Button>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {QUICK_COMMENTS.map((comment) => (
-                                <button
-                                  key={comment}
-                                  onClick={() => {
-                                    setSelectedQuickComment(comment);
-                                    setQuickCommentText(comment);
-                                  }}
-                                  className={`text-left p-2 sm:p-3 rounded-lg border transition-colors text-xs sm:text-sm ${
-                                    selectedQuickComment === comment
-                                      ? 'bg-blue-100 border-blue-300 text-blue-800'
-                                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                                  }`}
-                                >
-                                  {comment}
-                                </button>
-                              ))}
-                            </div>
-
-                            {selectedQuickComment && (
-                              <div className="space-y-2 sm:space-y-3">
-                                <Textarea
-                                  value={quickCommentText}
-                                  onChange={(e) => setQuickCommentText(e.target.value)}
-                                  placeholder="Add additional notes..."
-                                  className="w-full text-sm"
-                                  rows={2}
-                                />
-                                <div className="flex justify-end space-x-2">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      setQuickCommentHorse(null);
-                                      setSelectedQuickComment("");
-                                      setQuickCommentText("");
-                                    }}
-                                    className="text-xs sm:text-sm"
-                                  >
-                                    Cancel
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => {
-                                      if (quickCommentText.trim()) {
-                                        handleAddNote(trackedHorse.id, quickCommentText.trim());
-                                        setQuickCommentHorse(null);
-                                        setSelectedQuickComment("");
-                                        setQuickCommentText("");
-                                      }
-                                    }}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm"
-                                    disabled={false}
-                                  >
-                                    Add Note
-                                  </Button>
-                                </div>
+                        {/* Existing Notes */}
+                        {trackedHorse.horseNotes && trackedHorse.horseNotes.length > 0 && (
+                          <div className="space-y-2 mb-3">
+                            {trackedHorse.horseNotes.map((note) => (
+                              <div key={note.id} className="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{note.note}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                  {note.createdAt ? formatDate(note.createdAt) : 'Recently'}
+                                </p>
                               </div>
-                            )}
+                            ))}
                           </div>
-                        ) : (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setQuickCommentHorse(trackedHorse.id)}
-                            className="mb-4 sm:mb-6 text-blue-600 border-blue-200 hover:bg-blue-50 text-xs sm:text-sm"
-                          >
-                            <Zap className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                            Quick Comment
-                          </Button>
                         )}
 
-                        <div className="space-y-3 sm:space-y-4">
+                        {/* Add Note */}
+                        <div className="flex space-x-2">
                           <Textarea
-                            placeholder="Add detailed notes about this horse..."
+                            placeholder="Add a note about this horse..."
                             value={newNotes[trackedHorse.id] || ""}
                             onChange={(e) => setNewNotes(prev => ({ ...prev, [trackedHorse.id]: e.target.value }))}
-                            rows={3}
-                            className="w-full text-sm"
+                            className="flex-1"
+                            rows={2}
                           />
                           <Button
                             onClick={() => handleAddNote(trackedHorse.id)}
-                            disabled={!newNotes[trackedHorse.id]?.trim()}
-                            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-sm"
+                            disabled={!newNotes[trackedHorse.id]?.trim() || addNoteMutation.isPending}
+                            size="sm"
+                            className="shrink-0"
                           >
-                            <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                            Add Note
+                            Add
                           </Button>
                         </div>
                       </div>
                     </div>
                   )}
-                </div>
+                </Card>
               );
             })}
-            </div>
           </div>
         )}
-      </main>
+      </div>
+
+      {/* Quick Comments Modal */}
+      <Dialog open={quickCommentHorse !== null} onOpenChange={() => setQuickCommentHorse(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Quick Comments</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 gap-2">
+            {QUICK_COMMENTS.map((comment) => (
+              <Button
+                key={comment}
+                variant="outline"
+                onClick={() => handleQuickComment(comment)}
+                className="justify-start text-left h-auto py-2 px-3"
+              >
+                {comment}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

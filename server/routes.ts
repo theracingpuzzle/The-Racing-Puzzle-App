@@ -318,6 +318,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update tracked horse
+  app.put("/api/tracked-horses/:id/distance", async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { optimalDistance } = req.body;
+      
+      const updated = await storage.updateTrackedHorse(id, { 
+        optimalDistance: optimalDistance 
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update tracked horse" });
+    }
+  });
+
   // Remove tracked horse
   app.delete("/api/tracked-horses/:id", async (req: any, res) => {
     try {

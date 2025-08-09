@@ -580,7 +580,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
             // Then add to tracked horses
             const trackResponse = await apiRequest("POST", "/api/tracked-horses", {
               userId: currentUserId,
-              horseId: horse.id
+              horseId: horse.id,
+              trainerName: runner.trainer || ""
             });
             
             return trackResponse.json();
