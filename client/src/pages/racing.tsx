@@ -1330,7 +1330,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   });
                                                   
                                                   // If there are any shortlisted horses, go to shortlist
-                                                  if (shortlistedHorses.length > 0) {
+                                                  if (shortlistCount > 0) {
                                                     setShowShortlistOnly(true);
                                                     setCardMode("shortlist");
                                                     setCurrentRunnerIndex(0);
