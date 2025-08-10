@@ -1319,7 +1319,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   setCurrentRunnerIndex(0);
                                                 }
                                               } else {
-                                                // Skip in selection mode  
+                                                // Skip in selection mode - always move to next horse
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
                                                   setCurrentRunnerIndex(prev => prev + 1);
                                                 } else {
@@ -1336,7 +1336,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   setCurrentRunnerIndex(0);
                                                 }
                                               } else {
-                                                // Add to shortlist in selection mode
+                                                // Add to shortlist in selection mode AND move to next horse
                                                 handleShortlistToggle(currentRunner);
 
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
