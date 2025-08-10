@@ -126,11 +126,18 @@ export class RacingDataService {
           },
         });
       
-      console.log(`Racing data stored for ${date} from ${source}`);
+      console.log(`✅ Racing data stored for ${date} from ${source}`);
     } catch (error) {
-      console.error("Error storing racing data:", error);
+      console.error("❌ Error storing racing data:", error);
       throw error;
     }
+  }
+
+  /**
+   * Store scraped racing data directly from scraper output
+   */
+  static async storeScrapedData(date: string, scrapedData: any): Promise<void> {
+    return this.storeRacingData(date, scrapedData, "daily_scraper");
   }
 
   /**

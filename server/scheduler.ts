@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { importRacingData } from './import-racing-data';
+import { RacingDataService } from './racing-data-service';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -70,37 +71,51 @@ export class RacingDataScheduler {
 
         pythonProcess.on('close', async (code) => {
           console.log(`Python process exited with code: ${code}`);
-          console.log('Stdout output:', output);
-          console.log('Stderr output:', error);
           
           if (code === 0) {
-            console.log('Racing data scraper completed successfully');
+            console.log("✅ Python scraper completed successfully");
             
-            // Import the scraped data into the database
-            const today = new Date().toISOString().split('T')[0];
-            const dataFile = path.join(__dirname, 'racing-data', `${today}.json`);
-            
-            console.log(`Checking for data file: ${dataFile}`);
-            
-            if (fs.existsSync(dataFile)) {
-              console.log('Data file found, importing...');
-              try {
-                await importRacingData(`server/racing-data/${today}.json`);
-                console.log('Racing data imported successfully');
+            // Check if a file was created and store it in database
+            try {
+              const racingDataDir = path.join(__dirname, 'racing-data');
+              const todayFile = path.join(racingDataDir, `${today}.json`);
+              
+              if (fs.existsSync(todayFile)) {
+                const rawData = fs.readFileSync(todayFile, 'utf-8');
+                const scrapedData = JSON.parse(rawData);
+                
+                // Store directly in database
+                await RacingDataService.storeScrapedData(today, scrapedData);
+                console.log(`✅ Racing data stored in database for ${today}`);
+                
+                // Also try to import via the existing system for backup
+                try {
+                  await importRacingData();
+                } catch (importError) {
+                  console.warn("⚠️ Legacy import failed, but database storage succeeded");
+                }
+                
                 resolve(true);
+              } else {
+                console.warn(`⚠️ Expected file ${todayFile} not found, trying legacy import`);
+                const importResult = await importRacingData();
+                resolve(!!importResult);
+              }
+            } catch (error) {
+              console.error("❌ Failed to store scraped data in database:", error);
+              
+              // Fallback to legacy import
+              try {
+                const importResult = await importRacingData();
+                resolve(!!importResult);
               } catch (importError) {
-                console.error('Error importing racing data:', importError);
+                console.error("❌ Legacy import also failed:", importError);
                 resolve(false);
               }
-            } else {
-              console.error('Racing data file not found:', dataFile);
-              console.log('Available files:', fs.readdirSync(path.join(__dirname, 'racing-data')));
-              resolve(false);
             }
           } else {
-            console.error('Racing data scraper failed with code:', code);
+            console.error(`❌ Python scraper failed with exit code: ${code}`);
             console.error('Error output:', error);
-            console.error('Standard output:', output);
             resolve(false);
           }
         });

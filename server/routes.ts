@@ -109,6 +109,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Store racing data directly to database (for remote updates)
+  app.post("/api/racing-data/store", async (req, res) => {
+    try {
+      const { date, data, source = "remote_update" } = req.body;
+      
+      if (!date || !data) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Date and data are required" 
+        });
+      }
+      
+      await RacingDataService.storeRacingData(date, data, source);
+      res.json({ 
+        success: true, 
+        message: `Racing data stored successfully for ${date}` 
+      });
+    } catch (error) {
+      console.error("Store error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to store racing data",
+        error: error.message 
+      });
+    }
+  });
+
   // Setup authentication
   setupAuth(app);
 

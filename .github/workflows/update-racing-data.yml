@@ -1,0 +1,53 @@
+name: Update Racing Data
+
+on:
+  schedule:
+    # Run every day at 6:00 AM UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  update-racing-data:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install Node dependencies
+      run: npm ci
+      
+    - name: Install Python dependencies
+      run: |
+        cd server/scraper
+        pip install -r requirements.txt || echo "No requirements.txt found, installing default packages"
+        pip install requests lxml aiohttp orjson
+        
+    - name: Update racing data
+      env:
+        DEPLOYMENT_URL: ${{ vars.DEPLOYMENT_URL || 'https://your-app.replit.app' }}
+        API_KEY: ${{ secrets.RACING_DATA_API_KEY }}
+      run: |
+        echo "Updating racing data for deployment: $DEPLOYMENT_URL"
+        npx tsx server/update-racing-data.ts "$DEPLOYMENT_URL" "$API_KEY"
+        
+    - name: Report status
+      if: always()
+      run: |
+        if [ $? -eq 0 ]; then
+          echo "✅ Racing data updated successfully"
+        else
+          echo "❌ Racing data update failed"
+          exit 1
+        fi
