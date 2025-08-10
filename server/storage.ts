@@ -1522,11 +1522,19 @@ class TestMemStorage extends MemStorage {
     // For MemStorage, just create or update
     const existingUser = await this.getUserByUsername(userData.username);
     if (existingUser) {
-      // Update existing user
-      existingUser.email = userData.email || existingUser.email;
-      existingUser.initials = userData.initials || existingUser.initials;
-      this.users.set(existingUser.id, existingUser);
-      return existingUser;
+      // Since we can't directly modify the private users map,
+      // we'll create a new user with the updated data
+      const updatedUserData = {
+        ...userData,
+        id: existingUser.id,
+        username: existingUser.username,
+        email: userData.email || existingUser.email,
+        initials: userData.initials || existingUser.initials,
+        createdAt: existingUser.createdAt
+      };
+      
+      // Use the parent class implementation which handles the private users map correctly
+      return await super.upsertUser(updatedUserData);
     } else {
       // Create new user
       return await this.createUser(userData);
@@ -1534,4 +1542,4 @@ class TestMemStorage extends MemStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new TestMemStorage();
