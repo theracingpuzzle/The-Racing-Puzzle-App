@@ -454,7 +454,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 courseName: bet.meetingName || "Unknown Course",
                 jockeyName: bet.jockeyName || "Unknown Jockey",
                 trainerName: bet.trainerName || "Unknown Trainer",  
-                ground: "Good", // Default ground condition
+                ground: selectedRace?.going_detailed?.replace(/^TURF:\s*/, '') || selectedRace?.ground || "Unknown",
                 raceTime: (() => {
                   // Convert race time "4:30" to a proper date for today
                   if (bet.raceTime && bet.raceTime.includes(':')) {
