@@ -45,6 +45,7 @@ export interface IStorage {
   // Tracked Horses
   getTrackedHorses(userId: number): Promise<TrackedHorseWithDetails[]>;
   createTrackedHorse(trackedHorse: InsertTrackedHorse): Promise<TrackedHorse>;
+  updateTrackedHorse(id: number, updates: Partial<TrackedHorse>): Promise<TrackedHorse | undefined>;
   deleteTrackedHorse(id: number, userId: number): Promise<void>;
 
   // Horse Notes
@@ -208,6 +209,8 @@ export class MemStorage implements IStorage {
         runnerNumber: 7,
         odds: "5/1",
         oddsDecimal: 6.0,
+        silkUrl: null,
+        comments: null,
         position: null,
       },
       {
@@ -219,6 +222,8 @@ export class MemStorage implements IStorage {
         runnerNumber: 3,
         odds: "9/2",
         oddsDecimal: 5.5,
+        silkUrl: null,
+        comments: null,
         position: null,
       },
       {
@@ -230,6 +235,8 @@ export class MemStorage implements IStorage {
         runnerNumber: 12,
         odds: "15/1",
         oddsDecimal: 16.0,
+        silkUrl: null,
+        comments: null,
         position: null,
       },
       {
@@ -241,6 +248,8 @@ export class MemStorage implements IStorage {
         runnerNumber: 1,
         odds: "7/2",
         oddsDecimal: 4.5,
+        silkUrl: null,
+        comments: null,
         position: null,
       },
     ];
@@ -385,7 +394,13 @@ export class MemStorage implements IStorage {
 
   async createRaceEntry(insertEntry: InsertRaceEntry): Promise<RaceEntry> {
     const id = this.currentId++;
-    const entry: RaceEntry = { ...insertEntry, id, position: null };
+    const entry: RaceEntry = { 
+      ...insertEntry, 
+      id, 
+      position: null,
+      silkUrl: insertEntry.silkUrl || null,
+      comments: insertEntry.comments || null
+    };
     this.raceEntries.set(id, entry);
     return entry;
   }
@@ -412,9 +427,26 @@ export class MemStorage implements IStorage {
 
   async createTrackedHorse(insertTrackedHorse: InsertTrackedHorse): Promise<TrackedHorse> {
     const id = this.currentId++;
-    const trackedHorse: TrackedHorse = { ...insertTrackedHorse, id, createdAt: new Date() };
+    const trackedHorse: TrackedHorse = { 
+      ...insertTrackedHorse, 
+      id, 
+      createdAt: new Date(),
+      trainerName: insertTrackedHorse.trainerName || null,
+      notes: insertTrackedHorse.notes || null,
+      optimalDistance: insertTrackedHorse.optimalDistance || null
+    };
     this.trackedHorses.set(id, trackedHorse);
     return trackedHorse;
+  }
+
+  async updateTrackedHorse(id: number, updates: Partial<TrackedHorse>): Promise<TrackedHorse | undefined> {
+    const tracked = this.trackedHorses.get(id);
+    if (tracked) {
+      const updated = { ...tracked, ...updates };
+      this.trackedHorses.set(id, updated);
+      return updated;
+    }
+    return undefined;
   }
 
   async deleteTrackedHorse(id: number, userId: number): Promise<void> {
@@ -442,23 +474,32 @@ export class MemStorage implements IStorage {
       .filter(bet => bet.userId === userId);
 
     return userBets.map(bet => {
-      const raceEntry = this.raceEntries.get(bet.raceEntryId)!;
-      const race = this.races.get(raceEntry.raceId)!;
-      const course = this.courses.get(race.courseId)!;
-      const horse = this.horses.get(raceEntry.horseId)!;
-      const jockey = this.jockeys.get(raceEntry.jockeyId)!;
-      const trainer = this.trainers.get(raceEntry.trainerId)!;
+      const raceEntry = bet.raceEntryId ? this.raceEntries.get(bet.raceEntryId)! : null;
+      
+      if (raceEntry) {
+        const race = this.races.get(raceEntry.raceId)!;
+        const course = this.courses.get(race.courseId)!;
+        const horse = this.horses.get(raceEntry.horseId)!;
+        const jockey = this.jockeys.get(raceEntry.jockeyId)!;
+        const trainer = this.trainers.get(raceEntry.trainerId)!;
 
-      return {
-        ...bet,
-        raceEntry: {
-          ...raceEntry,
-          race: { ...race, course },
-          horse,
-          jockey,
-          trainer,
-        },
-      };
+        return {
+          ...bet,
+          raceEntry: {
+            ...raceEntry,
+            race: { ...race, course },
+            horse,
+            jockey,
+            trainer,
+          },
+        };
+      } else {
+        // For manual bets without raceEntryId
+        return {
+          ...bet,
+          raceEntry: null,
+        };
+      }
     });
   }
 
@@ -469,26 +510,15 @@ export class MemStorage implements IStorage {
   async createBet(insertBet: InsertBet): Promise<Bet> {
     const id = this.currentId++;
     
-    // Get race entry details to populate denormalized fields
-    const raceEntry = this.raceEntries.get(insertBet.raceEntryId)!;
-    const race = this.races.get(raceEntry.raceId)!;
-    const course = this.courses.get(race.courseId)!;
-    const horse = this.horses.get(raceEntry.horseId)!;
-    const jockey = this.jockeys.get(raceEntry.jockeyId)!;
-    const trainer = this.trainers.get(raceEntry.trainerId)!;
-    
     const bet: Bet = { 
       ...insertBet, 
       id, 
       status: "pending",
       payout: null,
-      horseName: horse.name,
-      courseName: course.name,
-      jockeyName: jockey.name,
-      trainerName: trainer.name,
-      ground: race.ground,
-      raceTime: race.raceTime,
-      raceName: race.name,
+      distance: insertBet.distance || null,
+      raceClass: insertBet.raceClass || null,
+      raceEntryId: insertBet.raceEntryId || null,
+      statisticalOutcome: insertBet.statisticalOutcome || null,
       createdAt: new Date() 
     };
     this.bets.set(id, bet);
@@ -579,27 +609,26 @@ export class MemStorage implements IStorage {
 
   async createLeague(insertLeague: InsertLeague): Promise<League> {
     const id = this.currentId++;
-    const league: League = { ...insertLeague, id, createdAt: new Date() };
+    const league: League = { 
+      ...insertLeague, 
+      id, 
+      createdAt: new Date(),
+      description: insertLeague.description || null,
+      isPrivate: insertLeague.isPrivate || false,
+      inviteCode: insertLeague.inviteCode || null
+    };
     this.leagues.set(id, league);
     return league;
   }
 
   async getLeagueByInviteCode(inviteCode: string): Promise<League | undefined> {
-    for (const league of this.leagues.values()) {
-      if (league.inviteCode === inviteCode) {
-        return league;
-      }
-    }
-    return undefined;
+    return Array.from(this.leagues.values()).find(league => league.inviteCode === inviteCode);
   }
 
   async getLeagueMember(leagueId: number, userId: number): Promise<LeagueMember | undefined> {
-    for (const member of this.leagueMembers.values()) {
-      if (member.leagueId === leagueId && member.userId === userId) {
-        return member;
-      }
-    }
-    return undefined;
+    return Array.from(this.leagueMembers.values()).find(member => 
+      member.leagueId === leagueId && member.userId === userId
+    );
   }
 
   async joinLeague(insertMember: InsertLeagueMember): Promise<LeagueMember> {
@@ -1000,6 +1029,15 @@ export class DatabaseStorage implements IStorage {
       .values(insertTrackedHorse)
       .returning();
     return trackedHorse;
+  }
+
+  async updateTrackedHorse(id: number, updates: Partial<TrackedHorse>): Promise<TrackedHorse | undefined> {
+    const [updated] = await db
+      .update(trackedHorses)
+      .set(updates)
+      .where(eq(trackedHorses.id, id))
+      .returning();
+    return updated || undefined;
   }
 
   async deleteTrackedHorse(id: number, userId: number): Promise<void> {

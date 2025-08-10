@@ -258,14 +258,14 @@ export type RaceWithEntries = Race & {
 };
 
 export type BetWithDetails = Bet & {
-  raceEntry: RaceEntry & {
+  raceEntry: (RaceEntry & {
     race: Race & {
       course: Course;
     };
     horse: Horse;
     jockey: Jockey;
     trainer: Trainer;
-  };
+  }) | null;
 };
 
 export type LeagueWithMembers = League & {

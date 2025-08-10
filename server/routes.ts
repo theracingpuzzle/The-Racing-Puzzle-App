@@ -59,7 +59,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error("Error loading racing data:", error);
-      res.status(500).json({ message: "Failed to load racing data", error: error.message });
+      res.status(500).json({ message: "Failed to load racing data", error: error instanceof Error ? error.message : String(error) });
     }
   });
 
@@ -107,7 +107,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: "Failed to import racing data",
-        error: error.message 
+        error: error instanceof Error ? error.message : String(error)
       });
     }
   });
@@ -134,7 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: "Failed to store racing data",
-        error: error.message 
+        error: error instanceof Error ? error.message : String(error)
       });
     }
   });
@@ -240,10 +240,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Search for the course across all countries
             for (const [country, venues] of Object.entries(racingData.data)) {
-              if (venues[betData.courseName]) {
+              if (venues && typeof venues === 'object' && (venues as Record<string, any>)[betData.courseName]) {
                 console.log(`Found venue ${betData.courseName} in ${country}`);
                 // Get the first race at this venue to extract ground conditions
-                const raceData = Object.values(venues[betData.courseName])[0] as any;
+                const raceData = Object.values((venues as any)[betData.courseName])[0] as any;
                 console.log(`Race data going_detailed:`, raceData?.going_detailed);
                 
                 if (raceData?.going_detailed) {
