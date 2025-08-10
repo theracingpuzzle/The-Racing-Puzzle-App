@@ -21,6 +21,14 @@ interface SwipeableRunnerCardProps {
     ts?: number;
     comment?: string;
     spotlight?: string;
+    fullData?: {
+      quotes?: Array<{
+        date: string;
+        course: string;
+        distance_f: string;
+        quote: string;
+      }>;
+    };
   };
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
@@ -244,16 +252,65 @@ export function SwipeableRunnerCard({
             </div>
           )}
 
-          {/* Comment/Spotlight - compact */}
-          {(runner.comment || runner.spotlight) && (
-            <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <div className="text-xs font-medium text-yellow-700 mb-1">
-                {runner.spotlight ? 'SPOTLIGHT' : 'COMMENT'}
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                {(runner.spotlight || runner.comment)?.slice(0, 100)}
-                {((runner.spotlight || runner.comment)?.length || 0) > 100 ? '...' : ''}
-              </p>
+          {/* Analysis Section - Show full analysis in shortlist mode */}
+          {(runner.comment || runner.spotlight || runner.fullData?.quotes) && (
+            <div className="mb-4">
+              {mode === "shortlist" ? (
+                // Full analysis for shortlist mode
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-slate-700 leading-relaxed shadow-sm max-h-64 overflow-y-auto">
+                  <div className="flex items-center mb-3">
+                    <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2 flex-shrink-0"></div>
+                    <span className="font-bold text-yellow-700 uppercase tracking-wide text-xs">Full Analysis</span>
+                  </div>
+                  
+                  {runner.comment && (
+                    <div className="mb-4">
+                      <h4 className="font-semibold text-yellow-800 text-sm mb-2">Expert Comment</h4>
+                      <p className="text-slate-800 leading-relaxed text-sm">
+                        {runner.comment}
+                      </p>
+                    </div>
+                  )}
+
+                  {runner.spotlight && (
+                    <div className="mb-4">
+                      <h4 className="font-semibold text-yellow-800 text-sm mb-2">Spotlight</h4>
+                      <p className="text-slate-800 leading-relaxed text-sm">
+                        {runner.spotlight}
+                      </p>
+                    </div>
+                  )}
+
+                  {runner.fullData?.quotes && runner.fullData.quotes.length > 0 && (
+                    <div className="mb-2">
+                      <h4 className="font-semibold text-yellow-800 text-sm mb-2">Recent Quotes</h4>
+                      <div className="space-y-3">
+                        {runner.fullData.quotes.slice(0, 3).map((quote, index) => (
+                          <div key={index} className="pl-3 border-l-2 border-yellow-300">
+                            <p className="text-xs text-slate-700 mb-1 font-medium">
+                              {quote.date} - {quote.course} ({quote.distance_f}f)
+                            </p>
+                            <p className="text-sm text-slate-800 leading-relaxed italic">
+                              "{quote.quote}"
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                // Compact version for selection mode
+                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div className="text-xs font-medium text-yellow-700 mb-1">
+                    {runner.spotlight ? 'SPOTLIGHT' : 'COMMENT'}
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {(runner.spotlight || runner.comment)?.slice(0, 100)}
+                    {((runner.spotlight || runner.comment)?.length || 0) > 100 ? '...' : ''}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

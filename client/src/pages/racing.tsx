@@ -831,10 +831,6 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
             {currentView !== "runners" && (
               
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                <button onClick={() => setShowManualBetModal(true)} className="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors">
-                  <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-                </button>
-
                 {selections.length > 0 && (
                   <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
                     <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
@@ -863,20 +859,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         </div>
         </div>
 
-        {/* Data Source Indicator */}
-        {currentView === "meetings" && (
-        <div className="p-4">
-          <DataSourceIndicator 
-            dataSource={dataSource}
-            isLoading={isLoadingData}
-            onRefresh={() => refetchData()}
-          />
-        </div>
-        )}
+
 
         {/* Country Filter */}
         {currentView === "meetings" && (
-        <div className="px-4 pb-4">
+        <div className="px-4 pt-4 pb-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-slate-900">Race Meetings</h2>
             <CountryFilter 
