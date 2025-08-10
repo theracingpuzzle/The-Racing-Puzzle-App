@@ -258,6 +258,31 @@ export default function BetRecord() {
     }
   };
 
+  const getBetTypeBadge = (betType: string) => {
+    const typeLabel = betType === "each_way" ? "E/W" : 
+                     betType === "win" ? "Win" :
+                     betType === "insure" ? "Insure" :
+                     betType.charAt(0).toUpperCase() + betType.slice(1);
+    
+    return <Badge variant="outline" className="text-xs">{typeLabel}</Badge>;
+  };
+
+  const getFinishingPositionBadge = (statisticalOutcome: string | null) => {
+    if (!statisticalOutcome || statisticalOutcome === "lost") {
+      return null; // No badge if didn't place
+    }
+    
+    switch (statisticalOutcome) {
+      case "won":
+        return <Badge className="bg-yellow-500 text-white text-xs">1st</Badge>;
+      case "placed":
+        // For placed, we could show 2nd/3rd/4th but we don't have exact position data
+        return <Badge className="bg-blue-500 text-white text-xs">Placed</Badge>;
+      default:
+        return null;
+    }
+  };
+
   const getProfit = (bet: Bet) => {
     if (bet.status === "won" || bet.status === "placed") {
       return bet.payout ? bet.payout - bet.stake : 0;
@@ -680,7 +705,11 @@ export default function BetRecord() {
                               <span className="text-xs text-blue-500 ml-1">(Demo)</span>
                             )}
                           </h3>
-                          {getBetStatusBadge(bet.status, bet.payout, bet.stake)}
+                          <div className="flex items-center space-x-1">
+                            {getBetTypeBadge(bet.betType)}
+                            {getBetStatusBadge(bet.status, bet.payout, bet.stake)}
+                            {getFinishingPositionBadge(bet.statisticalOutcome)}
+                          </div>
                         </div>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
                           {bet.courseName} • {bet.raceName}
@@ -725,8 +754,8 @@ export default function BetRecord() {
                         <span className="ml-1 font-medium">{bet.odds}</span>
                       </div>
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400">Type:</span>
-                        <span className="ml-1 font-medium capitalize">{bet.betType.replace('_', ' ')}</span>
+                        <span className="text-gray-500 dark:text-gray-400">Ground:</span>
+                        <span className="ml-1 font-medium">{bet.ground || "Unknown"}</span>
                       </div>
                       {bet.payout && (bet.status === "won" || bet.status === "placed") && (
                         <div>
