@@ -242,22 +242,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Calculate payout automatically if needed
+      // Get the bet to check its type
+      const bet = await storage.getBetById(betId);
+      if (!bet) {
+        return res.status(404).json({ message: "Bet not found" });
+      }
+
+      // Calculate payout and determine status based on bet type and actual result
       let calculatedPayout = payout;
-      if (!payout && odds && stake && (status === "won" || status === "placed")) {
-        const decimalOdds = odds.includes("/") 
-          ? (parseFloat(odds.split("/")[0]) / parseFloat(odds.split("/")[1])) + 1
-          : parseFloat(odds);
-        calculatedPayout = parseFloat(stake) * decimalOdds;
-      }
-
-      // Determine statistical outcome for Win bets on placed horses
+      let finalStatus = status;
       let statisticalOutcome = status;
-      if (actualHorseResult === "placed" && status === "lost") {
-        statisticalOutcome = "placed"; // For statistics tracking
+
+      if (bet.betType === "insure" && actualHorseResult) {
+        // Handle insure bet logic
+        if (actualHorseResult === "won") {
+          // Horse won - pay full odds
+          finalStatus = "won";
+          const decimalOdds = odds.includes("/") 
+            ? (parseFloat(odds.split("/")[0]) / parseFloat(odds.split("/")[1])) + 1
+            : parseFloat(odds);
+          calculatedPayout = parseFloat(stake) * decimalOdds;
+          statisticalOutcome = "won";
+        } else if (actualHorseResult === "placed") {
+          // Horse placed - return stake (void bet)
+          finalStatus = "void";
+          calculatedPayout = parseFloat(stake); // Return stake
+          statisticalOutcome = "placed"; // For statistics tracking
+        } else {
+          // Horse lost - bet loses
+          finalStatus = "lost";
+          calculatedPayout = 0;
+          statisticalOutcome = "lost";
+        }
+      } else {
+        // Regular bet logic
+        if (!calculatedPayout && odds && stake && (status === "won" || status === "placed")) {
+          const decimalOdds = odds.includes("/") 
+            ? (parseFloat(odds.split("/")[0]) / parseFloat(odds.split("/")[1])) + 1
+            : parseFloat(odds);
+          calculatedPayout = parseFloat(stake) * decimalOdds;
+        }
+
+        finalStatus = status;
+        
+        // Determine statistical outcome for Win bets on placed horses
+        if (actualHorseResult === "placed" && status === "lost") {
+          statisticalOutcome = "placed"; // For statistics tracking
+        }
       }
 
-      await storage.updateBetOutcome(betId, status, stake, odds, calculatedPayout, statisticalOutcome);
+      await storage.updateBetOutcome(betId, finalStatus, stake, odds, calculatedPayout, statisticalOutcome);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to update bet" });

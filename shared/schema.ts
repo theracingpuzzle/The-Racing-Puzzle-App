@@ -86,7 +86,7 @@ export const bets = pgTable("bets", {
   stake: real("stake").notNull(),
   odds: text("odds").notNull(),
   oddsDecimal: real("odds_decimal").notNull(),
-  betType: text("bet_type").notNull(), // "win", "place", "each_way"
+  betType: text("bet_type").notNull(), // "win", "place", "each_way", "insure"
   status: text("status").notNull(), // "pending", "won", "lost", "placed"
   statisticalOutcome: text("statistical_outcome"), // Tracks statistical result for analysis (e.g., "placed" for win bets on placed horses)
   payout: real("payout"), // null if not settled

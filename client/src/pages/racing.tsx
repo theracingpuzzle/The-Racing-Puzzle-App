@@ -748,6 +748,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               return winReturn + placeReturn;
             } else if (betType === 'place') {
               return stake * oddsDecimal;
+            } else if (betType === 'insure') {
+              // For insure bets, show win return (if horse wins, you get full odds)
+              // If horse places but doesn't win, you get stake back (shown in bet outcome handling)
+              return stake * oddsDecimal;
             }
             return 0;
           };
@@ -1534,7 +1538,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                               <div className="mb-3">
                                                 <div className="text-xs text-slate-600 mb-1">Bet Type</div>
                                                 <div className="flex gap-3">
-                                                  {['win', 'eachway', 'place'].map(type => (
+                                                  {['win', 'eachway', 'place', 'insure'].map(type => (
                                                     <label key={type} className="flex items-center space-x-1 cursor-pointer">
                                                       <input
                                                         type="radio"
@@ -1548,6 +1552,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     </label>
                                                   ))}
                                                 </div>
+                                                {selection.betType === 'insure' && (
+                                                  <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800">
+                                                    <strong>Insure Bet:</strong> Win if horse comes 1st, get stake back if horse places (2nd/3rd)
+                                                  </div>
+                                                )}
                                               </div>
 
 

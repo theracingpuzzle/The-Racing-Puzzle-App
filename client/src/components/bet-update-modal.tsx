@@ -178,7 +178,7 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
             </Select>
           </div>
 
-          {bet?.betType === "win" && (
+          {(bet?.betType === "win" || bet?.betType === "insure") && (
             <div className="space-y-2">
               <Label htmlFor="actualResult">Actual Horse Result</Label>
               <Select value={actualHorseResult} onValueChange={setActualHorseResult}>
@@ -191,9 +191,14 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
                   <SelectItem value="lost">Did not place</SelectItem>
                 </SelectContent>
               </Select>
-              {actualHorseResult === "placed" && (
+              {bet?.betType === "win" && actualHorseResult === "placed" && (
                 <p className="text-sm text-amber-600">
                   Win bet on placed horse = Loss monetarily, but counts as "placed" for statistics
+                </p>
+              )}
+              {bet?.betType === "insure" && actualHorseResult === "placed" && (
+                <p className="text-sm text-blue-600">
+                  Insure bet on placed horse = Stake returned (void bet), counts as "placed" for statistics
                 </p>
               )}
             </div>
