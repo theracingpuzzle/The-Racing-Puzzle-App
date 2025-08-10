@@ -1502,9 +1502,87 @@ class TestMemStorage extends MemStorage {
         initials: "TE"
       });
 
+      // Create some demo bets for the test user to show the functionality
+      await this.createDemoBets();
+
       console.log("✅ Demo user created: test/test123 (with demo data). Other users can register normally.");
     } catch (error) {
       console.error("❌ Error creating demo user:", error);
+    }
+  }
+
+  private async createDemoBets() {
+    try {
+      // Create a few demo bets for user ID 1 (test user)
+      const demoBets = [
+        {
+          userId: 1,
+          raceEntryId: null,
+          stake: 25.00,
+          odds: "5/2",
+          oddsDecimal: 3.5,
+          betType: "win",
+          horseName: "Thunder Strike",
+          courseName: "Newmarket",
+          jockeyName: "Ryan Moore",
+          trainerName: "John Gosden",
+          ground: "Good to Firm",
+          raceTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+          raceName: "2:30 Handicap Stakes",
+          distance: "7f",
+          raceClass: "Class 3"
+        },
+        {
+          userId: 1,
+          raceEntryId: null,
+          stake: 10.00,
+          odds: "7/4",
+          oddsDecimal: 2.75,
+          betType: "each_way",
+          horseName: "Midnight Express", 
+          courseName: "Ascot",
+          jockeyName: "Frankie Dettori",
+          trainerName: "Sir Michael Stoute",
+          ground: "Good",
+          raceTime: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+          raceName: "3:15 Group 2 Stakes",
+          distance: "1m2f",
+          raceClass: "Class 2"
+        },
+        {
+          userId: 1,
+          raceEntryId: null,
+          stake: 30.00,
+          odds: "Evens",
+          oddsDecimal: 2.0,
+          betType: "win",
+          horseName: "Future Star",
+          courseName: "Kempton",
+          jockeyName: "Oisin Murphy",
+          trainerName: "Andrew Balding", 
+          ground: "Standard",
+          raceTime: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours from now
+          raceName: "7:30 All-Weather Championship",
+          distance: "1m",
+          raceClass: "Class 4"
+        }
+      ];
+
+      for (const betData of demoBets) {
+        const bet = await this.createBet(betData);
+        
+        // Update some bets with results
+        if (betData.horseName === "Thunder Strike") {
+          await this.updateBetOutcome(bet.id, "won", undefined, undefined, 87.50, "won");
+        } else if (betData.horseName === "Midnight Express") {
+          await this.updateBetOutcome(bet.id, "placed", undefined, undefined, 27.50, "placed");
+        }
+        // Future Star remains pending
+      }
+
+      console.log("✅ Demo bets created for test user");
+    } catch (error) {
+      console.error("❌ Error creating demo bets:", error);
     }
   }
 

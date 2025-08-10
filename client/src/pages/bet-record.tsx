@@ -203,15 +203,6 @@ export default function BetRecord() {
     enabled: !isDemoMode,
   });
 
-  // Debug logging
-  console.log('Bet Record Debug:', {
-    isDemoMode,
-    realBetsLength: realBets.length,
-    isLoading,
-    error,
-    rawRealBets: realBets
-  });
-
   // Get display data (demo or real)
   const bets = isDemoMode ? demoBets : realBets;
 
@@ -335,11 +326,7 @@ export default function BetRecord() {
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
-  console.log('Sorted bets debug:', {
-    filteredBetsLength: filteredBets.length,
-    sortedBetsLength: sortedBets.length,
-    selectedMonth
-  });
+
 
   // Calendar logic - Group bets by day and calculate daily profit/loss
   const getDailyProfitData = useMemo(() => {
