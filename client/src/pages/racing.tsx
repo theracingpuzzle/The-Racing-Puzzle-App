@@ -1323,7 +1323,14 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
                                                   setCurrentRunnerIndex(prev => prev + 1);
                                                 } else {
-                                                  setCardMode("transition");
+                                                  // Final runner - show message and go to shortlist
+                                                  toast({
+                                                    title: "All runners reviewed!",
+                                                    description: "Time to review your shortlist and make final selections.",
+                                                  });
+                                                  setShowShortlistOnly(true);
+                                                  setCardMode("shortlist");
+                                                  setCurrentRunnerIndex(0);
                                                 }
                                               }
                                             }}
@@ -1342,7 +1349,14 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                 if (currentRunnerIndex < displayedRunners.length - 1) {
                                                   setCurrentRunnerIndex(prev => prev + 1);
                                                 } else {
-                                                  setCardMode("transition");
+                                                  // Final runner - show message and go to shortlist
+                                                  toast({
+                                                    title: "All runners reviewed!",
+                                                    description: "Time to review your shortlist and make final selections.",
+                                                  });
+                                                  setShowShortlistOnly(true);
+                                                  setCardMode("shortlist");
+                                                  setCurrentRunnerIndex(0);
                                                 }
                                               }
                                             }}
