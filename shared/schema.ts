@@ -98,6 +98,8 @@ export const bets = pgTable("bets", {
   ground: text("ground").notNull(),
   raceTime: timestamp("race_time").notNull(),
   raceName: text("race_name").notNull(),
+  distance: text("distance"), // Race distance for statistics
+  raceClass: text("race_class"), // Race class for statistics
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

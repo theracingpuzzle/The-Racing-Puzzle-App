@@ -465,7 +465,9 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                   }
                   return new Date().toISOString();
                 })(), // Convert race time to proper date
-                raceName: bet.raceName || "Unknown Race"
+                raceName: bet.raceName || "Unknown Race",
+                distance: bet.distance || "",
+                raceClass: bet.raceClass || ""
               });
               results.push(await response.json());
             }
@@ -580,7 +582,9 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                 betType: 'win',
                 currencyType: 'real',
                 excludeFromStats: false,
-                selectedLeagues: []
+                selectedLeagues: [],
+                distance: selectedRace?.distance || "",
+                raceClass: selectedRace?.raceClass || ""
               }]);
             }
           };
@@ -1546,111 +1550,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                 </div>
                                               </div>
 
-                                              {/* Currency Type */}
-                                              <div className="mb-3">
-                                                <div className="text-xs text-slate-600 mb-1">Currency</div>
-                                                <div className="flex gap-3">
-                                                  <label className="flex items-center space-x-1 cursor-pointer">
-                                                    <input
-                                                      type="radio"
-                                                      name={`currencyType-${index}`}
-                                                      value="puzzle"
-                                                      checked={selection.currencyType === 'puzzle'}
-                                                      onChange={(e) => updateSelection(index, 'currencyType', e.target.value)}
-                                                      className="w-3 h-3 text-blue-600"
-                                                    />
-                                                    <span className="text-xs">🪙 Coins</span>
-                                                  </label>
-                                                  <label className="flex items-center space-x-1 cursor-pointer">
-                                                    <input
-                                                      type="radio"
-                                                      name={`currencyType-${index}`}
-                                                      value="real"
-                                                      checked={selection.currencyType === 'real'}
-                                                      onChange={(e) => updateSelection(index, 'currencyType', e.target.value)}
-                                                      className="w-3 h-3 text-blue-600"
-                                                    />
-                                                    <span className="text-xs">💷 Money</span>
-                                                  </label>
-                                                </div>
-                                              </div>
 
-                                              {/* Exclude from Stats */}
-                                              <div className="mb-3">
-                                                <div className="flex items-center space-x-2">
-                                                  <input
-                                                    type="checkbox"
-                                                    id={`excludeStats-${index}`}
-                                                    checked={selection.excludeFromStats || false}
-                                                    onChange={(e) => updateSelection(index, 'excludeFromStats', e.target.checked)}
-                                                    className="w-3 h-3 text-blue-600 rounded"
-                                                  />
-                                                  <label htmlFor={`excludeStats-${index}`} className="text-xs cursor-pointer">
-                                                    Exclude from Stats
-                                                  </label>
-                                                </div>
-                                              </div>
 
-                                              {/* Leagues Dropdown */}
-                                              <div className="mb-3">
-                                                <div className="text-xs text-slate-600 mb-1">Leagues</div>
-                                                <div className="relative">
-                                                  <button
-                                                    onClick={() => updateSelection(index, 'leaguesDropdownOpen', !selection.leaguesDropdownOpen)}
-                                                    className="w-full flex items-center justify-between p-2 border border-slate-300 rounded-lg bg-white hover:bg-gray-50 text-xs"
-                                                  >
-                                                    <span className="text-slate-700">
-                                                      {!selection.selectedLeagues || selection.selectedLeagues.length === 0 
-                                                        ? 'Select leagues...' 
-                                                        : `${selection.selectedLeagues.length} league${selection.selectedLeagues.length > 1 ? 's' : ''} selected`
-                                                      }
-                                                    </span>
-                                                    <ChevronDown 
-                                                      size={12} 
-                                                      className={`transform transition-transform ${selection.leaguesDropdownOpen ? 'rotate-180' : ''}`}
-                                                    />
-                                                  </button>
 
-                                                  {selection.leaguesDropdownOpen && (
-                                                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-300 rounded-lg shadow-lg z-10 max-h-24 overflow-y-auto">
-                                                      {availableLeagues.map(league => (
-                                                        <label
-                                                          key={league.id}
-                                                          className="flex items-center space-x-2 p-2 hover:bg-gray-50 cursor-pointer"
-                                                        >
-                                                          <input
-                                                            type="checkbox"
-                                                            checked={(selection.selectedLeagues || []).find(l => l.id === league.id) !== undefined}
-                                                            onChange={() => handleLeagueToggle(league, index)}
-                                                            className="w-3 h-3 text-blue-600 rounded"
-                                                          />
-                                                          <span className="text-xs">{league.name}</span>
-                                                        </label>
-                                                      ))}
-                                                    </div>
-                                                  )}
-                                                </div>
 
-                                                {/* Selected leagues display */}
-                                                {selection.selectedLeagues && selection.selectedLeagues.length > 0 && (
-                                                  <div className="flex flex-wrap gap-1 mt-1">
-                                                    {selection.selectedLeagues.map(league => (
-                                                      <span
-                                                        key={league.id}
-                                                        className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full"
-                                                      >
-                                                        {league.name}
-                                                        <button
-                                                          onClick={() => handleLeagueToggle(league, index)}
-                                                          className="ml-1 hover:bg-blue-200 rounded-full p-0.5"
-                                                        >
-                                                          <X size={8} />
-                                                        </button>
-                                                      </span>
-                                                    ))}
-                                                  </div>
-                                                )}
-                                              </div>
+
 
                                               {/* Stake */}
                                               <div className="flex items-center space-x-2">
@@ -1664,7 +1568,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   step="0.01" 
                                                 />
                                                 <span className="text-sm text-slate-600">
-                                                  → {selection.currencyType === 'puzzle' ? '🪙' : '£'}{calculateReturn(selection).toFixed(2)}
+                                                  → £{calculateReturn(selection).toFixed(2)}
                                                 </span>
                                               </div>
                                             </div>
