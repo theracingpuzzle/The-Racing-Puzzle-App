@@ -15,6 +15,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize racing data service
+  const racingDataService = new RacingDataService();
+  
   // Public endpoints that don't require authentication
   
   // Automatic racing data detection endpoint (before auth middleware)
@@ -216,12 +219,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const betData = insertBetSchema.parse(req.body);
+      
+      // Extract ground conditions from racing data if courseName is provided
+      let groundCondition = "Unknown";
+      if (betData.courseName) {
+        try {
+          // Use the same logic as the /api/racing-data/auto endpoint
+          const today = new Date().toISOString().split('T')[0];
+          let racingData = await RacingDataService.getRacingData(today);
+          
+          if (!racingData) {
+            racingData = await RacingDataService.getMostRecentRacingData(today);
+          }
+          
+          if (!racingData) {
+            console.log("No racing data available");
+            groundCondition = "Unknown";
+          } else {
+            console.log("Racing data found, searching for", betData.courseName);
+            
+            // Search for the course across all countries
+            for (const [country, venues] of Object.entries(racingData.data)) {
+              if (venues[betData.courseName]) {
+                console.log(`Found venue ${betData.courseName} in ${country}`);
+                // Get the first race at this venue to extract ground conditions
+                const raceData = Object.values(venues[betData.courseName])[0] as any;
+                console.log(`Race data going_detailed:`, raceData?.going_detailed);
+                
+                if (raceData?.going_detailed) {
+                  // Extract ground condition from going_detailed field
+                  let going = raceData.going_detailed;
+                  // Remove TURF: prefix if present
+                  if (going.includes("TURF:")) {
+                    going = going.split("TURF:")[1].trim();
+                  }
+                  // Remove POLYTRACK: or TAPETA: prefix if present
+                  if (going.includes("POLYTRACK:") || going.includes("TAPETA:")) {
+                    going = going.split(":")[1].trim();
+                  }
+                  groundCondition = going;
+                  console.log(`Extracted ground condition: ${groundCondition}`);
+                  break;
+                } else if (raceData?.ground) {
+                  groundCondition = raceData.ground;
+                  console.log(`Using ground field: ${groundCondition}`);
+                  break;
+                }
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Failed to extract ground conditions:", error);
+          // Continue with "Unknown" if data extraction fails
+        }
+      }
+      
+      console.log(`Creating bet with ground condition: ${groundCondition} for course: ${betData.courseName}`);
+      
       const bet = await storage.createBet({
         ...betData,
+        ground: groundCondition,
         userId: 1, // Use default user ID since no auth
       });
       res.json(bet);
     } catch (error) {
+      console.error("Bet creation error:", error);
       if (error instanceof ZodError) {
         return res.status(400).json({ message: "Invalid bet data", errors: error.errors });
       }
