@@ -1,0 +1,549 @@
+{
+  "date": "2025-08-10",
+  "data": {
+    "GB": {
+      "York": {
+        "2:00": {
+          "name": "Juddmonte International Stakes",
+          "class": "1",
+          "distance": "1m 2f",
+          "going": "Good to Firm",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£1,000,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "City Of Troy",
+              "age": 3,
+              "weight": "9-0",
+              "form": "1111",
+              "jockey": "Ryan Moore",
+              "trainer": "Aidan O'Brien",
+              "odds": "11/8",
+              "comment": "Brilliant winner of the Derby and Eclipse. Looked the complete package when demolishing a high-class field at Sandown. Will take all the beating in this Group 1 feature.",
+              "spotlight": "Derby and Eclipse winner who has looked exceptional this season. Connections are confident he can handle this step up in class."
+            },
+            {
+              "number": 2,
+              "name": "Notable Speech",
+              "age": 4,
+              "weight": "9-7",
+              "form": "2111",
+              "jockey": "William Buick",
+              "trainer": "Charlie Appleby",
+              "odds": "5/2",
+              "comment": "Consistent performer at the highest level with wins in the Jacques le Marois and Sussex Stakes. Proven at this distance and should give the favourite a real test.",
+              "spotlight": "Group 1 winner who thrives on fast ground. Has the experience and class to pose a serious threat to the Derby winner."
+            },
+            {
+              "number": 3,
+              "name": "Economics",
+              "age": 3,
+              "weight": "9-0",
+              "form": "1211",
+              "jockey": "James Doyle",
+              "trainer": "William Haggas",
+              "odds": "7/2",
+              "comment": "Impressive winner of the Princess of Wales's Stakes at Newmarket. This step up to 10 furlongs should suit and he's shown progressive form all season.",
+              "spotlight": "Progressive three-year-old who has improved with each run. The step up in trip could unlock further improvement."
+            },
+            {
+              "number": 4,
+              "name": "Romantic Warrior",
+              "age": 6,
+              "weight": "9-7",
+              "form": "1112",
+              "jockey": "Silvestre de Sousa",
+              "trainer": "Danny Shum",
+              "odds": "9/2",
+              "comment": "Hong Kong's star performer making a rare European appearance. Multiple Group 1 winner who has been dominant in Asia but faces a step up in class here.",
+              "spotlight": "International raider with an outstanding record in Hong Kong. Question marks over his ability to transfer that form to European racing."
+            },
+            {
+              "number": 5,
+              "name": "Audience",
+              "age": 4,
+              "weight": "9-7",
+              "form": "3121",
+              "jockey": "Tom Marquand",
+              "trainer": "John & Thady Gosden",
+              "odds": "8/1",
+              "comment": "Solid performer who has been consistent at Group level. May struggle to match the very best but could pick up prize money at a big price.",
+              "spotlight": "Reliable sort who always gives his running. Likely to be outclassed by the principals but capable of a good showing."
+            }
+          ]
+        },
+        "2:35": {
+          "name": "Yorkshire Oaks",
+          "class": "1",
+          "distance": "1m 4f",
+          "going": "Good to Firm",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£400,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Bluestocking",
+              "age": 4,
+              "weight": "9-0",
+              "form": "1112",
+              "jockey": "Rossa Ryan",
+              "trainer": "Ralph Beckett",
+              "odds": "6/4",
+              "comment": "King George heroine who has been in tremendous form this season. Stays well and the step back up to 12 furlongs should suit perfectly.",
+              "spotlight": "Group 1 winner who looked superb when winning the King George. Hard to oppose in this fillies' Group 1."
+            },
+            {
+              "number": 2,
+              "name": "Emily Upjohn",
+              "age": 4,
+              "weight": "9-0",
+              "form": "2211",
+              "jockey": "Frankie Dettori",
+              "trainer": "John & Thady Gosden",
+              "odds": "9/4",
+              "comment": "Classic winner who has shown her best form over this distance. Connections are confident she can return to her best in this Group 1 contest.",
+              "spotlight": "Proven at the highest level with Classic form in the book. The return to 12 furlongs should see her at her best."
+            },
+            {
+              "number": 3,
+              "name": "Nashmiyah",
+              "age": 3,
+              "weight": "8-11",
+              "form": "1111",
+              "jockey": "Jim Crowley",
+              "trainer": "John & Thady Gosden",
+              "odds": "5/2",
+              "comment": "Unbeaten filly who has impressed in all three starts. This represents a big step up in class but she has bags of potential.",
+              "spotlight": "Exciting three-year-old who has won all her starts with plenty in hand. This is a big test but she looks very promising."
+            },
+            {
+              "number": 4,
+              "name": "Fall Of Rain",
+              "age": 4,
+              "weight": "9-0",
+              "form": "2131",
+              "jockey": "Oisin Murphy",
+              "trainer": "Andrew Balding",
+              "odds": "6/1",
+              "comment": "Consistent performer who was second in the Nassau Stakes. Needs to find improvement but is capable of running into the places.",
+              "spotlight": "Solid performer who has been knocking on the door at Group 1 level. May struggle to win but should run well."
+            },
+            {
+              "number": 5,
+              "name": "Rogue Millennium",
+              "age": 3,
+              "weight": "8-11",
+              "form": "1211",
+              "jockey": "Andrea Atzeni",
+              "trainer": "Ralph Beckett",
+              "odds": "10/1",
+              "comment": "Progressive filly who won well at Goodwood. This is a big step up but she's been improving with each run this season.",
+              "spotlight": "Improving three-year-old who could be anything. Long odds but has shown progressive form and could outrun her price."
+            }
+          ]
+        },
+        "3:10": {
+          "name": "Lowther Stakes",
+          "class": "2",
+          "distance": "6f",
+          "going": "Good to Firm",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£200,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Fairy Godmother",
+              "age": 2,
+              "weight": "9-0",
+              "form": "111",
+              "jockey": "Ryan Moore",
+              "trainer": "Aidan O'Brien",
+              "odds": "2/1",
+              "comment": "Unbeaten filly who has looked impressive in all three starts. Won the Albany Stakes at Royal Ascot and has only improved since.",
+              "spotlight": "Talented two-year-old who has won with authority on each occasion. Looks the one to beat in this Group 2 contest."
+            },
+            {
+              "number": 2,
+              "name": "Liberty Lane",
+              "age": 2,
+              "weight": "9-0",
+              "form": "121",
+              "jockey": "William Buick",
+              "trainer": "Charlie Appleby",
+              "odds": "3/1",
+              "comment": "Smart filly who won the Queen Mary Stakes at Royal Ascot. Showed her class when second in the Prix Morny at Deauville last time.",
+              "spotlight": "Royal Ascot winner who has proven she belongs at this level. Could give the favourite a real race."
+            },
+            {
+              "number": 3,
+              "name": "Whistlejacket",
+              "age": 2,
+              "weight": "9-4",
+              "form": "111",
+              "jockey": "James Doyle",
+              "trainer": "Aidan O'Brien",
+              "odds": "4/1",
+              "comment": "Speedy colt who has looked very impressive in his three starts. Connections are confident he can make a successful step up to Group level.",
+              "spotlight": "Unbeaten colt with bags of speed. This represents a step up in class but he has shown plenty of ability."
+            },
+            {
+              "number": 4,
+              "name": "Daylight",
+              "age": 2,
+              "weight": "9-0",
+              "form": "211",
+              "jockey": "Tom Marquand",
+              "trainer": "Karl Burke",
+              "odds": "6/1",
+              "comment": "Progressive filly who won nicely at Goodwood last time. This is a big step up but she's been improving with each run.",
+              "spotlight": "Improving filly who could be anything. Faces a tough task but has been showing progressive form."
+            },
+            {
+              "number": 5,
+              "name": "Hotline Bling",
+              "age": 2,
+              "weight": "9-0",
+              "form": "112",
+              "jockey": "Hollie Doyle",
+              "trainer": "Archie Watson",
+              "odds": "8/1",
+              "comment": "Speedy filly who has shown good form in maiden and novice company. Needs to step up but has the pace for this contest.",
+              "spotlight": "Fast filly who has shown promise. This is a big ask but she has the speed to be competitive."
+            }
+          ]
+        }
+      },
+      "Goodwood": {
+        "1:50": {
+          "name": "Stewards' Cup",
+          "class": "3",
+          "distance": "6f",
+          "going": "Good",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£150,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Believing",
+              "age": 5,
+              "weight": "9-7",
+              "form": "1211",
+              "jockey": "Oisin Murphy",
+              "trainer": "William Haggas",
+              "odds": "7/2",
+              "comment": "Consistent sprinter who has been in good form this season. The handicapper has been kind and he should go close off this mark.",
+              "spotlight": "Reliable performer who always gives his running. Well handicapped and should be competitive in this valuable sprint."
+            },
+            {
+              "number": 2,
+              "name": "Regional",
+              "age": 4,
+              "weight": "9-5",
+              "form": "3111",
+              "jockey": "Jim Crowley",
+              "trainer": "Ed Walker",
+              "odds": "4/1",
+              "comment": "Progressive sprinter who has improved throughout the season. Won his last two starts and looks capable of defying his rising mark.",
+              "spotlight": "In-form sprinter who has been winning with authority. The handicapper may not have caught up with his improvement yet."
+            },
+            {
+              "number": 3,
+              "name": "Commanche Falls",
+              "age": 6,
+              "weight": "9-3",
+              "form": "2112",
+              "jockey": "Ryan Moore",
+              "trainer": "Michael Dods",
+              "odds": "9/2",
+              "comment": "Speedy veteran who thrives in big field handicaps. Has course form and the drop back to 6 furlongs should suit perfectly.",
+              "spotlight": "Course winner who loves the unique challenges of Goodwood. The combination of track and distance should suit."
+            },
+            {
+              "number": 4,
+              "name": "Popmaster",
+              "age": 5,
+              "weight": "9-1",
+              "form": "1321",
+              "jockey": "Tom Marquand",
+              "trainer": "Charlie Hills",
+              "odds": "6/1",
+              "comment": "Lightly weighted sprinter who could be well treated. Has shown glimpses of ability and could surprise at a price.",
+              "spotlight": "Interesting runner who may have been overlooked by the market. Light weight could prove significant in a competitive handicap."
+            },
+            {
+              "number": 5,
+              "name": "Shouldhavebeenaring",
+              "age": 4,
+              "weight": "8-12",
+              "form": "2211",
+              "jockey": "Andrea Atzeni",
+              "trainer": "David O'Meara",
+              "odds": "8/1",
+              "comment": "Consistent performer who has been knocking on the door. Gets in with a light weight and could finally get his head in front.",
+              "spotlight": "Consistent sort who has been running well without winning. The light weight gives him a real chance in this contest."
+            }
+          ]
+        },
+        "2:25": {
+          "name": "Lillie Langtry Stakes",
+          "class": "3",
+          "distance": "1m 6f",
+          "going": "Good",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£100,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Kyprios",
+              "age": 6,
+              "weight": "9-7",
+              "form": "1111",
+              "jockey": "Ryan Moore",
+              "trainer": "Aidan O'Brien",
+              "odds": "1/2",
+              "comment": "Dominant stayer who has been virtually unbeatable over staying distances. Drops back slightly in trip but should still prove too strong.",
+              "spotlight": "Multiple Group 1 winner who is the best stayer in training. Even with the trip reduction, he should win this comfortably."
+            },
+            {
+              "number": 2,
+              "name": "Trawlerman",
+              "age": 5,
+              "weight": "9-7",
+              "form": "2211",
+              "jockey": "Frankie Dettori",
+              "trainer": "John & Thady Gosden",
+              "odds": "7/2",
+              "comment": "Solid stayer who has been consistent at Group level. Needs the favourite to underperform but could pick up prize money.",
+              "spotlight": "Reliable performer who always runs his race. May struggle to match the favourite but should be competitive for the places."
+            },
+            {
+              "number": 3,
+              "name": "Sweet William",
+              "age": 4,
+              "weight": "9-7",
+              "form": "1231",
+              "jockey": "William Buick",
+              "trainer": "Saeed bin Suroor",
+              "odds": "5/1",
+              "comment": "Progressive stayer who has improved throughout the season. This trip should suit and he could outrun his odds.",
+              "spotlight": "Improving four-year-old who has been working his way through the grades. Could be ready for a big performance."
+            },
+            {
+              "number": 4,
+              "name": "Mojo Star",
+              "age": 5,
+              "weight": "9-7",
+              "form": "3321",
+              "jockey": "Tom Marquand",
+              "trainer": "Richard Hannon",
+              "odds": "8/1",
+              "comment": "Consistent performer who has been running well in similar contests. May find one or two too good but should run respectably.",
+              "spotlight": "Solid stayer who has been competitive at this level. Unlikely to trouble the favourite but could run into the frame."
+            }
+          ]
+        }
+      },
+      "Haydock": {
+        "2:05": {
+          "name": "Rose of Lancaster Stakes",
+          "class": "3",
+          "distance": "1m 2f",
+          "going": "Good to Soft",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£80,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Dubai Honour",
+              "age": 4,
+              "weight": "9-5",
+              "form": "1121",
+              "jockey": "William Buick",
+              "trainer": "Saeed bin Suroor",
+              "odds": "2/1",
+              "comment": "Progressive four-year-old who has been in excellent form this season. Won well at Newmarket last time and looks hard to beat.",
+              "spotlight": "In-form horse who has been improving with each run. The step up in class shouldn't stop him from going close."
+            },
+            {
+              "number": 2,
+              "name": "Alflaila",
+              "age": 5,
+              "weight": "9-7",
+              "form": "2112",
+              "jockey": "Jim Crowley",
+              "trainer": "Owen Burrows",
+              "odds": "5/2",
+              "comment": "Consistent performer who thrives over this distance. Has good course form and should run a big race in this Listed contest.",
+              "spotlight": "Course winner who has a good record over this trip. Likely to be competitive and could go close."
+            },
+            {
+              "number": 3,
+              "name": "Al Aasy",
+              "age": 6,
+              "weight": "9-7",
+              "form": "3211",
+              "jockey": "Tom Marquand",
+              "trainer": "William Haggas",
+              "odds": "7/2",
+              "comment": "Classy performer who has won at Group level. Drops back in grade here and could take advantage of the weaker opposition.",
+              "spotlight": "Group winner dropping in class. If he can recapture his best form, he should be very competitive."
+            },
+            {
+              "number": 4,
+              "name": "Juan Elcano",
+              "age": 4,
+              "weight": "9-5",
+              "form": "1211",
+              "jockey": "Ryan Moore",
+              "trainer": "Charlie Appleby",
+              "odds": "4/1",
+              "comment": "Talented four-year-old who has shown good form in similar contests. Could improve for the step up in trip.",
+              "spotlight": "Progressive horse who has been running well. The extra distance could unlock further improvement."
+            },
+            {
+              "number": 5,
+              "name": "Secret State",
+              "age": 5,
+              "weight": "9-7",
+              "form": "2321",
+              "jockey": "Oisin Murphy",
+              "trainer": "Andrew Balding",
+              "odds": "6/1",
+              "comment": "Consistent performer who has been running well without winning. Could pick up prize money at a decent price.",
+              "spotlight": "Reliable sort who always gives his running. May struggle to win but should run respectably."
+            }
+          ]
+        },
+        "2:40": {
+          "name": "Old Newton Cup",
+          "class": "2",
+          "distance": "1m 4f",
+          "going": "Good to Soft",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "£120,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Trueshan",
+              "age": 7,
+              "weight": "9-7",
+              "form": "1112",
+              "jockey": "Hollie Doyle",
+              "trainer": "Alan King",
+              "odds": "6/4",
+              "comment": "Multiple Group 1 winner who excels on soft ground. The rain-softened conditions should suit perfectly and he's hard to oppose.",
+              "spotlight": "Group 1 winner who thrives in these conditions. The soft ground gives him a significant advantage over his rivals."
+            },
+            {
+              "number": 2,
+              "name": "Quickthorn",
+              "age": 6,
+              "weight": "9-7",
+              "form": "2211",
+              "jockey": "Tom Marquand",
+              "trainer": "Hughie Morrison",
+              "odds": "5/2",
+              "comment": "Tough stayer who has been consistent at this level. Handles soft ground well and should give the favourite a real test.",
+              "spotlight": "Consistent performer who relishes testing conditions. Could provide the main threat to the favourite."
+            },
+            {
+              "number": 3,
+              "name": "Reshoun",
+              "age": 5,
+              "weight": "9-7",
+              "form": "1321",
+              "jockey": "Jim Crowley",
+              "trainer": "Roger Varian",
+              "odds": "4/1",
+              "comment": "Progressive stayer who has improved throughout the season. The soft ground should suit and he could surprise at a price.",
+              "spotlight": "Improving horse who has been working his way through the grades. The conditions should be in his favour."
+            },
+            {
+              "number": 4,
+              "name": "Nayef Road",
+              "age": 6,
+              "weight": "9-7",
+              "form": "2231",
+              "jockey": "William Buick",
+              "trainer": "Charlie Appleby",
+              "odds": "7/2",
+              "comment": "Consistent performer who has been running well in similar contests. May find the ground too testing but could run into the places.",
+              "spotlight": "Reliable sort who has been competitive at this level. The soft ground may not suit but he's proven at this trip."
+            }
+          ]
+        }
+      }
+    },
+    "IRE": {
+      "Leopardstown": {
+        "2:15": {
+          "name": "Irish St Leger Trial",
+          "class": "3",
+          "distance": "1m 6f",
+          "going": "Good",
+          "surface": "Turf",
+          "type": "Flat",
+          "prize": "€60,000",
+          "runners": [
+            {
+              "number": 1,
+              "name": "Search For A Song",
+              "age": 3,
+              "weight": "9-0",
+              "form": "1211",
+              "jockey": "Colin Keane",
+              "trainer": "Dermot Weld",
+              "odds": "2/1",
+              "comment": "Progressive three-year-old who has been improving with each run. This step up in trip should suit and he looks the one to beat.",
+              "spotlight": "Improving three-year-old who has been running well. The extra distance could see him in a different light."
+            },
+            {
+              "number": 2,
+              "name": "Lismore",
+              "age": 4,
+              "weight": "9-7",
+              "form": "2111",
+              "jockey": "Seamie Heffernan",
+              "trainer": "Aidan O'Brien",
+              "odds": "3/1",
+              "comment": "Consistent performer who has been running well at Group level. Drops back in grade and should be competitive.",
+              "spotlight": "Solid performer who has proven himself at a higher level. Should be competitive in this company."
+            },
+            {
+              "number": 3,
+              "name": "Point Lonsdale",
+              "age": 4,
+              "weight": "9-7",
+              "form": "3211",
+              "jockey": "Ryan Moore",
+              "trainer": "Aidan O'Brien",
+              "odds": "7/2",
+              "comment": "Talented stayer who has shown his best form over similar distances. Could improve for the step back up in trip.",
+              "spotlight": "Proven stayer who should appreciate the return to this distance. Could bounce back to form here."
+            },
+            {
+              "number": 4,
+              "name": "Stellar Magic",
+              "age": 3,
+              "weight": "9-0",
+              "form": "1321",
+              "jockey": "Chris Hayes",
+              "trainer": "Ger Lyons",
+              "odds": "5/1",
+              "comment": "Progressive three-year-old who has been improving throughout the season. This represents a step up but he has potential.",
+              "spotlight": "Improving three-year-old who could be ready for a big performance. The trip should suit his stamina."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
