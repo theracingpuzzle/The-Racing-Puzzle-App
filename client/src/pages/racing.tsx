@@ -1329,12 +1329,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     description: "Time to review your shortlist and make final selections.",
                                                   });
                                                   
-                                                  // Check if there are shortlisted horses
-                                                  const shortlistedRunners = currentRace.runners.filter(runner => 
-                                                    shortlistedHorses.some(sh => sh.horseId === runner.id)
-                                                  );
-                                                  
-                                                  if (shortlistedRunners.length > 0) {
+                                                  // If there are any shortlisted horses, go to shortlist
+                                                  if (shortlistedHorses.length > 0) {
                                                     setShowShortlistOnly(true);
                                                     setCardMode("shortlist");
                                                     setCurrentRunnerIndex(0);
@@ -1372,25 +1368,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     description: "Time to review your shortlist and make final selections.",
                                                   });
                                                   
-                                                  // Check if there are shortlisted horses (this runner was just added)
-                                                  const shortlistedRunners = currentRace.runners.filter(runner => 
-                                                    shortlistedHorses.some(sh => sh.horseId === runner.id) || runner.id === currentRunner.id
-                                                  );
-                                                  
-                                                  if (shortlistedRunners.length > 0) {
-                                                    setShowShortlistOnly(true);
-                                                    setCardMode("shortlist");
-                                                    setCurrentRunnerIndex(0);
-                                                  } else {
-                                                    // No horses in shortlist, return to race selection
-                                                    setCurrentView("races");
-                                                    setSelectedRace(null);
-                                                    toast({
-                                                      title: "No horses shortlisted",
-                                                      description: "Select another race to review more horses.",
-                                                      variant: "destructive"
-                                                    });
-                                                  }
+                                                  // Always go to shortlist since we just added this horse
+                                                  setShowShortlistOnly(true);
+                                                  setCardMode("shortlist");
+                                                  setCurrentRunnerIndex(0);
                                                 }
                                               }
                                             }}
