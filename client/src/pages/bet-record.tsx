@@ -198,9 +198,18 @@ export default function BetRecord() {
   const { toast } = useToast();
 
   // Fetch real bets (only when not in demo mode)
-  const { data: realBets = [], isLoading } = useQuery<Bet[]>({
+  const { data: realBets = [], isLoading, error } = useQuery<Bet[]>({
     queryKey: [`/api/bets/1`], // Use default user ID since no auth
     enabled: !isDemoMode,
+  });
+
+  // Debug logging
+  console.log('Bet Record Debug:', {
+    isDemoMode,
+    realBetsLength: realBets.length,
+    isLoading,
+    error,
+    rawRealBets: realBets
   });
 
   // Get display data (demo or real)
@@ -325,6 +334,12 @@ export default function BetRecord() {
   const sortedBets = [...filteredBets].sort((a, b) => 
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
+
+  console.log('Sorted bets debug:', {
+    filteredBetsLength: filteredBets.length,
+    sortedBetsLength: sortedBets.length,
+    selectedMonth
+  });
 
   // Calendar logic - Group bets by day and calculate daily profit/loss
   const getDailyProfitData = useMemo(() => {
