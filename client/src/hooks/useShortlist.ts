@@ -6,6 +6,7 @@ export interface ShortlistItem {
   courseName: string;
   raceTime: string;
   raceName: string;
+  raceId: string;
   jockeyName: string;
   trainerName: string;
   odds: string;
@@ -70,8 +71,16 @@ export function useShortlist() {
     setShortlist(prev => prev.filter(item => item.id !== id));
   };
 
-  const isInShortlist = (id: string) => {
-    return shortlist.some(item => item.id === id);
+  const isInShortlist = (id: string, raceId?: string) => {
+    return shortlist.some(item => item.id === id && (!raceId || item.raceId === raceId));
+  };
+
+  const getShortlistForRace = (raceId: string) => {
+    return shortlist.filter(item => item.raceId === raceId);
+  };
+
+  const getShortlistCountForRace = (raceId: string) => {
+    return shortlist.filter(item => item.raceId === raceId).length;
   };
 
   const clearShortlist = () => {
@@ -89,6 +98,8 @@ export function useShortlist() {
     isInShortlist,
     clearShortlist,
     getShortlistIds,
+    getShortlistForRace,
+    getShortlistCountForRace,
     shortlistCount: shortlist.length
   };
 }

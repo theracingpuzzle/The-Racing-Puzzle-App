@@ -408,6 +408,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
           isInShortlist, 
           clearShortlist,
           getShortlistIds,
+          getShortlistForRace,
+          getShortlistCountForRace,
           shortlistCount 
         } = useShortlist();
         const [showManualBetModal, setShowManualBetModal] = useState(false);
@@ -658,8 +660,9 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
         const handleShortlistToggle = (runner) => {
           const runnerId = runner.id.toString();
+          const raceId = selectedRace?.id?.toString() || "";
           
-          if (isInShortlist(runnerId)) {
+          if (isInShortlist(runnerId, raceId)) {
             removeFromShortlist(runnerId);
             toast({
               title: "Removed from shortlist",
@@ -672,6 +675,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               courseName: selectedMeeting?.name || "Unknown Course",
               raceTime: selectedRace?.time || "Unknown Time",
               raceName: selectedRace?.name || "Unknown Race",
+              raceId: raceId,
               jockeyName: runner.jockey || "Unknown Jockey",
               trainerName: runner.trainer || "Unknown Trainer",
               odds: runner.odds || "Unknown"
@@ -752,7 +756,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
         const runners = (selectedRace && runnersData[selectedRace.id]) ? runnersData[selectedRace.id] : [];
 
-        const shortlistedIds = getShortlistIds();
+        // Get shortlisted runners for current race only
+        const currentRaceId = selectedRace?.id?.toString() || "";
+        const raceShortlist = getShortlistForRace(currentRaceId);
+        const shortlistedIds = raceShortlist.map(item => item.id);
+
         const displayedRunners = showShortlistOnly 
           ? runners.filter(runner => shortlistedIds.includes(runner.id.toString()))
           : runners;
@@ -947,27 +955,40 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                             {/* Races View */}
                             {currentView === "races" && selectedMeeting && (
                               <div className="p-4 space-y-3">
-                                {selectedMeeting.races.map((race, index) => (
-                                  <div key={race.id} onClick={() => handleRaceSelect(race)} className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex items-center space-x-4 flex-1">
-                                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-base flex-shrink-0 ${race.featured ? "bg-gradient-to-br from-blue-600 to-blue-700" : "bg-slate-400"}`}>
-                                          R{index + 1}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                          <h3 className="text-sm font-medium text-slate-900 leading-tight">{race.name}</h3>
-                                          <div className="flex items-center space-x-1 text-xs text-slate-500 mt-1">
-                                            <Clock className="h-3 w-3" />
-                                            <span>{race.time}</span>
+                                {selectedMeeting.races.map((race, index) => {
+                                  const raceShortlistCount = getShortlistCountForRace(race.id?.toString() || "");
+                                  return (
+                                    <div key={race.id} onClick={() => handleRaceSelect(race)} className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center space-x-4 flex-1">
+                                          <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-base flex-shrink-0 relative ${race.featured ? "bg-gradient-to-br from-blue-600 to-blue-700" : "bg-slate-400"}`}>
+                                            R{index + 1}
+                                            {raceShortlistCount > 0 && (
+                                              <div className="absolute -top-2 -right-2 w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold border-2 border-white">
+                                                {raceShortlistCount}
+                                              </div>
+                                            )}
+                                          </div>
+                                          <div className="flex-1 min-w-0">
+                                            <h3 className="text-sm font-medium text-slate-900 leading-tight">{race.name}</h3>
+                                            <div className="flex items-center space-x-1 text-xs text-slate-500 mt-1">
+                                              <Clock className="h-3 w-3" />
+                                              <span>{race.time}</span>
+                                              {raceShortlistCount > 0 && (
+                                                <span className="ml-2 text-pink-600 font-medium">
+                                                  • {raceShortlistCount} shortlisted
+                                                </span>
+                                              )}
+                                            </div>
                                           </div>
                                         </div>
-                                      </div>
-                                      <div className="text-right flex-shrink-0">
-                                        <div className="text-2xl font-bold text-slate-900">{race.time}</div>
+                                        <div className="text-right flex-shrink-0">
+                                          <div className="text-2xl font-bold text-slate-900">{race.time}</div>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             )}
 
@@ -1043,7 +1064,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                       </div>
 
                                       <div className="flex items-center space-x-2">
-                                        {shortlistCount > 0 && (
+                                        {raceShortlist.length > 0 && (
                                           <button
                                             onClick={() => {
                                               setShowShortlistOnly(!showShortlistOnly);
@@ -1063,11 +1084,11 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                             }`}
                                           >
                                             <Heart className="h-3 w-3 mr-1 inline" />
-                                            {showShortlistOnly ? `Viewing Shortlist (${shortlistCount})` : `Shortlist (${shortlistCount})`}
+                                            {showShortlistOnly ? `Viewing Shortlist (${raceShortlist.length})` : `Shortlist (${raceShortlist.length})`}
                                           </button>
                                         )}
                                         
-                                        {shortlistCount > 0 && (
+                                        {raceShortlist.length > 0 && (
                                           <button
                                             onClick={() => setShowShortlistPanel(true)}
                                             className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 transition-all"
@@ -1330,7 +1351,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   });
                                                   
                                                   // If there are any shortlisted horses, go to shortlist
-                                                  if (shortlistCount > 0) {
+                                                  if (raceShortlist.length > 0) {
                                                     setShowShortlistOnly(true);
                                                     setCardMode("shortlist");
                                                     setCurrentRunnerIndex(0);
