@@ -1328,9 +1328,26 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     title: "All runners reviewed!",
                                                     description: "Time to review your shortlist and make final selections.",
                                                   });
-                                                  setShowShortlistOnly(true);
-                                                  setCardMode("shortlist");
-                                                  setCurrentRunnerIndex(0);
+                                                  
+                                                  // Check if there are shortlisted horses
+                                                  const shortlistedRunners = currentRace.runners.filter(runner => 
+                                                    shortlistedHorses.some(sh => sh.horseId === runner.id)
+                                                  );
+                                                  
+                                                  if (shortlistedRunners.length > 0) {
+                                                    setShowShortlistOnly(true);
+                                                    setCardMode("shortlist");
+                                                    setCurrentRunnerIndex(0);
+                                                  } else {
+                                                    // No horses in shortlist, return to race selection
+                                                    setCurrentView("races");
+                                                    setSelectedRace(null);
+                                                    toast({
+                                                      title: "No horses shortlisted",
+                                                      description: "Select another race to review more horses.",
+                                                      variant: "destructive"
+                                                    });
+                                                  }
                                                 }
                                               }
                                             }}
@@ -1354,9 +1371,26 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     title: "All runners reviewed!",
                                                     description: "Time to review your shortlist and make final selections.",
                                                   });
-                                                  setShowShortlistOnly(true);
-                                                  setCardMode("shortlist");
-                                                  setCurrentRunnerIndex(0);
+                                                  
+                                                  // Check if there are shortlisted horses (this runner was just added)
+                                                  const shortlistedRunners = currentRace.runners.filter(runner => 
+                                                    shortlistedHorses.some(sh => sh.horseId === runner.id) || runner.id === currentRunner.id
+                                                  );
+                                                  
+                                                  if (shortlistedRunners.length > 0) {
+                                                    setShowShortlistOnly(true);
+                                                    setCardMode("shortlist");
+                                                    setCurrentRunnerIndex(0);
+                                                  } else {
+                                                    // No horses in shortlist, return to race selection
+                                                    setCurrentView("races");
+                                                    setSelectedRace(null);
+                                                    toast({
+                                                      title: "No horses shortlisted",
+                                                      description: "Select another race to review more horses.",
+                                                      variant: "destructive"
+                                                    });
+                                                  }
                                                 }
                                               }
                                             }}
