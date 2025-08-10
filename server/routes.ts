@@ -437,6 +437,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get distance statistics
+  app.get("/api/stats/:userId/distances", async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const stats = await storage.getUserStatsByCategory(userId, 'distances');
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch distance stats" });
+    }
+  });
+
+  // Get ground conditions statistics
+  app.get("/api/stats/:userId/ground", async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const stats = await storage.getUserStatsByCategory(userId, 'ground');
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch ground stats" });
+    }
+  });
+
   // Get leagues
   app.get("/api/leagues", isAuthenticated, async (req: any, res) => {
     try {

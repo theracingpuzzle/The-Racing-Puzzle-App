@@ -766,11 +766,25 @@ export class MemStorage implements IStorage {
         case "jockey":
           categoryValue = bet.jockeyName;
           break;
-        case "trainer":
+        case "trainers":
           categoryValue = bet.trainerName;
+          break;
+        case "jockeys":
+          categoryValue = bet.jockeyName;
+          break;
+        case "courses":
+          categoryValue = bet.courseName;
+          break;
+        case "distances":
+          categoryValue = bet.distance || "Unknown";
           break;
         case "horse":
           categoryValue = bet.horseName;
+          break;
+        case "monthly":
+          // Group by month-year from createdAt
+          const date = new Date(bet.createdAt);
+          categoryValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
           break;
         default:
           categoryValue = "Unknown";
@@ -1368,6 +1382,12 @@ export class DatabaseStorage implements IStorage {
           break;
         case "horse":
           categoryValue = bet.horseName || "Unknown";
+          break;
+        case "distances":
+          categoryValue = bet.distance || "Unknown";
+          break;
+        case "ground":
+          categoryValue = bet.ground || "Unknown";
           break;
         case "monthly":
           // Group by month-year from createdAt

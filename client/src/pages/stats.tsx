@@ -423,10 +423,66 @@ export default function Stats() {
     staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
   });
 
+  const { data: distanceStats, isLoading: distanceLoading } = useQuery<ConnectionStats[]>({
+    queryKey: ["/api/stats/distances", currentUserId, isDemoMode],
+    queryFn: async () => {
+      if (isDemoMode) {
+        await new Promise(resolve => setTimeout(resolve, 200));
+        return [
+          { name: "5f", bets: 8, wins: 3, profit: 12.50, roi: 15.6, strikeRate: 37.5 },
+          { name: "6f", bets: 12, wins: 2, profit: -4.75, roi: -9.6, strikeRate: 16.7 },
+          { name: "7f", bets: 6, wins: 2, profit: 8.25, roi: 22.9, strikeRate: 33.3 },
+          { name: "1m", bets: 15, wins: 4, profit: -2.80, roi: -3.7, strikeRate: 26.7 }
+        ];
+      }
+      const response = await fetch(`/api/stats/${currentUserId}/distances`);
+      if (!response.ok) throw new Error('Failed to fetch distance stats');
+      const data = await response.json();
+      return data.map((item: any) => ({
+        name: item.category,
+        bets: item.bets,
+        wins: item.wins,
+        profit: item.profit,
+        roi: item.roi,
+        strikeRate: item.winRate || 0
+      })).sort((a, b) => b.profit - a.profit);
+    },
+    enabled: isDemoMode || !!currentUserId,
+    staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
+  });
+
+  const { data: groundStats, isLoading: groundLoading } = useQuery<ConnectionStats[]>({
+    queryKey: ["/api/stats/ground", currentUserId, isDemoMode],
+    queryFn: async () => {
+      if (isDemoMode) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        return [
+          { name: "Good", bets: 25, wins: 8, profit: 18.45, roi: 12.3, strikeRate: 32.0 },
+          { name: "Good to Firm", bets: 10, wins: 2, profit: -8.50, roi: -17.0, strikeRate: 20.0 },
+          { name: "Soft", bets: 6, wins: 1, profit: -2.25, roi: -9.4, strikeRate: 16.7 }
+        ];
+      }
+      const response = await fetch(`/api/stats/${currentUserId}/ground`);
+      if (!response.ok) throw new Error('Failed to fetch ground stats');
+      const data = await response.json();
+      return data.map((item: any) => ({
+        name: item.category,
+        bets: item.bets,
+        wins: item.wins,
+        profit: item.profit,
+        roi: item.roi,
+        strikeRate: item.winRate || 0
+      })).sort((a, b) => b.profit - a.profit);
+    },
+    enabled: isDemoMode || !!currentUserId,
+    staleTime: isDemoMode ? Infinity : 5 * 60 * 1000,
+  });
+
   const tabs = [
     { id: "overview", name: "Overview", icon: BarChart3 },
     { id: "connections", name: "Connections", icon: Users },
     { id: "courses", name: "Courses", icon: MapPin },
+    { id: "conditions", name: "Conditions", icon: Target },
     { id: "analysis", name: "Analysis", icon: Target }
   ];
 
@@ -706,6 +762,23 @@ export default function Stats() {
               data={courseStats}
               columns={connectionColumns}
               icon={MapPin}
+            />
+          </div>
+        )}
+
+        {selectedTab === "conditions" && (
+          <div className="space-y-6">
+            <PerformanceTable
+              title="Distance Performance"
+              data={distanceStats}
+              columns={connectionColumns}
+              icon={Target}
+            />
+            <PerformanceTable
+              title="Ground Conditions"
+              data={groundStats}
+              columns={connectionColumns}
+              icon={Target}
             />
           </div>
         )}
