@@ -649,12 +649,16 @@ export class MemStorage implements IStorage {
     const losses = userBets.filter(bet => bet.status === "lost").length;
     const placed = userBets.filter(bet => bet.status === "placed").length;
     const pending = userBets.filter(bet => bet.status === "pending").length;
+    const voids = userBets.filter(bet => bet.status === "void").length;
 
     const totalProfit = userBets.reduce((sum, bet) => {
       if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
         return sum + (bet.payout - bet.stake);
       } else if (bet.status === "lost") {
         return sum - bet.stake;
+      } else if (bet.status === "void") {
+        // Void bets return stake, so profit/loss = 0
+        return sum;
       }
       return sum;
     }, 0);
@@ -663,6 +667,9 @@ export class MemStorage implements IStorage {
     const totalReturns = userBets.reduce((sum, bet) => {
       if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
         return sum + bet.payout;
+      } else if (bet.status === "void") {
+        // Void bets return the stake
+        return sum + bet.stake;
       }
       return sum;
     }, 0);
@@ -734,6 +741,7 @@ export class MemStorage implements IStorage {
       losses,
       placed,
       pending,
+      voids,
       totalProfit,
       totalStaked,
       totalReturns,
@@ -1254,11 +1262,15 @@ export class DatabaseStorage implements IStorage {
     const losses = userBets.filter(bet => bet.status === "lost").length;
     const placed = userBets.filter(bet => bet.status === "placed").length;
     const pending = userBets.filter(bet => bet.status === "pending").length;
+    const voids = userBets.filter(bet => bet.status === "void").length;
     
     const totalStaked = userBets.reduce((sum, bet) => sum + bet.stake, 0);
     const totalReturns = userBets.reduce((sum, bet) => {
       if ((bet.status === "won" || bet.status === "placed") && bet.payout) {
         return sum + bet.payout;
+      } else if (bet.status === "void") {
+        // Void bets return the stake
+        return sum + bet.stake;
       }
       return sum;
     }, 0);
@@ -1268,6 +1280,9 @@ export class DatabaseStorage implements IStorage {
         return sum + (bet.payout - bet.stake);
       } else if (bet.status === "lost") {
         return sum - bet.stake;
+      } else if (bet.status === "void") {
+        // Void bets return stake, so profit/loss = 0
+        return sum;
       }
       return sum;
     }, 0);
@@ -1339,6 +1354,7 @@ export class DatabaseStorage implements IStorage {
       losses,
       placed,
       pending,
+      voids,
       totalProfit,
       totalStaked,
       totalReturns,

@@ -150,6 +150,8 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
       setPayout(calculatedPayout.toFixed(2));
     } else if (status === "lost") {
       setPayout("0");
+    } else if (status === "void") {
+      setPayout(stake); // Return stake for void bets
     }
   };
 
@@ -174,6 +176,7 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
                 <SelectItem value="won">Won</SelectItem>
                 <SelectItem value="lost">Lost</SelectItem>
                 <SelectItem value="placed">Placed</SelectItem>
+                <SelectItem value="void">Void</SelectItem>
               </SelectContent>
             </Select>
           </div>
