@@ -51,8 +51,10 @@ This is a full-stack horse racing tracking and betting application built with Re
 ### Racing Data Management
 - Python-based web scraping system for race data
 - Daily automated data fetching scheduler
-- JSON-based data exchange format
-- Import system for historical and current race data
+- PostgreSQL database storage for racing data persistence
+- RacingDataService for database operations and file system fallback
+- Automatic file-to-database import for deployment preparation
+- JSON-based data exchange format with database backup
 
 ### User Features
 - **Racing Cards**: View today's races with runner details
@@ -110,6 +112,7 @@ This is a full-stack horse racing tracking and betting application built with Re
 - July 6, 2025: Fixed ES module compatibility issues (__dirname not defined) and authentication middleware conflicts for racing data endpoint
 - August 9, 2025: **Racing Data Challenge** - Racing Post implemented comprehensive Cloudflare anti-bot protection blocking all automated scraping attempts. Investigated multiple bypass methods (enhanced headers, mobile site, API endpoints) - all blocked. Created realistic racing data structure for today based on typical Friday evening racing patterns as interim solution.
 - August 9, 2025: **Horse Tracker UI Overhaul** - Completely redesigned horse tracker page with mobile-first responsive design matching other pages. Added trainer information to database schema and tracking system. Improved star functionality in race cards to properly persist horses to database with trainer data. Enhanced UI with collapsible horse cards, distance sliders, quick comments, and better mobile optimization.
+- August 10, 2025: **Deployment Data Persistence Fix** - Critical architectural change: Moved racing data from file-based storage to PostgreSQL database. Replit deployed apps cannot access workspace files, causing racing data unavailability in production. Created racing_data table with JSON storage, RacingDataService for data management, and automatic file-to-database import system. Racing data now persists correctly in deployed environment through database storage.
 
 ## User Preferences
 

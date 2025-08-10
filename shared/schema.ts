@@ -125,6 +125,16 @@ export const leagueMembers = pgTable("league_members", {
   joinedAt: timestamp("joined_at").defaultNow().notNull(),
 });
 
+// Racing data storage for deployment persistence
+export const racingData = pgTable("racing_data", {
+  id: serial("id").primaryKey(),
+  date: text("date").notNull().unique(), // YYYY-MM-DD format
+  data: jsonb("data").notNull(), // Complete racing data JSON
+  dataSource: text("data_source"), // Source information (e.g., "manual_scrape", "racing_post")
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -186,6 +196,12 @@ export const insertLeagueMemberSchema = createInsertSchema(leagueMembers).omit({
   joinedAt: true,
 });
 
+export const insertRacingDataSchema = createInsertSchema(racingData).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -225,6 +241,9 @@ export type InsertLeague = z.infer<typeof insertLeagueSchema>;
 
 export type LeagueMember = typeof leagueMembers.$inferSelect;
 export type InsertLeagueMember = z.infer<typeof insertLeagueMemberSchema>;
+
+export type RacingData = typeof racingData.$inferSelect;
+export type InsertRacingData = z.infer<typeof insertRacingDataSchema>;
 
 // Extended types for API responses
 export type RaceWithEntries = Race & {

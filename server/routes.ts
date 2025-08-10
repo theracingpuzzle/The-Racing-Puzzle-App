@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { setupAuth, isAuthenticated } from "./auth";
 import { importRacingData } from "./import-racing-data";
 import { getScheduler } from "./scheduler";
+import { RacingDataService } from "./racing-data-service";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
@@ -17,68 +18,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public endpoints that don't require authentication
   
   // Automatic racing data detection endpoint (before auth middleware)
-  app.get("/api/racing-data/auto", (req, res) => {
+  app.get("/api/racing-data/auto", async (req, res) => {
     try {
-      const racingDataDir = path.join(__dirname, "racing-data");
-      
       // Get today's date in YYYY-MM-DD format
       const today = new Date().toISOString().split('T')[0];
-      const todayFile = path.join(racingDataDir, `${today}.json`);
       
-      let targetFile = null;
-      let dataSource = null;
+      // Try today's data first
+      let result = await RacingDataService.getRacingData(today);
       
-      // Try today's file first
-      if (fs.existsSync(todayFile)) {
-        targetFile = todayFile;
-        dataSource = `${today}.json (Today's Data)`;
-      } else {
-        // Find the most recent file before today's date
-        const allFiles = fs.readdirSync(racingDataDir);
-        
-        const files = allFiles
-          .filter(file => file.endsWith('.json') && file.match(/^\d{4}-\d{2}-\d{2}\.json$/))
-          .map(file => file.replace('.json', ''))
-          .filter(date => date <= today) // Only files before or equal to today
-          .sort()
-          .reverse(); // Most recent first
-        
-        if (files.length > 0) {
-          const mostRecentDate = files[0];
-          targetFile = path.join(racingDataDir, `${mostRecentDate}.json`);
-          
-          if (mostRecentDate === today) {
-            dataSource = `${mostRecentDate}.json (Today's Data)`;
-          } else {
-            dataSource = `${mostRecentDate}.json (Most Recent Available)`;
-          }
-        }
+      if (!result) {
+        // Get most recent data available
+        result = await RacingDataService.getMostRecentRacingData(today);
       }
       
-      if (!targetFile) {
+      if (!result) {
         return res.status(404).json({ 
-          message: "No racing data files found",
+          message: "No racing data available",
           dataSource: "No Data Available"
         });
       }
       
-      const rawData = fs.readFileSync(targetFile, 'utf-8');
-      const racingData = JSON.parse(rawData);
-      
       // Check for scraping errors and inform the frontend
-      if (racingData.error) {
+      if (result.data.error) {
         return res.status(200).json({
-          data: racingData,
-          dataSource: `${dataSource} - Scraping Failed`,
-          fileDate: path.basename(targetFile, '.json'),
-          error: racingData.error
+          data: result.data,
+          dataSource: `${result.dataSource} - Scraping Failed`,
+          fileDate: result.fileDate,
+          error: result.data.error
         });
       }
       
       res.json({
-        data: racingData,
-        dataSource: dataSource,
-        fileDate: path.basename(targetFile, '.json')
+        data: result.data,
+        dataSource: result.dataSource,
+        fileDate: result.fileDate
       });
       
     } catch (error) {
@@ -114,6 +87,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: "Error triggering manual fetch" 
+      });
+    }
+  });
+
+  // Import file-based racing data to database (for deployment preparation)
+  app.post("/api/racing-data/import", async (req, res) => {
+    try {
+      await RacingDataService.importFileDataToDatabase();
+      res.json({ 
+        success: true, 
+        message: "File-based racing data imported to database successfully" 
+      });
+    } catch (error) {
+      console.error("Import error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to import racing data",
+        error: error.message 
       });
     }
   });
