@@ -251,6 +251,8 @@ export default function BetRecord() {
         return <Badge className="bg-placed-orange text-white">Placed</Badge>;
       case "pending":
         return <Badge variant="outline">Pending</Badge>;
+      case "void":
+        return <Badge className="bg-gray-500 text-white">Void</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -261,6 +263,9 @@ export default function BetRecord() {
       return bet.payout ? bet.payout - bet.stake : 0;
     } else if (bet.status === "lost") {
       return -bet.stake;
+    } else if (bet.status === "void") {
+      // Void bets return stake, so profit/loss = 0
+      return 0;
     }
     return 0;
   };
@@ -271,6 +276,9 @@ export default function BetRecord() {
     const totalReturns = filteredBets.reduce((sum, bet) => {
       if (bet.status === "won" || bet.status === "placed") {
         return sum + (bet.payout || 0);
+      } else if (bet.status === "void") {
+        // Void bets return the stake
+        return sum + bet.stake;
       }
       return sum;
     }, 0);
