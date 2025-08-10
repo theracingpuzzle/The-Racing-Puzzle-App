@@ -528,10 +528,12 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         };
 
         const handleRaceSelect = (race) => {
+        setCurrentRunnerIndex(0);
         setSelectedRace(race);
         setCurrentView("runners");
-        // Note: Shortlist persists across races as per user requirement
+        // Reset view states consistently when switching races
         setShowShortlistOnly(false);
+        setCardMode("selection");
         };
 
         const handleRaceTimeSelect = (meeting, race) => {
@@ -540,14 +542,19 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         setCurrentView("runners");
         setCurrentRunnerIndex(0);
         setViewMode("table");
-        // Note: Shortlist persists across races as per user requirement
+        // Reset view states consistently when switching races
         setShowShortlistOnly(false);
+        setCardMode("selection");
         };
 
         const handleBack = () => {
         if (currentView === "runners") {
         setCurrentView("races");
         setSelectedRace(null);
+        // Reset runner view states
+        setShowShortlistOnly(false);
+        setCardMode("selection");
+        setCurrentRunnerIndex(0);
         } else if (currentView === "races") {
         setCurrentView("meetings");
         setSelectedMeeting(null);

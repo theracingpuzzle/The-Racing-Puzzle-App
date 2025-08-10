@@ -58,8 +58,8 @@ export function useShortlist() {
     };
     
     setShortlist(prev => {
-      // Check if item already exists
-      const exists = prev.some(existing => existing.id === item.id);
+      // Check if item already exists for this specific race
+      const exists = prev.some(existing => existing.id === item.id && existing.raceId === item.raceId);
       if (exists) {
         return prev; // Don't add duplicates
       }
