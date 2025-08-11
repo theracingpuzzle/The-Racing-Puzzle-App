@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
+// Link removed - no longer needed
 
 // Country configuration with flags
 const countries = [
@@ -856,16 +856,6 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
             {currentView !== "runners" && (
               
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                {/* View Toggle Button */}
-                {currentView === "meetings" && (
-                  <Link href="/schedule">
-                    <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1">
-                      <Calendar className="h-4 w-4" />
-                      <span className="hidden sm:inline">Schedule</span>
-                    </button>
-                  </Link>
-                )}
-                
                 {selections.length > 0 && (
                   <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
                     <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
