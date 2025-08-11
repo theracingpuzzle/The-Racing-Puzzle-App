@@ -7,10 +7,10 @@ export function BottomNav() {
 
   const navItems = [
     { path: "/", icon: BookOpen, label: "Racing", color: "text-blue-400" },
+    { path: "/schedule", icon: Calendar, label: "Schedule", color: "text-indigo-400" },
     { path: "/tracker", icon: Binoculars, label: "Tracker", color: "text-green-400" },
     { path: "/stats", icon: BarChart3, label: "Stats", color: "text-purple-400" },
-    { path: "/leagues", icon: Trophy, label: "Leagues", color: "text-amber-400" },
-    { path: "/bet-record", icon: Calendar, label: "Record", color: "text-orange-400" },
+    { path: "/bet-record", icon: Trophy, label: "Record", color: "text-orange-400" },
   ];
 
   return (
