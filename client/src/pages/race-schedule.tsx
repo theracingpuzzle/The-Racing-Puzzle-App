@@ -27,11 +27,7 @@ function parseTimeToMinutes(timeStr: string): number {
 }
 
 function formatRaceTime(timeStr: string): string {
-  const [hours, minutes] = timeStr.split(':');
-  const hour24 = parseInt(hours);
-  const hour12 = hour24 > 12 ? hour24 - 12 : hour24;
-  const ampm = hour24 >= 12 ? 'PM' : 'AM';
-  return `${hour12}:${minutes} ${ampm}`;
+  return timeStr; // Return time as-is (24-hour format)
 }
 
 function getTimeStatus(raceTime: string): { status: 'upcoming' | 'soon' | 'live' | 'finished', minutesUntil: number } {
@@ -185,7 +181,7 @@ export default function RaceSchedulePage() {
             const { status, minutesUntil } = getTimeStatus(race.time);
             
             return (
-              <Link key={race.raceId} href={`/racing?course=${race.courseId}&time=${race.time}`}>
+              <Link key={race.raceId} href={`/racing?view=runners&course=${race.course}&time=${race.time}`}>
                 <Card className="hover:shadow-md transition-shadow cursor-pointer">
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between mb-3">
