@@ -1066,7 +1066,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                         <div className="flex items-center justify-between">
                                           <div className="flex items-center space-x-3 flex-1">
                                             {/* Race Time - Smaller on mobile */}
-                                            <div className="text-lg sm:text-xl font-bold text-slate-900 flex-shrink-0 min-w-[50px] sm:min-w-[70px]">
+                                            <div className="text-base sm:text-xl font-bold text-slate-900 flex-shrink-0 w-[45px] sm:min-w-[70px]">
                                               {race.time}
                                             </div>
                                             
@@ -1080,8 +1080,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                               
                                               <div className="flex-1 min-w-0">
                                                 <div className="flex items-center space-x-1 sm:space-x-2 mb-1">
-                                                  <h3 className="font-semibold text-slate-900 truncate text-sm sm:text-base">
-                                                    {race.courseName}
+                                                  <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
+                                                    <span className="block truncate max-w-[120px] sm:max-w-none">
+                                                      {race.courseName}
+                                                    </span>
                                                   </h3>
                                                   {race.featured && (
                                                     <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded font-medium hidden sm:inline">
@@ -1095,8 +1097,10 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                   )}
                                                 </div>
                                                 
-                                                <h4 className="text-xs sm:text-sm text-slate-600 truncate mb-1">
-                                                  {race.name}
+                                                <h4 className="text-xs sm:text-sm text-slate-600 mb-1 leading-tight">
+                                                  <span className="block truncate max-w-[180px] sm:max-w-none">
+                                                    {race.name}
+                                                  </span>
                                                 </h4>
                                                 
                                                 <div className="flex items-center flex-wrap gap-1 sm:gap-2 text-xs">
