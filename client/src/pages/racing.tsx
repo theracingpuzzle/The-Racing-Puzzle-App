@@ -934,25 +934,25 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
               <div className="flex bg-slate-100 rounded-lg p-1">
                 <button
                   onClick={() => setDisplayMode("location")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-2 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                     displayMode === "location"
                       ? "bg-white text-slate-900 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <Flag className="h-4 w-4 inline mr-1" />
-                  Location
+                  <Flag className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1" />
+                  <span className="hidden sm:inline">Location</span>
                 </button>
                 <button
                   onClick={() => setDisplayMode("time")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-2 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                     displayMode === "time"
                       ? "bg-white text-slate-900 shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <Clock className="h-4 w-4 inline mr-1" />
-                  Time
+                  <Clock className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1" />
+                  <span className="hidden sm:inline">Time</span>
                 </button>
               </div>
               
@@ -1037,7 +1037,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
                             {/* Time-Ordered Races View */}
                             {currentView === "meetings" && displayMode === "time" && (
-                              <div className="px-4 space-y-3">
+                              <div className="px-3 sm:px-4 space-y-2 sm:space-y-3">
                                 {filteredTimeOrderedRaces.length > 0 ? (
                                   filteredTimeOrderedRaces.map((race, index) => {
                                     const raceShortlistCount = getShortlistCountForRace(race.id?.toString() || "");
@@ -1061,57 +1061,57 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                             setCardMode("selection");
                                           }
                                         }}
-                                        className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+                                        className="bg-white rounded-lg border border-slate-200 p-3 sm:p-4 hover:shadow-md transition-shadow cursor-pointer"
                                       >
                                         <div className="flex items-center justify-between">
-                                          <div className="flex items-center space-x-4 flex-1">
-                                            {/* Race Time */}
-                                            <div className="text-2xl font-bold text-slate-900 flex-shrink-0 min-w-[80px]">
+                                          <div className="flex items-center space-x-3 flex-1">
+                                            {/* Race Time - Smaller on mobile */}
+                                            <div className="text-lg sm:text-xl font-bold text-slate-900 flex-shrink-0 min-w-[50px] sm:min-w-[70px]">
                                               {race.time}
                                             </div>
                                             
                                             {/* Country Flag and Course */}
-                                            <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                              <div className="w-8 h-6 bg-slate-100 rounded flex items-center justify-center flex-shrink-0">
-                                                <span className="text-lg">
+                                            <div className="flex items-center space-x-2 sm:space-x-3 flex-1 min-w-0">
+                                              <div className="w-6 h-4 sm:w-8 sm:h-6 bg-slate-100 rounded flex items-center justify-center flex-shrink-0">
+                                                <span className="text-sm sm:text-lg">
                                                   {country?.flag || "🏁"}
                                                 </span>
                                               </div>
                                               
                                               <div className="flex-1 min-w-0">
-                                                <div className="flex items-center space-x-2 mb-1">
-                                                  <h3 className="font-semibold text-slate-900 truncate">
+                                                <div className="flex items-center space-x-1 sm:space-x-2 mb-1">
+                                                  <h3 className="font-semibold text-slate-900 truncate text-sm sm:text-base">
                                                     {race.courseName}
                                                   </h3>
                                                   {race.featured && (
-                                                    <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded font-medium">
+                                                    <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded font-medium hidden sm:inline">
                                                       Featured
                                                     </span>
                                                   )}
                                                   {raceShortlistCount > 0 && (
-                                                    <span className="bg-pink-100 text-pink-700 text-xs px-2 py-0.5 rounded font-medium">
-                                                      {raceShortlistCount} shortlisted
+                                                    <span className="bg-pink-100 text-pink-700 text-xs px-1.5 py-0.5 rounded font-medium">
+                                                      {raceShortlistCount}
                                                     </span>
                                                   )}
                                                 </div>
                                                 
-                                                <h4 className="text-sm text-slate-600 truncate mb-1">
+                                                <h4 className="text-xs sm:text-sm text-slate-600 truncate mb-1">
                                                   {race.name}
                                                 </h4>
                                                 
-                                                <div className="flex items-center flex-wrap gap-2 text-xs">
+                                                <div className="flex items-center flex-wrap gap-1 sm:gap-2 text-xs">
                                                   {race.distance && (
-                                                    <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                                                    <span className="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs">
                                                       {race.distance}
                                                     </span>
                                                   )}
                                                   {race.raceClass && (
-                                                    <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+                                                    <span className="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded text-xs">
                                                       {race.raceClass}
                                                     </span>
                                                   )}
-                                                  <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
-                                                    {race.runners} runners
+                                                  <span className="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-xs">
+                                                    {race.runners}R
                                                   </span>
                                                 </div>
                                               </div>
