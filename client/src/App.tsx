@@ -9,7 +9,6 @@ import { GlobalShortlistIndicator } from "@/components/global-shortlist-indicato
 // import { useAuth } from "@/lib/auth"; // Temporarily disabled for direct access
 import SupportAgent from "@/components/support-agent"; // ADD THIS IMPORT
 import Racing from "@/pages/racing";
-import RaceSchedule from "@/pages/race-schedule";
 import Tracker from "@/pages/tracker";
 import Stats from "@/pages/stats";
 import Leagues from "@/pages/leagues";
@@ -30,7 +29,6 @@ function Router() {
       <Switch>
         <Route path="/" component={Racing} />
         <Route path="/racing" component={Racing} />
-        <Route path="/schedule" component={RaceSchedule} />
         <Route path="/tracker" component={Tracker} />
         <Route path="/stats" component={Stats} />
         <Route path="/leagues" component={Leagues} />

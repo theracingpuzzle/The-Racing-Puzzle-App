@@ -22,12 +22,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
-  RefreshCw,
-  Calendar
+  RefreshCw
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
-// Link removed - no longer needed
 
 // Country configuration with flags
 const countries = [
