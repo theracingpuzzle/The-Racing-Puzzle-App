@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, MapPin, Users, Trophy, ChevronRight } from "lucide-react";
+import { Clock, MapPin, Users, Trophy, ChevronRight, Grid } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { Link } from "wouter";
 
@@ -127,12 +127,23 @@ export default function RaceSchedulePage() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 sticky top-0 z-10">
         <div className="px-4 py-4">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-gray-100">
-            Today's Racing Schedule
-          </h1>
-          <p className="text-slate-600 dark:text-gray-400 text-sm mt-1">
-            {allRaces.length} races • Ordered by time
-          </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-bold text-slate-900 dark:text-gray-100">
+                Today's Racing Schedule
+              </h1>
+              <p className="text-slate-600 dark:text-gray-400 text-sm mt-1">
+                {allRaces.length} races • Ordered by time
+              </p>
+            </div>
+            
+            <Link href="/racing">
+              <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1">
+                <Grid className="h-4 w-4" />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+            </Link>
+          </div>
         </div>
       </div>
 
