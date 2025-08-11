@@ -1,20 +1,16 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type TrackedHorseWithDetails } from "@shared/schema";
-import { Plus, Star, MessageSquare, Trash2, Target, ChevronDown, ChevronRight, Calendar, TrendingUp, Database, Filter } from "lucide-react";
+import { Star, MessageSquare, Trash2, Target, ChevronDown, ChevronRight, Calendar, TrendingUp, Database, Filter } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 // Distance preferences mapping
@@ -46,27 +42,19 @@ function getDistanceLabel(furlongs: number) {
   return closest;
 }
 
-const addHorseSchema = z.object({
-  name: z.string().min(1, "Horse name is required"),
-  trainer: z.string().optional(),
-  notes: z.string().optional(),
-});
+
 
 export default function TrackerPage() {
   const { toast } = useToast();
   
   // State management
   const [expandedHorses, setExpandedHorses] = useState<Set<number>>(new Set());
-  const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
+
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
   const [distanceSliders, setDistanceSliders] = useState<Record<number, number>>({});
   const [quickCommentHorse, setQuickCommentHorse] = useState<number | null>(null);
 
-  // Form setup
-  const form = useForm<z.infer<typeof addHorseSchema>>({
-    resolver: zodResolver(addHorseSchema),
-    defaultValues: { name: "", trainer: "", notes: "" },
-  });
+
 
   // Data fetching
   const { data: trackedHorses = [], isLoading } = useQuery<TrackedHorseWithDetails[]>({
@@ -76,42 +64,6 @@ export default function TrackerPage() {
 
 
   // Mutations
-  const addHorseMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof addHorseSchema>) => {
-      const horseRes = await apiRequest("POST", "/api/horses", { 
-        name: data.name, 
-        age: 4, 
-        form: "", 
-        weight: "9-0" 
-      });
-      const horse = await horseRes.json();
-
-      const trackedRes = await apiRequest("POST", "/api/tracked-horses", { 
-        userId: 1, 
-        horseId: horse.id,
-        trainerName: data.trainer || ""
-      });
-      const trackedHorse = await trackedRes.json();
-
-      if (data.notes) {
-        await apiRequest("POST", "/api/horse-notes", {
-          trackedHorseId: trackedHorse.id,
-          note: data.notes,
-        });
-      }
-
-      return { horse, trackedHorse };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
-      form.reset();
-      setIsAddHorseOpen(false);
-      toast({ title: "Horse added", description: "Horse has been added to your tracker." });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to add horse.", variant: "destructive" });
-    }
-  });
 
   const addNoteMutation = useMutation({
     mutationFn: async ({ trackedHorseId, note }: { trackedHorseId: number; note: string }) => {
@@ -208,73 +160,10 @@ export default function TrackerPage() {
               </p>
             </div>
             
-            <div className="flex items-center justify-between sm:justify-end space-x-2 sm:space-x-3">
+            <div className="flex items-center justify-end">
               <Badge variant="outline" className="text-slate-600 border-slate-300 text-xs sm:text-sm">
                 {trackedHorses.length} Horse{trackedHorses.length !== 1 ? 's' : ''}
               </Badge>
-              
-              <Dialog open={isAddHorseOpen} onOpenChange={setIsAddHorseOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-orange-500 hover:bg-orange-600 text-white flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm px-3 sm:px-4">
-                    <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
-                    <span className="hidden sm:inline">Add Horse</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Track New Horse</DialogTitle>
-                  </DialogHeader>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit((data) => addHorseMutation.mutate(data))} className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Horse Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter horse name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="trainer"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Trainer (Optional)</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter trainer name" {...field} />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="notes"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Initial Notes (Optional)</FormLabel>
-                            <FormControl>
-                              <Textarea placeholder="Any initial observations..." rows={3} {...field} />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <div className="flex justify-end space-x-2">
-                        <Button type="button" variant="outline" onClick={() => setIsAddHorseOpen(false)}>
-                          Cancel
-                        </Button>
-                        <Button type="submit" disabled={addHorseMutation.isPending}>
-                          {addHorseMutation.isPending ? "Adding..." : "Add Horse"}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </DialogContent>
-              </Dialog>
             </div>
           </div>
         </div>
