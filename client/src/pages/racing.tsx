@@ -154,7 +154,9 @@ const transformRacingDataToMeetings = (racingData) => {
           raceClass: raceData.race_class,
           going: raceData.going,
           distance: raceData.distance,
-          prize: raceData.prize
+          prize: raceData.prize,
+          courseName: courseName,
+          country: region
         });
         courseEntry.totalRaces++;
 
@@ -166,6 +168,36 @@ const transformRacingDataToMeetings = (racingData) => {
   });
 
   return Array.from(courseMap.values()).filter(course => course.races.length > 0);
+};
+
+const transformRacingDataToTimeOrderedRaces = (racingData) => {
+  if (!racingData) return [];
+
+  const allRaces = [];
+
+  Object.entries(racingData).forEach(([region, regionData]) => {
+    Object.entries(regionData).forEach(([courseName, courseData]) => {
+      Object.entries(courseData).forEach(([time, raceData]) => {
+        allRaces.push({
+          id: raceData.race_id,
+          time: raceData.off_time,
+          name: raceData.race_name,
+          runners: raceData.field_size || raceData.runners?.length || 0,
+          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern,
+          surface: raceData.surface,
+          type: raceData.type,
+          raceClass: raceData.race_class,
+          going: raceData.going,
+          distance: raceData.distance,
+          prize: raceData.prize,
+          courseName: courseName,
+          country: region
+        });
+      });
+    });
+  });
+
+  return allRaces.sort((a, b) => a.time.localeCompare(b.time));
 };
 
 const transformRacingDataToRunners = (racingData) => {
@@ -414,6 +446,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         } = useShortlist();
         const [showManualBetModal, setShowManualBetModal] = useState(false);
         const [viewMode, setViewMode] = useState("table");
+        const [displayMode, setDisplayMode] = useState("location"); // "location" or "time"
         const [showShortlistOnly, setShowShortlistOnly] = useState(false);
         const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
         const [expandedComments, setExpandedComments] = useState(new Set());
@@ -514,9 +547,14 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         }, []);
 
         const allMeetings = racingData ? transformRacingDataToMeetings(racingData) : mockMeetings;
+        const timeOrderedRaces = racingData ? transformRacingDataToTimeOrderedRaces(racingData) : [];
         const meetings = selectedCountry === "ALL" 
         ? allMeetings 
         : allMeetings.filter(meeting => meeting.country === selectedCountry);
+
+        const filteredTimeOrderedRaces = selectedCountry === "ALL"
+        ? timeOrderedRaces
+        : timeOrderedRaces.filter(race => race.country === selectedCountry);
 
         const runnersData = racingData ? transformRacingDataToRunners(racingData) : mockRunners;
 
@@ -884,26 +922,56 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
 
 
-        {/* Country Filter */}
+        {/* Country Filter and View Toggle */}
         {currentView === "meetings" && (
         <div className="px-4 pt-4 pb-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">Race Meetings</h2>
-            <CountryFilter 
-              selectedCountry={selectedCountry} 
-              onCountryChange={handleCountryChange} 
-            />
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-slate-900">
+              {displayMode === "location" ? "Race Meetings" : "All Races by Time"}
+            </h2>
+            <div className="flex items-center space-x-3">
+              {/* View Mode Toggle */}
+              <div className="flex bg-slate-100 rounded-lg p-1">
+                <button
+                  onClick={() => setDisplayMode("location")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    displayMode === "location"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Flag className="h-4 w-4 inline mr-1" />
+                  Location
+                </button>
+                <button
+                  onClick={() => setDisplayMode("time")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    displayMode === "time"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Clock className="h-4 w-4 inline mr-1" />
+                  Time
+                </button>
+              </div>
+              
+              <CountryFilter 
+                selectedCountry={selectedCountry} 
+                onCountryChange={handleCountryChange} 
+              />
+            </div>
           </div>
           {selectedCountry !== "ALL" && (
             <div className="mt-2 text-sm text-slate-600">
-              Showing {meetings.length} meeting{meetings.length !== 1 ? 's' : ''} from {countries.find(c => c.code === selectedCountry)?.name}
+              Showing {displayMode === "location" ? meetings.length : filteredTimeOrderedRaces.length} {displayMode === "location" ? `meeting${meetings.length !== 1 ? 's' : ''}` : 'races'} from {countries.find(c => c.code === selectedCountry)?.name}
             </div>
           )}
         </div>
         )}
 
-        {/* Meetings View */}
-        {currentView === "meetings" && (
+        {/* Meetings View - Location Mode */}
+        {currentView === "meetings" && displayMode === "location" && (
         <div className="px-4 space-y-4">
           {meetings.length > 0 ? (
             meetings.map((meeting) => (
@@ -952,6 +1020,122 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                       {selectedCountry === "ALL" 
                                         ? "No race meetings available today" 
                                         : `No meetings found for ${countries.find(c => c.code === selectedCountry)?.name}`
+                                      }
+                                    </p>
+                                    {selectedCountry !== "ALL" && (
+                                      <button 
+                                        onClick={() => setSelectedCountry("ALL")} 
+                                        className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium"
+                                      >
+                                        Show all countries
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Time-Ordered Races View */}
+                            {currentView === "meetings" && displayMode === "time" && (
+                              <div className="px-4 space-y-3">
+                                {filteredTimeOrderedRaces.length > 0 ? (
+                                  filteredTimeOrderedRaces.map((race, index) => {
+                                    const raceShortlistCount = getShortlistCountForRace(race.id?.toString() || "");
+                                    const country = countries.find(c => c.code === race.country);
+                                    
+                                    return (
+                                      <div 
+                                        key={race.id} 
+                                        onClick={() => {
+                                          // Find the meeting containing this race
+                                          const meeting = meetings.find(m => 
+                                            m.races.some(r => r.id === race.id)
+                                          );
+                                          if (meeting) {
+                                            setSelectedMeeting(meeting);
+                                            setSelectedRace(race);
+                                            setCurrentView("runners");
+                                            setCurrentRunnerIndex(0);
+                                            setViewMode("table");
+                                            setShowShortlistOnly(false);
+                                            setCardMode("selection");
+                                          }
+                                        }}
+                                        className="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center space-x-4 flex-1">
+                                            {/* Race Time */}
+                                            <div className="text-2xl font-bold text-slate-900 flex-shrink-0 min-w-[80px]">
+                                              {race.time}
+                                            </div>
+                                            
+                                            {/* Country Flag and Course */}
+                                            <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                              <div className="w-8 h-6 bg-slate-100 rounded flex items-center justify-center flex-shrink-0">
+                                                <span className="text-lg">
+                                                  {country?.flag || "🏁"}
+                                                </span>
+                                              </div>
+                                              
+                                              <div className="flex-1 min-w-0">
+                                                <div className="flex items-center space-x-2 mb-1">
+                                                  <h3 className="font-semibold text-slate-900 truncate">
+                                                    {race.courseName}
+                                                  </h3>
+                                                  {race.featured && (
+                                                    <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded font-medium">
+                                                      Featured
+                                                    </span>
+                                                  )}
+                                                  {raceShortlistCount > 0 && (
+                                                    <span className="bg-pink-100 text-pink-700 text-xs px-2 py-0.5 rounded font-medium">
+                                                      {raceShortlistCount} shortlisted
+                                                    </span>
+                                                  )}
+                                                </div>
+                                                
+                                                <h4 className="text-sm text-slate-600 truncate mb-1">
+                                                  {race.name}
+                                                </h4>
+                                                
+                                                <div className="flex items-center flex-wrap gap-2 text-xs">
+                                                  {race.distance && (
+                                                    <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                                                      {race.distance}
+                                                    </span>
+                                                  )}
+                                                  {race.raceClass && (
+                                                    <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+                                                      {race.raceClass}
+                                                    </span>
+                                                  )}
+                                                  <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                                                    {race.runners} runners
+                                                  </span>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                          
+                                          {/* Shortlist indicator */}
+                                          {raceShortlistCount > 0 && (
+                                            <div className="w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-bold border-2 border-white flex-shrink-0 ml-3">
+                                              {raceShortlistCount}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })
+                                ) : (
+                                  <div className="text-center py-8">
+                                    <div className="text-4xl mb-4">⏰</div>
+                                    <p className="text-slate-500 text-lg font-medium">No races found</p>
+                                    <p className="text-slate-400 text-sm mt-1">
+                                      {selectedCountry === "ALL" 
+                                        ? "No races available today" 
+                                        : `No races found for ${countries.find(c => c.code === selectedCountry)?.name}`
                                       }
                                     </p>
                                     {selectedCountry !== "ALL" && (
