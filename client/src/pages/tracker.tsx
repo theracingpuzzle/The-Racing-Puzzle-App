@@ -29,11 +29,7 @@ const DISTANCE_RANGES = [
   { value: 28, label: "3m+", description: "Ultra Distance" }
 ];
 
-const QUICK_COMMENTS = [
-  "Promising debut", "Strong last run", "Improving form", "Good value",
-  "Watch for next run", "Trainer in form", "Needs softer ground", 
-  "Better over further", "Suited by cut in trip", "Well handicapped"
-];
+
 
 function getDistanceLabel(furlongs: number) {
   const closest = DISTANCE_RANGES.reduce((prev, curr) => 
@@ -52,7 +48,7 @@ export default function TrackerPage() {
 
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
   const [distanceSliders, setDistanceSliders] = useState<Record<number, number>>({});
-  const [quickCommentHorse, setQuickCommentHorse] = useState<number | null>(null);
+
 
 
 
@@ -118,12 +114,7 @@ export default function TrackerPage() {
     updateDistanceMutation.mutate({ id: horseId, distance });
   };
 
-  const handleQuickComment = (comment: string) => {
-    if (quickCommentHorse) {
-      addNoteMutation.mutate({ trackedHorseId: quickCommentHorse, note: comment });
-      setQuickCommentHorse(null);
-    }
-  };
+
 
   if (isLoading) {
     return (
@@ -182,15 +173,8 @@ export default function TrackerPage() {
                 No Horses Tracked
               </h3>
               <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
-                Start tracking horses you're interested in to monitor their performance and get insights.
+                Start tracking horses by clicking the star icon on horses in the race cards.
               </p>
-              <Button 
-                onClick={() => setIsAddHorseOpen(true)}
-                className="bg-orange-500 hover:bg-orange-600 text-white"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Track Your First Horse
-              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -340,26 +324,7 @@ export default function TrackerPage() {
         )}
       </div>
 
-      {/* Quick Comments Modal */}
-      <Dialog open={quickCommentHorse !== null} onOpenChange={() => setQuickCommentHorse(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Quick Comments</DialogTitle>
-          </DialogHeader>
-          <div className="grid grid-cols-1 gap-2">
-            {QUICK_COMMENTS.map((comment) => (
-              <Button
-                key={comment}
-                variant="outline"
-                onClick={() => handleQuickComment(comment)}
-                className="justify-start text-left h-auto py-2 px-3"
-              >
-                {comment}
-              </Button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+
     </div>
   );
 }
