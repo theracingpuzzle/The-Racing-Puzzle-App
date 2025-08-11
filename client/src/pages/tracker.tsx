@@ -5,12 +5,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type TrackedHorseWithDetails } from "@shared/schema";
-import { Star, MessageSquare, Trash2, Target, ChevronDown, ChevronRight, Calendar, TrendingUp, Database, Filter } from "lucide-react";
+import { Star, MessageSquare, Trash2, Target, ChevronDown, ChevronRight, Calendar, TrendingUp, Database, Filter, Plus } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 // Distance preferences mapping
@@ -49,7 +49,7 @@ export default function TrackerPage() {
   
   // State management
   const [expandedHorses, setExpandedHorses] = useState<Set<number>>(new Set());
-
+  const [isAddHorseOpen, setIsAddHorseOpen] = useState(false);
   const [newNotes, setNewNotes] = useState<Record<number, string>>({});
   const [distanceSliders, setDistanceSliders] = useState<Record<number, number>>({});
   const [quickCommentHorse, setQuickCommentHorse] = useState<number | null>(null);
@@ -182,15 +182,8 @@ export default function TrackerPage() {
                 No Horses Tracked
               </h3>
               <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
-                Start tracking horses you're interested in to monitor their performance and get insights.
+                Use the star button on race cards to add horses to your tracker. Track horses to monitor their performance and get insights.
               </p>
-              <Button 
-                onClick={() => setIsAddHorseOpen(true)}
-                className="bg-orange-500 hover:bg-orange-600 text-white"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Track Your First Horse
-              </Button>
             </CardContent>
           </Card>
         ) : (
