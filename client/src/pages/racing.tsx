@@ -1306,14 +1306,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                           </button>
                                         )}
                                         
-                                        {raceShortlist.length > 0 && (
-                                          <button
-                                            onClick={() => setShowShortlistPanel(true)}
-                                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 transition-all"
-                                          >
-                                            View Details
-                                          </button>
-                                        )}
+
                                       </div>
                                     </div>
                                   </div>
@@ -1527,6 +1520,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                           <SwipeableRunnerCard 
                                             runner={currentRunner}
                                             mode={cardMode}
+                                            showAnalysis={showAllAnalysis}
                                             onSwipeLeft={() => {
                                               if (cardMode === "shortlist") {
                                                 // Remove from shortlist

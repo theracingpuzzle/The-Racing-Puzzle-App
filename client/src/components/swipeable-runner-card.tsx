@@ -32,7 +32,8 @@ interface SwipeableRunnerCardProps {
   };
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
-  mode?: string; // ADD THIS LINE
+  mode?: string;
+  showAnalysis?: boolean;
   className?: string;
 }
 
@@ -40,7 +41,8 @@ export function SwipeableRunnerCard({
   runner,
   onSwipeLeft,
   onSwipeRight,
-  mode = "selection", // ADD THIS LINE
+  mode = "selection",
+  showAnalysis = false,
   className,
 }: SwipeableRunnerCardProps) {
   const x = useMotionValue(0);
@@ -252,8 +254,8 @@ export function SwipeableRunnerCard({
             </div>
           )}
 
-          {/* Analysis Section - Show full analysis in both modes */}
-          {(runner.comment || runner.spotlight || runner.fullData?.quotes) && (
+          {/* Analysis Section - Show only when analysis toggle is enabled */}
+          {showAnalysis && (runner.comment || runner.spotlight || runner.fullData?.quotes) && (
             <div className="mb-4">
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-slate-700 leading-relaxed shadow-sm max-h-64 overflow-y-auto">
                 <div className="flex items-center mb-3">
