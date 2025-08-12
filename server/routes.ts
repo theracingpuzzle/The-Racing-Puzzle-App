@@ -481,6 +481,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const noteData = insertHorseNoteSchema.parse(req.body);
       const note = await storage.createHorseNote(noteData);
+      
+      // Update the tracked horse's updatedAt timestamp
+      await storage.updateTrackedHorse(noteData.trackedHorseId, {
+        updatedAt: new Date()
+      });
+      
       res.json(note);
     } catch (error) {
       if (error instanceof ZodError) {
