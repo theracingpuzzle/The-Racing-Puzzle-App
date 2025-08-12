@@ -233,10 +233,10 @@ export default function TrackerPage() {
                           )}
                           <div className="flex items-center space-x-1">
                             <span className="font-medium">Added:</span>
-                            <span>{trackedHorse.createdAt ? formatDate(trackedHorse.createdAt) : 'Recently'}</span>
+                            <span>{formatDate(trackedHorse.createdAt)}</span>
                           </div>
                           {trackedHorse.updatedAt && trackedHorse.createdAt && 
-                           new Date(trackedHorse.updatedAt).getTime() !== new Date(trackedHorse.createdAt).getTime() && (
+                           formatDate(trackedHorse.updatedAt) !== formatDate(trackedHorse.createdAt) && (
                             <div className="flex items-center space-x-1">
                               <span className="font-medium">Updated:</span>
                               <span>{formatDate(trackedHorse.updatedAt)}</span>
@@ -319,7 +319,7 @@ export default function TrackerPage() {
                               <div key={note.id} className="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
                                 <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{note.note}</p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                  {note.createdAt ? formatDate(note.createdAt) : 'Recently'}
+                                  {formatDate(note.createdAt)}
                                 </p>
                               </div>
                             ))}

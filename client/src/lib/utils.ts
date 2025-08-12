@@ -23,12 +23,20 @@ export function formatTime(date: Date): string {
   }).format(date);
 }
 
-export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(date);
+export function formatDate(date: Date | string): string {
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(dateObj.getTime())) {
+      return 'Recently';
+    }
+    return new Intl.DateTimeFormat('en-GB', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(dateObj);
+  } catch (error) {
+    return 'Recently';
+  }
 }
 
 export function getTimeUntilRace(raceTime: Date): string {
