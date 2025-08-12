@@ -22,7 +22,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
-  RefreshCw
+  RefreshCw,
+  BookOpen
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -447,6 +448,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
         const [showManualBetModal, setShowManualBetModal] = useState(false);
         const [viewMode, setViewMode] = useState("table");
         const [displayMode, setDisplayMode] = useState("location"); // "location" or "time"
+        const [showAllAnalysis, setShowAllAnalysis] = useState(false);
         const [showShortlistOnly, setShowShortlistOnly] = useState(false);
         const [currentRunnerIndex, setCurrentRunnerIndex] = useState(0);
         const [expandedComments, setExpandedComments] = useState(new Set());
@@ -1267,6 +1269,19 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                       </div>
 
                                       <div className="flex items-center space-x-2">
+                                        {/* Analysis Toggle */}
+                                        <button
+                                          onClick={() => setShowAllAnalysis(!showAllAnalysis)}
+                                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                            showAllAnalysis
+                                              ? "bg-yellow-100 text-yellow-700 border border-yellow-200"
+                                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                          }`}
+                                        >
+                                          <BookOpen className="h-3 w-3 mr-1 inline" />
+                                          {showAllAnalysis ? "Hide Analysis" : "Show Analysis"}
+                                        </button>
+
                                         {raceShortlist.length > 0 && (
                                           <button
                                             onClick={() => {
@@ -1400,16 +1415,12 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                     </div>
                                                     {(runner.comment || runner.spotlight || runner.fullData?.quotes) && (
                                                       <div className="mt-2">
-                                                        <button
-                                                          onClick={() => toggleCommentExpansion(runner.id)}
-                                                          className="flex items-center justify-between w-full px-3 py-2 bg-yellow-100 hover:bg-yellow-200 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800 transition-colors touch-manipulation"
-                                                        >
+                                                        <div className="flex items-center justify-between w-full px-3 py-2 bg-yellow-100 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800">
                                                           <div className="flex items-center space-x-2">
                                                             <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse flex-shrink-0"></div>
-                                                            <span>Analysis</span>
+                                                            <span>Analysis Available</span>
                                                           </div>
-                                                          <span className={`transform transition-transform text-yellow-600 flex-shrink-0 ${expandedComments.has(runner.id) ? "rotate-180" : ""}`}>▼</span>
-                                                        </button>
+                                                        </div>
                                                       </div>
                                                     )}
                                                   </div>
@@ -1438,8 +1449,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                             </div>
                                           </div>
                                           
-                                          {/* Analysis Section - Expands below the runner card */}
-                                          {expandedComments.has(runner.id) && (runner.comment || runner.spotlight || runner.fullData?.quotes) && (
+                                          {/* Analysis Section - Shows when global toggle is enabled */}
+                                          {showAllAnalysis && (runner.comment || runner.spotlight || runner.fullData?.quotes) && (
                                             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-slate-700 leading-relaxed shadow-sm max-h-96 sm:max-h-none overflow-y-auto">
                                               <div className="flex items-center mb-3">
                                                 <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2 flex-shrink-0"></div>
