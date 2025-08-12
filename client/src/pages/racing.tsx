@@ -1413,16 +1413,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                         )}
                                                       </div>
                                                     </div>
-                                                    {(runner.comment || runner.spotlight || runner.fullData?.quotes) && (
-                                                      <div className="mt-2">
-                                                        <div className="flex items-center justify-between w-full px-3 py-2 bg-yellow-100 border border-yellow-300 rounded-lg text-xs font-medium text-yellow-800">
-                                                          <div className="flex items-center space-x-2">
-                                                            <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse flex-shrink-0"></div>
-                                                            <span>Analysis Available</span>
-                                                          </div>
-                                                        </div>
-                                                      </div>
-                                                    )}
+
                                                   </div>
                                                 </div>
 
