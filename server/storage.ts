@@ -427,10 +427,12 @@ export class MemStorage implements IStorage {
 
   async createTrackedHorse(insertTrackedHorse: InsertTrackedHorse): Promise<TrackedHorse> {
     const id = this.currentId++;
+    const now = new Date();
     const trackedHorse: TrackedHorse = { 
       ...insertTrackedHorse, 
       id, 
-      createdAt: new Date(),
+      createdAt: now,
+      updatedAt: now,
       trainerName: insertTrackedHorse.trainerName || null,
       notes: insertTrackedHorse.notes || null,
       optimalDistance: insertTrackedHorse.optimalDistance || null

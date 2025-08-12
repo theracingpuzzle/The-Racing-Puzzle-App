@@ -439,7 +439,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { optimalDistance } = req.body;
       
       const updated = await storage.updateTrackedHorse(id, { 
-        optimalDistance: optimalDistance 
+        optimalDistance: optimalDistance,
+        updatedAt: new Date()
       });
       res.json(updated);
     } catch (error) {
@@ -456,6 +457,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to remove tracked horse" });
+    }
+  });
+
+  // Update tracked horse notes
+  app.put("/api/tracked-horses/:id/notes", async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { notes } = req.body;
+      
+      const updated = await storage.updateTrackedHorse(id, { 
+        notes: notes,
+        updatedAt: new Date()
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update tracked horse notes" });
     }
   });
 

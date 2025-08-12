@@ -78,6 +78,16 @@ export default function TrackerPage() {
     },
   });
 
+  const updateNotesMutation = useMutation({
+    mutationFn: async ({ id, notes }: { id: number; notes: string }) => {
+      return apiRequest("PUT", `/api/tracked-horses/${id}/notes`, { notes });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tracked-horses"] });
+      toast({ title: "Notes updated", description: "Horse notes have been updated." });
+    },
+  });
+
   const updateDistanceMutation = useMutation({
     mutationFn: async ({ id, distance }: { id: number; distance: number }) => {
       return apiRequest("PUT", `/api/tracked-horses/${id}/distance`, { optimalDistance: distance });
@@ -223,8 +233,15 @@ export default function TrackerPage() {
                           )}
                           <div className="flex items-center space-x-1">
                             <span className="font-medium">Added:</span>
-                            <span>Recently</span>
+                            <span>{trackedHorse.createdAt ? formatDate(trackedHorse.createdAt) : 'Recently'}</span>
                           </div>
+                          {trackedHorse.updatedAt && trackedHorse.createdAt && 
+                           new Date(trackedHorse.updatedAt).getTime() !== new Date(trackedHorse.createdAt).getTime() && (
+                            <div className="flex items-center space-x-1">
+                              <span className="font-medium">Updated:</span>
+                              <span>{formatDate(trackedHorse.updatedAt)}</span>
+                            </div>
+                          )}
                           <div className="flex items-center space-x-1">
                             <Target className="h-3 w-3" />
                             <span>Optimal: {distanceInfo.label} ({distanceInfo.description})</span>
@@ -302,7 +319,7 @@ export default function TrackerPage() {
                               <div key={note.id} className="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
                                 <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{note.note}</p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                  Recently
+                                  {note.createdAt ? formatDate(note.createdAt) : 'Recently'}
                                 </p>
                               </div>
                             ))}

@@ -70,6 +70,7 @@ export const trackedHorses = pgTable("tracked_horses", {
   notes: text("notes"),
   optimalDistance: integer("optimal_distance"), // in furlongs
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const horseNotes = pgTable("horse_notes", {
