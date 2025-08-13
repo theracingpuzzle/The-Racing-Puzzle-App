@@ -708,7 +708,6 @@ export default function BetRecord() {
                             )}
                           </h3>
                           <div className="flex items-center space-x-1">
-                            {getBetTypeBadge(bet.betType)}
                             {getBetStatusBadge(bet.status, bet.payout, bet.stake)}
                             {getFinishingPositionBadge(bet.statisticalOutcome)}
                           </div>
@@ -752,12 +751,41 @@ export default function BetRecord() {
                         <span className="ml-1 font-medium">{formatCurrency(bet.stake)}</span>
                       </div>
                       <div>
+                        <span className="text-gray-500 dark:text-gray-400">Bet Type:</span>
+                        <span className="ml-1 font-medium">
+                          {bet.betType === "each_way" ? "Each Way" : 
+                           bet.betType === "win" ? "Win" :
+                           bet.betType === "insure" ? "Insure" :
+                           bet.betType.charAt(0).toUpperCase() + bet.betType.slice(1)}
+                        </span>
+                      </div>
+                      <div>
                         <span className="text-gray-500 dark:text-gray-400">Odds:</span>
                         <span className="ml-1 font-medium">{bet.odds}</span>
                       </div>
                       <div>
                         <span className="text-gray-500 dark:text-gray-400">Ground:</span>
-                        <span className="ml-1 font-medium">{bet.ground || "Unknown"}</span>
+                        <span className="ml-1 font-medium">
+                          {(() => {
+                            if (!bet.ground) return "Unknown";
+                            // Extract the basic ground condition
+                            let ground = bet.ground;
+                            // Remove prefixes like "TURF:", "POLYTRACK:", etc.
+                            if (ground.includes(':')) {
+                              ground = ground.split(':')[1].trim();
+                            }
+                            // Take first part before comma or detailed description
+                            ground = ground.split(',')[0].trim();
+                            // Standardize common conditions
+                            if (ground.toLowerCase().includes('good')) return 'Good';
+                            if (ground.toLowerCase().includes('soft')) return 'Soft';
+                            if (ground.toLowerCase().includes('firm')) return 'Firm';
+                            if (ground.toLowerCase().includes('heavy')) return 'Heavy';
+                            if (ground.toLowerCase().includes('hard')) return 'Hard';
+                            // Return first word if unrecognized
+                            return ground.split(' ')[0] || "Unknown";
+                          })()}
+                        </span>
                       </div>
                       {bet.payout && (bet.status === "won" || bet.status === "placed") && (
                         <div>

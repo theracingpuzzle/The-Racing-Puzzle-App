@@ -14,6 +14,32 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Helper function to normalize ground conditions to basic forms
+function normalizeGroundCondition(groundString: string): string {
+  if (!groundString) return "Unknown";
+  
+  // Remove prefixes like "TURF:", "POLYTRACK:", etc.
+  let ground = groundString;
+  if (ground.includes(':')) {
+    ground = ground.split(':')[1].trim();
+  }
+  
+  // Take first part before comma or detailed description
+  ground = ground.split(',')[0].trim();
+  
+  // Standardize common conditions
+  const lowerGround = ground.toLowerCase();
+  if (lowerGround.includes('good')) return 'Good';
+  if (lowerGround.includes('soft')) return 'Soft';
+  if (lowerGround.includes('firm')) return 'Firm';
+  if (lowerGround.includes('heavy')) return 'Heavy';
+  if (lowerGround.includes('hard')) return 'Hard';
+  if (lowerGround.includes('yielding')) return 'Yielding';
+  
+  // Return first word if unrecognized
+  return ground.split(' ')[0] || "Unknown";
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize racing data service
   const racingDataService = new RacingDataService();
@@ -257,12 +283,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   if (going.includes("POLYTRACK:") || going.includes("TAPETA:")) {
                     going = going.split(":")[1].trim();
                   }
-                  groundCondition = going;
-                  console.log(`Extracted ground condition: ${groundCondition}`);
+                  // Normalize the ground condition
+                  groundCondition = normalizeGroundCondition(going);
+                  console.log(`Extracted and normalized ground condition: ${groundCondition}`);
                   break;
                 } else if (raceData?.ground) {
-                  groundCondition = raceData.ground;
-                  console.log(`Using ground field: ${groundCondition}`);
+                  groundCondition = normalizeGroundCondition(raceData.ground);
+                  console.log(`Using and normalized ground field: ${groundCondition}`);
                   break;
                 }
               }

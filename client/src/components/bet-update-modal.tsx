@@ -221,6 +221,16 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
             </div>
             
             <div className="space-y-2">
+              <Label htmlFor="betType">Bet Type</Label>
+              <div className="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-md text-sm font-medium">
+                {bet?.betType === "each_way" ? "Each Way" : 
+                 bet?.betType === "win" ? "Win" :
+                 bet?.betType === "insure" ? "Insure" :
+                 bet?.betType ? bet.betType.charAt(0).toUpperCase() + bet.betType.slice(1) : "Unknown"}
+              </div>
+            </div>
+            
+            <div className="space-y-2">
               <Label htmlFor="odds">Odds</Label>
               <Input
                 id="odds"
@@ -228,6 +238,27 @@ export function BetUpdateModal({ bet, isOpen, onClose }: BetUpdateModalProps) {
                 onChange={(e) => setOdds(e.target.value)}
                 placeholder="2/1 or 3.0"
               />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="ground">Ground</Label>
+              <div className="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-md text-sm font-medium">
+                {(() => {
+                  if (!bet?.ground) return "Unknown";
+                  // Apply same normalization logic as in the display
+                  let ground = bet.ground;
+                  if (ground.includes(':')) {
+                    ground = ground.split(':')[1].trim();
+                  }
+                  ground = ground.split(',')[0].trim();
+                  if (ground.toLowerCase().includes('good')) return 'Good';
+                  if (ground.toLowerCase().includes('soft')) return 'Soft';
+                  if (ground.toLowerCase().includes('firm')) return 'Firm';
+                  if (ground.toLowerCase().includes('heavy')) return 'Heavy';
+                  if (ground.toLowerCase().includes('hard')) return 'Hard';
+                  return ground.split(' ')[0] || "Unknown";
+                })()}
+              </div>
             </div>
           </div>
 
