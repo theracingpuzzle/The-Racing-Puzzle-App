@@ -140,19 +140,28 @@ const transformRacingDataToMeetings = (racingData) => {
 
       const courseEntry = courseMap.get(courseName);
       const sortedRaces = Object.entries(courseData).sort(([timeA, raceA], [timeB, raceB]) => {
-        return timeA.localeCompare(timeB);
+        // Safely handle undefined or null time values
+        const safeTimeA = timeA || "";
+        const safeTimeB = timeB || "";
+        return safeTimeA.localeCompare(safeTimeB);
       });
 
       sortedRaces.forEach(([time, raceData]) => {
+        // Handle both old and new racing data formats
+        const raceTime = raceData.off_time || time;
+        const raceName = raceData.race_name || raceData.name;
+        const raceClass = raceData.race_class || raceData.class;
+        const raceId = raceData.race_id || `${courseName}-${time}`.replace(/[^a-zA-Z0-9-]/g, '-');
+        
         courseEntry.races.push({
-          id: raceData.race_id,
-          time: raceData.off_time,
-          name: raceData.race_name,
+          id: raceId,
+          time: raceTime,
+          name: raceName,
           runners: raceData.field_size || raceData.runners?.length || 0,
-          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern,
-          surface: raceData.surface,
+          featured: raceClass?.includes('Grade') || raceClass?.includes('Group') || raceClass === '1' || raceData.pattern,
+          surface: raceData.surface || "Turf",
           type: raceData.type,
-          raceClass: raceData.race_class,
+          raceClass: raceClass,
           going: raceData.going,
           distance: raceData.distance,
           prize: raceData.prize,
@@ -161,8 +170,8 @@ const transformRacingDataToMeetings = (racingData) => {
         });
         courseEntry.totalRaces++;
 
-        if (!courseEntry.nextRaceTime || raceData.off_time < courseEntry.nextRaceTime) {
-          courseEntry.nextRaceTime = raceData.off_time;
+        if (!courseEntry.nextRaceTime || raceTime < courseEntry.nextRaceTime) {
+          courseEntry.nextRaceTime = raceTime;
         }
       });
     });
@@ -179,15 +188,21 @@ const transformRacingDataToTimeOrderedRaces = (racingData) => {
   Object.entries(racingData).forEach(([region, regionData]) => {
     Object.entries(regionData).forEach(([courseName, courseData]) => {
       Object.entries(courseData).forEach(([time, raceData]) => {
+        // Handle both old and new racing data formats
+        const raceTime = raceData.off_time || time;
+        const raceName = raceData.race_name || raceData.name;
+        const raceClass = raceData.race_class || raceData.class;
+        const raceId = raceData.race_id || `${courseName}-${time}`.replace(/[^a-zA-Z0-9-]/g, '-');
+        
         allRaces.push({
-          id: raceData.race_id,
-          time: raceData.off_time,
-          name: raceData.race_name,
+          id: raceId,
+          time: raceTime,
+          name: raceName,
           runners: raceData.field_size || raceData.runners?.length || 0,
-          featured: raceData.race_class?.includes('Grade') || raceData.race_class?.includes('Group') || raceData.pattern,
-          surface: raceData.surface,
+          featured: raceClass?.includes('Grade') || raceClass?.includes('Group') || raceClass === '1' || raceData.pattern,
+          surface: raceData.surface || "Turf",
           type: raceData.type,
-          raceClass: raceData.race_class,
+          raceClass: raceClass,
           going: raceData.going,
           distance: raceData.distance,
           prize: raceData.prize,
@@ -198,7 +213,11 @@ const transformRacingDataToTimeOrderedRaces = (racingData) => {
     });
   });
 
-  return allRaces.sort((a, b) => a.time.localeCompare(b.time));
+  return allRaces.sort((a, b) => {
+    const timeA = a.time || "";
+    const timeB = b.time || "";
+    return timeA.localeCompare(timeB);
+  });
 };
 
 const transformRacingDataToRunners = (racingData) => {
