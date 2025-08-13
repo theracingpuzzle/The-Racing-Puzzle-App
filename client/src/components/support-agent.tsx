@@ -267,9 +267,9 @@ export default function EnhancedSupportAgent({ onClose }: SupportAgentProps = {}
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 pb-20 sm:pb-4">
       {/* Enhanced Support Chat Window */}
-      <div className="w-96 h-[600px] bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col">
+      <div className="w-full max-w-md h-[70vh] sm:h-[80vh] max-h-[600px] bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col">
         {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 bg-blue-600 text-white rounded-t-lg">
             <div className="flex items-center space-x-2">
@@ -423,8 +423,8 @@ export default function EnhancedSupportAgent({ onClose }: SupportAgentProps = {}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+          {/* Input - Fixed at bottom with safe area padding */}
+          <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-b-lg">
             <div className="flex space-x-2">
               <input
                 type="text"
@@ -432,16 +432,18 @@ export default function EnhancedSupportAgent({ onClose }: SupportAgentProps = {}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                 placeholder="Ask about features, how-to guides, or anything..."
-                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm"
+                className="flex-1 px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm min-h-[44px]"
               />
               <button
                 onClick={() => sendMessage()}
                 disabled={!inputMessage.trim() || isTyping}
-                className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <Send className="h-4 w-4" />
               </button>
             </div>
+            {/* Safe area spacing for mobile devices */}
+            <div className="h-safe-area-inset-bottom" />
         </div>
       </div>
     </div>
