@@ -98,6 +98,175 @@ Access via the horse card → Quick Comment button → Select category → Choos
     category: "tracker",
     priority: 6,
     lastUpdated: new Date().toISOString()
+  },
+  {
+    id: "track-horse-complete",
+    title: "Complete Guide to Tracking Horses",
+    content: `To track a racehorse in Racing Puzzle:
+
+**From Racing Tab:**
+1. Browse today's race cards
+2. Find the horse you want to track
+3. Click the star icon on the horse card
+4. Horse is instantly added to your tracker
+
+**From Tracker Tab:**
+1. Click "Add Horse" button
+2. Enter horse name and trainer
+3. Add optional notes
+4. Save to add to your tracker
+
+**What You Can Add to a Tracked Horse Profile:**
+
+**Distance Preferences:**
+- Set optimal race distance (5f to 3m+)
+- Use the distance slider in expanded view
+- Categories: Sprint, Mile, Middle Distance, Staying, Ultra Distance
+
+**Personal Notes:**
+- Custom observations about the horse
+- Training updates and stable news
+- Performance patterns you've noticed
+- Specific race conditions they prefer
+
+**Quick Comment Templates:**
+- "Promising debut" - for newcomers showing potential
+- "Strong last run" - recent good performance
+- "Improving form" - upward trend in performance
+- "Good value" - betting opportunity
+- "Watch for next run" - monitor future races
+- "Trainer in form" - stable performing well
+- "Needs softer ground" - going preference
+- "Better over further" - distance preference
+- "Suited by cut in trip" - shorter distance needed
+- "Well handicapped" - good betting weight
+
+**Trainer Information:**
+- Automatically stored when tracking
+- Used for performance analysis
+- Helps identify stable patterns`,
+    keywords: ["track", "tracking", "horse", "add horse", "profile", "distance", "notes", "trainer", "complete guide"],
+    category: "tracker",
+    priority: 9,
+    lastUpdated: new Date().toISOString()
+  },
+  {
+    id: "bet-types-guide",
+    title: "Available Bet Types in Racing Puzzle",
+    content: `Racing Puzzle supports all major bet types:
+
+**Single Bets:**
+- **Win:** Horse must finish 1st
+- **Place:** Horse must finish in top positions (1st-3rd usually)
+- **Each Way:** Combines Win + Place bet (pays if horse wins OR places)
+
+**Multiple Bets:**
+- **Double:** Two horses must both win their races
+- **Treble:** Three horses must all win their races
+- **Accumulator:** Four or more horses must all win
+- **Yankee:** 11 bets on 4 selections (6 doubles, 4 trebles, 1 four-fold)
+- **Lucky 15:** 15 bets on 4 selections (includes singles)
+- **Patent:** 7 bets on 3 selections (includes singles)
+- **Trixie:** 4 bets on 3 selections (no singles)
+
+**System Bets:**
+- **Heinz:** 57 bets on 6 selections
+- **Super Heinz:** 120 bets on 7 selections
+- **Goliath:** 247 bets on 8 selections
+
+**Forecast Bets:**
+- **Straight Forecast:** Pick 1st and 2nd in exact order
+- **Reverse Forecast:** Pick 1st and 2nd in any order
+- **Tricast:** Pick 1st, 2nd, and 3rd in exact order
+
+**How to Record Your Bets:**
+1. Go to Record tab
+2. Select bet type from dropdown
+3. Choose your horses and races
+4. Enter stake amount and odds
+5. Save to track performance
+
+**Bet Tracking Features:**
+- Automatic result calculation
+- Profit/Loss tracking
+- ROI analysis by bet type
+- Historical bet performance`,
+    keywords: ["bet", "betting", "types", "win", "place", "each way", "accumulator", "multiple", "forecast", "stake", "odds"],
+    category: "betting",
+    priority: 8,
+    lastUpdated: new Date().toISOString()
+  },
+  {
+    id: "comprehensive-stats",
+    title: "Complete Statistics Available",
+    content: `Racing Puzzle provides detailed analytics:
+
+**Overall Performance Stats:**
+- Total number of bets placed
+- Win rate percentage
+- Total profit/loss
+- Return on investment (ROI)
+- Average stake per bet
+- Biggest win and loss
+- Current winning/losing streak
+
+**Distance Analysis:**
+- Performance at 5f-6f (Sprints)
+- Performance at 7f-1m2f (Mile races)
+- Performance at 1m4f-2m (Middle distance)
+- Performance at 2m+ (Staying races)
+- Best and worst distance categories
+
+**Course Performance:**
+- Win rate by racecourse
+- Profit/loss by venue
+- Favorite courses for betting
+- Course-specific patterns
+- All-weather vs turf performance
+
+**Trainer Statistics:**
+- Success rate with different trainers
+- Most profitable trainers to follow
+- Trainer form trends
+- Stable patterns and insights
+
+**Time-Based Analysis:**
+- Monthly profit/loss trends
+- Seasonal performance patterns
+- Day of week analysis
+- Time of day betting patterns
+
+**Bet Type Performance:**
+- Win rate by bet type (Win/Place/Each Way)
+- Most profitable bet types
+- Multiple bet success rates
+- Single vs combination bet analysis
+
+**Advanced Metrics:**
+- Strike rate (percentage of winning bets)
+- Average winning odds
+- Risk-adjusted returns
+- Consistency scores
+- Variance analysis
+
+**Visual Charts:**
+- Performance over time graphs
+- Profit/loss trend lines
+- Distribution of wins/losses
+- Heat maps by course/distance
+- Monthly comparison charts
+
+**Export Options:**
+- Download betting history as CSV
+- Generate performance reports
+- Share stats with league members
+- Print monthly summaries
+
+Access all statistics from the Stats tab in the main navigation.`,
+    keywords: ["stats", "statistics", "analysis", "performance", "win rate", "profit", "loss", "roi", "distance", "course", "trainer", "charts", "export"],
+    category: "analysis",
+    priority: 8,
+    lastUpdated: new Date().toISOString()
   }
 ];
 
