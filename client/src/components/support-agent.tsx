@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, Send, X, Book, HelpCircle, Zap, User, Bot, ChevronDown, Search, Brain, TrendingUp } from 'lucide-react';
+import { searchKnowledgeBase, KNOWLEDGE_BASE } from '@/lib/chat-knowledge-base';
 
 interface SupportAgentProps {
   onClose?: () => void;
@@ -91,6 +92,63 @@ const AUTO_DOCS = {
         usage: "Click 'Quick Comment' → Choose category → Select option"
       }
     ]
+  },
+  "racing_data": {
+    title: "Racing Information",
+    features: [
+      {
+        name: "Live Racing Data",
+        detected: true,
+        description: "View today's racing cards with real-time information",
+        keywords: ["racing", "live", "today", "races", "cards"],
+        usage: "Navigate to Racing tab → Browse courses → Select race"
+      },
+      {
+        name: "Horse Details",
+        detected: true,
+        description: "Detailed horse information including form, trainer, and odds",
+        keywords: ["horse", "details", "form", "trainer", "odds", "information"],
+        usage: "Click on any horse name → View detailed statistics"
+      }
+    ]
+  },
+  "betting": {
+    title: "Bet Tracking",
+    features: [
+      {
+        name: "Record Bets",
+        detected: true,
+        description: "Track your betting history and performance",
+        keywords: ["bet", "record", "track", "history", "performance"],
+        usage: "Go to Record tab → Add new bet → Track results"
+      },
+      {
+        name: "Statistics",
+        detected: true,
+        description: "View detailed stats on your betting performance",
+        keywords: ["stats", "statistics", "performance", "analysis"],
+        usage: "Navigate to Stats tab → View charts and metrics"
+      }
+    ]
+  },
+  "navigation": {
+    title: "App Navigation",
+    features: [
+      {
+        name: "Bottom Navigation",
+        detected: true,
+        description: "Main app navigation with Racing, Tracker, Stats, Leagues, and Record",
+        keywords: ["navigation", "menu", "tabs", "bottom", "racing", "tracker", "stats", "leagues", "record"],
+        usage: "Tap icons at bottom of screen to navigate between sections"
+      },
+      {
+        name: "AI Chat Access",
+        detected: true,
+        description: "Access AI assistant from user menu",
+        keywords: ["ai", "chat", "assistant", "help", "support"],
+        usage: "Click user avatar → Select 'AI Chat' from dropdown menu"
+      }
+    ]
   }
 };
 
@@ -99,7 +157,20 @@ class SmartResponseGenerator {
   static findBestMatch(question: string) {
     const lowerQuestion = question.toLowerCase();
 
-    // 1. Check dynamic knowledge base first (learned content)
+    // 1. Search comprehensive knowledge base first
+    const knowledgeResults = searchKnowledgeBase(question);
+    if (knowledgeResults.length > 0) {
+      const bestMatch = knowledgeResults[0];
+      return {
+        title: bestMatch.title,
+        content: bestMatch.content,
+        source: 'knowledge-base',
+        category: bestMatch.category,
+        suggestions: knowledgeResults.slice(1, 3).map(item => item.title)
+      };
+    }
+
+    // 2. Check dynamic knowledge base (learned content)
     for (const [key, doc] of DYNAMIC_KNOWLEDGE_BASE.entries()) {
       if (lowerQuestion.includes(key.toLowerCase()) || 
           doc.keywords?.some(k => lowerQuestion.includes(k))) {
@@ -107,7 +178,7 @@ class SmartResponseGenerator {
       }
     }
 
-    // 2. Check auto-detected features
+    // 3. Check auto-detected features
     for (const [category, data] of Object.entries(AUTO_DOCS)) {
       for (const feature of data.features) {
         if (feature.keywords.some(keyword => lowerQuestion.includes(keyword))) {
@@ -121,7 +192,7 @@ class SmartResponseGenerator {
       }
     }
 
-    // 3. Try to generate helpful response from context
+    // 4. Try to generate helpful response from context
     return this.generateContextualResponse(question);
   }
 
