@@ -1,6 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, Send, X, Book, HelpCircle, Zap, User, Bot, ChevronDown, Search, Brain, TrendingUp } from 'lucide-react';
 
+interface SupportAgentProps {
+  onClose?: () => void;
+}
+
 // Enhanced knowledge base that learns from usage
 const DYNAMIC_KNOWLEDGE_BASE = new Map();
 
@@ -161,8 +165,8 @@ class SmartResponseGenerator {
   }
 }
 
-export default function EnhancedSupportAgent() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function EnhancedSupportAgent({ onClose }: SupportAgentProps = {}) {
+  const [isOpen, setIsOpen] = useState(true); // Always open when component is mounted
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -263,26 +267,10 @@ export default function EnhancedSupportAgent() {
   };
 
   return (
-    <>
-      {/* Floating Support Button */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 right-6 z-50 bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-lg transition-all duration-200 hover:scale-110 group"
-        >
-          <MessageCircle className="h-6 w-6" />
-          {learningMode && (
-            <div className="absolute -top-2 -right-2 w-4 h-4 bg-green-500 rounded-full animate-pulse">
-              <Brain className="h-3 w-3 text-white m-0.5" />
-            </div>
-          )}
-        </button>
-      )}
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       {/* Enhanced Support Chat Window */}
-      {isOpen && (
-        <div className="fixed bottom-20 right-6 z-50 w-96 h-[600px] bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col">
-          {/* Header */}
+      <div className="w-96 h-[600px] bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col">
+        {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 bg-blue-600 text-white rounded-t-lg">
             <div className="flex items-center space-x-2">
               <div className="relative">
@@ -299,7 +287,7 @@ export default function EnhancedSupportAgent() {
               </div>
             </div>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => onClose?.()}
               className="text-blue-100 hover:text-white transition-colors"
             >
               <X className="h-5 w-5" />
@@ -454,9 +442,8 @@ export default function EnhancedSupportAgent() {
                 <Send className="h-4 w-4" />
               </button>
             </div>
-          </div>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 }

@@ -42,7 +42,6 @@ function Router() {
       </Switch>
       <BottomNav />
       <GlobalShortlistIndicator />
-      <SupportAgent />
     </div>
   );
 }
