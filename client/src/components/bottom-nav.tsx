@@ -1,12 +1,9 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, Binoculars, BarChart3, Trophy, Calendar, MessageCircle } from "lucide-react";
+import { BookOpen, Binoculars, BarChart3, Trophy, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
-import SupportAgent from "@/components/support-agent";
 
 export function BottomNav() {
   const [location] = useLocation();
-  const [showChat, setShowChat] = useState(false);
 
   const navItems = [
     { path: "/", icon: BookOpen, label: "Racing", color: "text-blue-400" },
@@ -97,34 +94,7 @@ export function BottomNav() {
             </Link>
           );
         })}
-        
-        {/* AI Chat Button */}
-        <button
-          onClick={() => setShowChat(true)}
-          className={cn(
-            "relative flex flex-col items-center space-y-1 py-2 px-3 rounded-xl transition-all duration-300 ease-out min-w-[64px]",
-            "hover:scale-105 active:scale-95 text-slate-400 hover:text-slate-200"
-          )}
-        >
-          {/* Hover background */}
-          <div className="absolute inset-0 bg-slate-800/50 rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-200 border border-slate-700/30" />
-
-          {/* Icon */}
-          <div className="relative z-10">
-            <MessageCircle className="h-5 w-5 transition-all duration-300 hover:scale-110 text-cyan-400" />
-          </div>
-
-          {/* Label */}
-          <span className="relative z-10 text-xs font-medium transition-all duration-300 tracking-normal">
-            AI Chat
-          </span>
-        </button>
       </div>
-
-      {/* AI Chat Modal */}
-      {showChat && (
-        <SupportAgent onClose={() => setShowChat(false)} />
-      )}
 
       {/* Professional accent stripe */}
       <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-slate-600 to-transparent opacity-80" />

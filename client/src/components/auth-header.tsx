@@ -2,14 +2,17 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { LogOut, Settings, CreditCard, Bell, Crown, Star, Trophy, Users, User } from "lucide-react";
+import { LogOut, Settings, CreditCard, Bell, Crown, Star, Trophy, Users, User, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { NotificationBell } from "@/components/notification-bell";
 import logoImage from "@assets/test.png";
+import { useState } from "react";
+import SupportAgent from "@/components/support-agent";
 
 export function AuthHeader() {
   // const { user, logout } = useAuth(); // Temporarily disabled
   const [, setLocation] = useLocation();
+  const [showChat, setShowChat] = useState(false);
 
   // Temporarily show header without authentication
   const user = { username: "Guest", email: "guest@example.com" };
@@ -194,11 +197,11 @@ export function AuthHeader() {
                   </DropdownMenuItem>
 
                   <DropdownMenuItem 
-                    onClick={() => setLocation("/achievements")}
-                    className="flex items-center px-3 py-2 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors duration-200"
+                    onClick={() => setShowChat(true)}
+                    className="flex items-center px-3 py-2 rounded-lg hover:bg-cyan-50 cursor-pointer transition-colors duration-200"
                   >
-                    <Trophy className="h-4 w-4 mr-3 text-blue-500" />
-                    <span className="font-medium text-slate-700">Achievements</span>
+                    <MessageCircle className="h-4 w-4 mr-3 text-cyan-500" />
+                    <span className="font-medium text-slate-700">AI Chat</span>
                   </DropdownMenuItem>
 
                   <DropdownMenuItem 
@@ -224,6 +227,11 @@ export function AuthHeader() {
           </div>
         </div>
       </div>
+
+      {/* AI Chat Modal */}
+      {showChat && (
+        <SupportAgent onClose={() => setShowChat(false)} />
+      )}
     </header>
   );
 }
