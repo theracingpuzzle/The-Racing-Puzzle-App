@@ -27,8 +27,16 @@ function normalizeGroundCondition(groundString: string): string {
   // Take first part before comma or detailed description
   ground = ground.split(',')[0].trim();
   
-  // Standardize common conditions
+  // Keep common compound conditions but standardize capitalization
   const lowerGround = ground.toLowerCase();
+  
+  // Check for compound conditions first
+  if (lowerGround.includes('good to firm')) return 'Good To Firm';
+  if (lowerGround.includes('firm to hard')) return 'Firm To Hard';
+  if (lowerGround.includes('good to soft')) return 'Good To Soft';
+  if (lowerGround.includes('soft to heavy')) return 'Soft To Heavy';
+  
+  // Then check for single conditions
   if (lowerGround.includes('good')) return 'Good';
   if (lowerGround.includes('soft')) return 'Soft';
   if (lowerGround.includes('firm')) return 'Firm';
@@ -36,8 +44,8 @@ function normalizeGroundCondition(groundString: string): string {
   if (lowerGround.includes('hard')) return 'Hard';
   if (lowerGround.includes('yielding')) return 'Yielding';
   
-  // Return first word if unrecognized
-  return ground.split(' ')[0] || "Unknown";
+  // Return first meaningful part if unrecognized
+  return ground.split(' ').slice(0, 3).join(' ') || "Unknown";
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {

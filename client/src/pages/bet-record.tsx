@@ -776,14 +776,25 @@ export default function BetRecord() {
                             }
                             // Take first part before comma or detailed description
                             ground = ground.split(',')[0].trim();
-                            // Standardize common conditions
-                            if (ground.toLowerCase().includes('good')) return 'Good';
-                            if (ground.toLowerCase().includes('soft')) return 'Soft';
-                            if (ground.toLowerCase().includes('firm')) return 'Firm';
-                            if (ground.toLowerCase().includes('heavy')) return 'Heavy';
-                            if (ground.toLowerCase().includes('hard')) return 'Hard';
-                            // Return first word if unrecognized
-                            return ground.split(' ')[0] || "Unknown";
+                            
+                            const lowerGround = ground.toLowerCase();
+                            
+                            // Check for compound conditions first
+                            if (lowerGround.includes('good to firm')) return 'Good To Firm';
+                            if (lowerGround.includes('firm to hard')) return 'Firm To Hard';
+                            if (lowerGround.includes('good to soft')) return 'Good To Soft';
+                            if (lowerGround.includes('soft to heavy')) return 'Soft To Heavy';
+                            
+                            // Then check for single conditions
+                            if (lowerGround.includes('good')) return 'Good';
+                            if (lowerGround.includes('soft')) return 'Soft';
+                            if (lowerGround.includes('firm')) return 'Firm';
+                            if (lowerGround.includes('heavy')) return 'Heavy';
+                            if (lowerGround.includes('hard')) return 'Hard';
+                            if (lowerGround.includes('yielding')) return 'Yielding';
+                            
+                            // Return first meaningful part if unrecognized
+                            return ground.split(' ').slice(0, 3).join(' ') || "Unknown";
                           })()}
                         </span>
                       </div>
