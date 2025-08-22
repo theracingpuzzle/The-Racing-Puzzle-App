@@ -48,6 +48,44 @@ function normalizeGroundCondition(groundString: string): string {
   return ground.split(' ').slice(0, 3).join(' ') || "Unknown";
 }
 
+// Helper function to normalize distance for statistical consistency
+function normalizeDistance(distance: string): string {
+  if (!distance) return "Unknown";
+  
+  // Extract components using regex - handle various formats
+  const match = distance.match(/(?:(\d+)m)?(?:(\d+)f)?(?:(\d+)y)?/);
+  if (!match || (!match[1] && !match[2] && !match[3])) {
+    return distance; // Return original if no pattern matches
+  }
+  
+  const miles = parseInt(match[1] || "0");
+  const furlongs = parseInt(match[2] || "0");
+  const yards = parseInt(match[3] || "0");
+  
+  // Convert yards to furlongs for rounding (220 yards = 1 furlong)
+  // Round to nearest furlong if yards >= 110 (half furlong)
+  let totalFurlongs = furlongs;
+  if (yards >= 110) {
+    totalFurlongs += 1;
+  }
+  
+  // Handle furlong overflow (8 furlongs = 1 mile)
+  let totalMiles = miles;
+  if (totalFurlongs >= 8) {
+    totalMiles += Math.floor(totalFurlongs / 8);
+    totalFurlongs = totalFurlongs % 8;
+  }
+  
+  // Format the result
+  if (totalMiles > 0 && totalFurlongs > 0) {
+    return `${totalMiles}m${totalFurlongs}f`;
+  } else if (totalMiles > 0) {
+    return `${totalMiles}m`;
+  } else {
+    return `${totalFurlongs}f`;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize racing data service
   const racingDataService = new RacingDataService();
@@ -314,6 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const bet = await storage.createBet({
         ...betData,
         ground: groundCondition,
+        distance: normalizeDistance(betData.distance || ""),
         userId: 1, // Use default user ID since no auth
       });
       res.json(bet);
