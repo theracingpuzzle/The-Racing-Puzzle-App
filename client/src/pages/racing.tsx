@@ -1839,7 +1839,7 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
                             {/* Floating Betslip Button */}
                             {selections.length > 0 && (
-                              <div className="fixed bottom-6 right-6 z-40">
+                              <div className="fixed bottom-20 sm:bottom-6 right-6 z-40">
                                 <button 
                                   onClick={() => setShowBetslip(true)} 
                                   className="relative bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-full shadow-lg transition-all duration-200 hover:scale-105"
