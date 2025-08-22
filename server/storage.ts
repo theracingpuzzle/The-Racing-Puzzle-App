@@ -707,7 +707,12 @@ export class MemStorage implements IStorage {
 
     const settledBets = wins + losses + placed;
     const winRate = settledBets > 0 ? (wins / settledBets) * 100 : 0;
-    const roi = totalStaked > 0 ? ((totalReturns - totalStaked) / totalStaked) * 100 : 0;
+    
+    // Calculate ROI only from settled bets (exclude pending bets)
+    const settledStaked = userBets
+      .filter(bet => bet.status !== "pending")
+      .reduce((sum, bet) => sum + bet.stake, 0);
+    const roi = settledStaked > 0 ? ((totalReturns - settledStaked) / settledStaked) * 100 : 0;
 
     // Calculate biggest win and loss
     let biggestWin = 0;
