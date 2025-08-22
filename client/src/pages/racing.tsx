@@ -1235,11 +1235,23 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
                                         {/* Race Title */}
                                         <div className="flex-1 min-w-0">
-                                          <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                                          {/* Prominent Course and Time */}
+                                          <div className="flex items-center space-x-3 mb-2">
+                                            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+                                              {selectedRace?.courseName}
+                                            </h1>
+                                            <div className="text-xl sm:text-2xl font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg">
+                                              {selectedRace?.time}
+                                            </div>
+                                          </div>
+                                          
+                                          {/* Race Name */}
+                                          <h2 className="text-sm sm:text-base font-medium text-slate-700 mb-2 leading-tight">
                                             {selectedRace?.name}
-                                          </h1>
-                                          <div className="flex items-center flex-wrap gap-2 text-xs text-slate-500 mt-1">
-                                            <span className="font-medium bg-slate-100 px-2 py-0.5 rounded">{selectedRace?.time}</span>
+                                          </h2>
+                                          
+                                          {/* Race Details Tags */}
+                                          <div className="flex items-center flex-wrap gap-2 text-xs">
                                             {selectedRace?.distance && <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{selectedRace.distance}</span>}
                                             {selectedRace?.raceClass && <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">{selectedRace.raceClass}</span>}
                                             {selectedRace?.going && <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded">Going: {selectedRace.going}</span>}
