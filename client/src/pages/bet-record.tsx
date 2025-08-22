@@ -307,8 +307,11 @@ export default function BetRecord() {
       }
       return sum;
     }, 0);
-    const profit = totalReturns - totalStaked;
+    
+    // Calculate profit only from settled bets (exclude pending bets)
     const settledBets = filteredBets.filter(bet => bet.status !== "pending");
+    const settledStaked = settledBets.reduce((sum, bet) => sum + bet.stake, 0);
+    const profit = totalReturns - settledStaked;
     const winRate = settledBets.length > 0 ? (settledBets.filter(bet => bet.status === "won").length / settledBets.length) * 100 : 0;
 
     return { 
