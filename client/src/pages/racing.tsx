@@ -911,17 +911,8 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
 
             {/* Only show header controls for non-runners views */}
             {currentView !== "runners" && (
-              
               <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                {selections.length > 0 && (
-                  <button onClick={() => setShowBetslip(true)} className="relative bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 sm:px-4 sm:py-2 rounded-lg transition-colors">
-                    <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 inline mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Betslip</span>
-                    <span className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-red-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">
-                      {selections.length}
-                    </span>
-                  </button>
-                )}
+                {/* Header betslip button removed - now using floating button */}
               </div>
             )}
 
@@ -1845,6 +1836,24 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                               isOpen={showShortlistPanel}
                               onClose={() => setShowShortlistPanel(false)}
                             />
+
+                            {/* Floating Betslip Button */}
+                            {selections.length > 0 && (
+                              <div className="fixed bottom-6 right-6 z-40">
+                                <button 
+                                  onClick={() => setShowBetslip(true)} 
+                                  className="relative bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-full shadow-lg transition-all duration-200 hover:scale-105"
+                                >
+                                  <div className="flex items-center space-x-2">
+                                    <ShoppingCart className="h-5 w-5" />
+                                    <span className="font-semibold">Betslip</span>
+                                  </div>
+                                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-bold">
+                                    {selections.length}
+                                  </span>
+                                </button>
+                              </div>
+                            )}
                           </div>
                         );
                       }
