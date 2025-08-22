@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { racingData } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
@@ -61,12 +61,12 @@ export class RacingDataService {
    */
   static async getMostRecentRacingData(maxDate: string = new Date().toISOString().split('T')[0]): Promise<{ data: any; dataSource: string; fileDate: string } | null> {
     try {
-      // Try database first
+      // Try database first - get most recent data up to maxDate
       const [dbData] = await db
         .select()
         .from(racingData)
-        .where(eq(racingData.date, maxDate))
-        .orderBy(racingData.date)
+        .where(sql`${racingData.date} <= ${maxDate}`)
+        .orderBy(sql`${racingData.date} DESC`)
         .limit(1);
 
       if (dbData) {
