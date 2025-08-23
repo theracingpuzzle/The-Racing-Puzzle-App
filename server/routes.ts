@@ -144,7 +144,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       console.log("Manual racing data fetch triggered...");
-      const success = await scheduler.fetchManually();
+      
+      // Set a timeout for the fetch operation to prevent hanging
+      const fetchPromise = scheduler.fetchManually();
+      const timeoutPromise = new Promise<boolean>((_, reject) => {
+        setTimeout(() => reject(new Error("Fetch operation timed out after 30 seconds")), 30000);
+      });
+      
+      const success = await Promise.race([fetchPromise, timeoutPromise]);
       
       if (success) {
         res.json({ 
@@ -161,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error in manual fetch:", error);
       res.status(500).json({ 
         success: false, 
-        message: "Error triggering manual fetch" 
+        message: error instanceof Error ? error.message : "Error triggering manual fetch"
       });
     }
   });
