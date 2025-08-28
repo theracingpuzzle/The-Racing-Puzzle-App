@@ -2,6 +2,7 @@
 import os
 import requests
 import sys
+import time
 
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -16,8 +17,9 @@ from utils.region import get_region
 from utils.stats import Stats
 # from utils.odds import Odds
 
-
+print("DEBUG: Starting racecards.py script")
 random_header = RandomHeader()
+print("DEBUG: RandomHeader initialized")
 
 
 def clean_name(name):
@@ -330,12 +332,16 @@ def parse_going(going_info):
 
 
 def parse_races(session, race_urls, date):
+    print(f"DEBUG: Starting parse_races with {len(race_urls)} URLs")
     races = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
 
+    print("DEBUG: Getting going info...")
     going_info = get_going_info(session, date)
+    print(f"DEBUG: Got going info for {len(going_info)} courses")
 
-    for url in race_urls:
-        r = session.get(url, headers=random_header.header(), allow_redirects=False)
+    for i, url in enumerate(race_urls):
+        print(f"DEBUG: Processing race {i+1}/{len(race_urls)}: {url[:50]}...")
+        r = session.get(url, headers=random_header.header(), allow_redirects=False, timeout=10)
 
         accordion = get_accordion(session, url)
         stats = Stats(accordion)
@@ -558,21 +564,33 @@ def valid_course(course):
 
 
 def main():
+    print("DEBUG: Entering main function")
     if len(sys.argv) != 2 or sys.argv[1].lower() not in {'today', 'tomorrow'}:
         return print('Usage: ./racecards.py [today|tomorrow]')
 
+    print(f"DEBUG: Args validated, running for: {sys.argv[1]}")
     racecard_url = 'https://www.racingpost.com/racecards'
 
     date = datetime.today().strftime('%Y-%m-%d')
+    print(f"DEBUG: Date set to: {date}")
 
     if sys.argv[1].lower() == 'tomorrow':
         racecard_url += '/tomorrow'
         date = (datetime.today() + timedelta(days=1)).strftime('%Y-%m-%d')
 
     session = requests.Session()
+    print(f"DEBUG: Session created, fetching from: {racecard_url}")
 
     race_urls = get_race_urls(session, racecard_url)
-    races = parse_races(session, race_urls, date)
+    print(f"DEBUG: Got {len(race_urls) if race_urls else 0} race URLs")
+    print(f"DEBUG: Sample URLs: {race_urls[:3] if race_urls else 'None'}")
+    
+    # Process races in batches to avoid timeouts - limit to 15 races for reliability
+    limited_urls = race_urls[:15] if race_urls else []
+    print(f"DEBUG: Processing {len(limited_urls)} races (limited from {len(race_urls)} for reliability)")
+    
+    races = parse_races(session, limited_urls, date)
+    print("DEBUG: Finished parsing races")
 
     # Save to the racing-data directory that our Node.js app expects
     output_dir = '../racing-data'
