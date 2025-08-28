@@ -585,11 +585,10 @@ def main():
     print(f"DEBUG: Got {len(race_urls) if race_urls else 0} race URLs")
     print(f"DEBUG: Sample URLs: {race_urls[:3] if race_urls else 'None'}")
     
-    # Process races in batches to avoid timeouts - limit to 15 races for reliability
-    limited_urls = race_urls[:15] if race_urls else []
-    print(f"DEBUG: Processing {len(limited_urls)} races (limited from {len(race_urls)} for reliability)")
+    # Process all races available for complete data
+    print(f"DEBUG: Processing all {len(race_urls)} races")
     
-    races = parse_races(session, limited_urls, date)
+    races = parse_races(session, race_urls, date)
     print("DEBUG: Finished parsing races")
 
     # Save to the racing-data directory that our Node.js app expects
