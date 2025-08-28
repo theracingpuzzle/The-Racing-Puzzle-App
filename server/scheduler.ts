@@ -43,13 +43,16 @@ export class RacingDataScheduler {
     
     try {
       const pythonPath = 'python3';
-      const scraperPath = path.join(__dirname, 'scraper', 'racecards.py');
+      const quickScraperPath = path.join(__dirname, 'scraper', 'quick_scrape.py');
       
-      console.log(`Executing: ${pythonPath} ${scraperPath} today`);
+      console.log(`Executing: ${pythonPath} ${quickScraperPath}`);
       console.log(`Working directory: ${path.join(__dirname, 'scraper')}`);
       
       return new Promise<boolean>((resolve, reject) => {
-        const pythonProcess = spawn(pythonPath, [scraperPath, 'today'], {
+        // Use the simpler, more reliable scraper
+        const quickScraperPath = path.join(__dirname, 'scraper', 'quick_scrape.py');
+        
+        const pythonProcess = spawn(pythonPath, [quickScraperPath], {
           cwd: path.join(__dirname, 'scraper'),
           env: { 
             ...process.env, 

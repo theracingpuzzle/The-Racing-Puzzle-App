@@ -11,7 +11,7 @@ export default function Admin() {
   const { toast } = useToast();
   const [lastFetchTime, setLastFetchTime] = useState<string | null>(null);
 
-  // Check scheduler status
+  // Check scheduler status - handle auth errors gracefully
   const { data: schedulerStatus, isLoading: statusLoading } = useQuery<{
     status: string;
     message: string;
@@ -19,6 +19,7 @@ export default function Admin() {
   }>({
     queryKey: ["/api/racing-data/status"],
     refetchInterval: 30000, // Refresh every 30 seconds
+    retry: false, // Don't retry on auth errors
   });
 
   // Manual fetch mutation
