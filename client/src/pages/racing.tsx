@@ -1395,35 +1395,34 @@ const DataSourceIndicator = ({ dataSource, isLoading, onRefresh }) => {
                                                       <div className="block sm:hidden space-y-0.5">
                                                         <div className="flex items-center space-x-2">
                                                           <span className="font-medium">{runner.jockey}</span>
-                                                          {runner.jockeyStats?.last_14_wins_pct && (
+                                                          {runner.jockeyStats?.last_14_wins_pct !== undefined && (
                                                             <span className="text-green-600 font-medium">
-                                                              {runner.jockeyStats.last_14_wins_pct}
+                                                              {runner.jockeyStats.last_14_wins_pct ?? '0%'}
                                                             </span>
                                                           )}
                                                         </div>
                                                         <div className="flex items-center space-x-2">
                                                           <span className="font-medium">{runner.trainer}</span>
-                                                          {runner.trainer14Days?.percent && (
+                                                          {runner.trainer14Days?.percent !== undefined && (
                                                             <span className="text-orange-600 font-medium">
-                                                              {runner.trainer14Days.percent}%
+                                                              {runner.trainer14Days.percent ?? 0}%
                                                             </span>
                                                           )}
                                                         </div>
                                                       </div>
-
                                                       {/* Desktop - same line */}
                                                       <div className="hidden sm:flex items-center space-x-4">
                                                         <span className="font-medium">{runner.jockey}</span>
-                                                        {runner.jockeyStats?.last_14_wins_pct && (
+                                                        {runner.jockeyStats?.last_14_wins_pct !== undefined && (
                                                           <span className="text-green-600 font-medium">
-                                                            {runner.jockeyStats.last_14_wins_pct}
+                                                            {runner.jockeyStats.last_14_wins_pct ?? '0%'}
                                                           </span>
                                                         )}
                                                         <span>•</span>
                                                         <span className="font-medium">{runner.trainer}</span>
-                                                        {runner.trainer14Days?.percent && (
+                                                        {runner.trainer14Days?.percent !== undefined && (
                                                           <span className="text-orange-600 font-medium">
-                                                            {runner.trainer14Days.percent}%
+                                                            {runner.trainer14Days.percent ?? 0}%
                                                           </span>
                                                         )}
                                                       </div>
